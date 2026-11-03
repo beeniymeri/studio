@@ -74,6 +74,7 @@ export class UI {
     });
     document.addEventListener('pointerdown', (e) => { if (this._cp && !e.target.closest('.cat-popover, [data-catpick]')) this.closeCategoryPicker(); }, true);
     $('#cat-list').addEventListener('click', (e) => {
+      if (this._dragged) { this._dragged = false; return; } // a drag that started here already placed (or cancelled)
       const fav = e.target.closest('[data-fav]');
       if (fav) { REGISTRY.catalogView?.toggleFav(fav.dataset.fav); return this.renderCatalog(); }
       const it = e.target.closest('[data-kind]');
@@ -82,6 +83,28 @@ export class UI {
       if (kind === 'lib-del') return this.app.removeLibrary(Number(key));
       const ent = (this._entries || this.entries()).find((x) => x.kind === kind && x.key === key);
       if (ent) this.placeEntry(ent);
+    });
+    // drag an item out of the library and drop it in the scene (mouse only: a touch drag scrolls the list)
+    let drag = null;
+    $('#cat-list').addEventListener('pointerdown', (e) => {
+      const it = e.target.closest('[data-kind]');
+      if (!it || e.button !== 0 || e.pointerType !== 'mouse' || e.target.closest('button')) return;
+      drag = { x: e.clientX, y: e.clientY, kind: it.dataset.kind, key: it.dataset.key, started: false };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag || drag.started || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      drag.started = true;
+      const ent = (this._entries || this.entries()).find((x) => x.kind === drag.kind && x.key === drag.key);
+      if (!ent || drag.kind === 'lib-del') { drag = null; return; }
+      this.placeEntry(ent);
+      if (this.viewer.placing) { this.viewer.placing.viaDrag = true; this._dragged = true; }
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (!d.started) return;
+      if (e.target !== this.viewer.renderer.domElement && this.viewer.placing?.viaDrag) this.viewer.cancelPlacement(); // dropped outside the scene
+      setTimeout(() => { this._dragged = false; }, 0);
     });
   }
   /** Start placing a library entry (also used by the command palette). */

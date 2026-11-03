@@ -644,6 +644,13 @@ export class Viewer {
   bindPointer() {
     const el = this.renderer.domElement;
     let down = null;
+    // Ctrl + drag with the Select tool: box selection (runs before OrbitControls, which would pan)
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || this.tool !== 'select' || this.placing || this.editCtx || this.renderHook || this.walk) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      this.startMarquee(e);
+    }, { capture: true });
     el.addEventListener('pointerdown', (e) => {
       down = { x: e.clientX, y: e.clientY, b: e.button };
       if (this.tool === 'push' && e.button === 0 && !this.renderHook) this.startPush(e);
@@ -651,6 +658,7 @@ export class Viewer {
     el.addEventListener('pointermove', (e) => this.onMove(e));
     el.addEventListener('pointerup', (e) => {
       if (this.push) { this.endPush(); down = null; return; }
+      if (!down && this.placing?.viaDrag) { this.setPointer(e); this.updatePlacement(); this.commitPlacement(e.altKey); return; } // dropped from the library
       if (!down) return;
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4;
       const b = down.b;
@@ -660,6 +668,51 @@ export class Viewer {
     });
     el.addEventListener('dblclick', (e) => this.onDouble(e));
     el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  /** Box selection: a left-to-right box selects what it encloses, right-to-left what it touches; Shift adds. */
+  startMarquee(e) {
+    const el = this.renderer.domElement, r0 = el.getBoundingClientRect();
+    const box = document.createElement('div');
+    box.className = 'marquee';
+    this.container.appendChild(box);
+    const x0 = e.clientX - r0.left, y0 = e.clientY - r0.top;
+    let x1 = x0, y1 = y0;
+    const draw = () => {
+      const l = Math.min(x0, x1), t = Math.min(y0, y1), w = Math.abs(x1 - x0), h = Math.abs(y1 - y0);
+      box.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
+      box.classList.toggle('crossing', x1 < x0);
+    };
+    const move = (ev) => { x1 = ev.clientX - r0.left; y1 = ev.clientY - r0.top; draw(); };
+    const up = (ev) => {
+      el.removeEventListener('pointermove', move, true);
+      el.removeEventListener('pointerup', up, true);
+      el.removeEventListener('pointercancel', up, true);
+      try { el.releasePointerCapture(e.pointerId); } catch { /* not captured */ }
+      box.remove();
+      ev.stopImmediatePropagation();
+      const l = Math.min(x0, x1), t = Math.min(y0, y1), r = Math.max(x0, x1), b = Math.max(y0, y1);
+      if (r - l < 3 && b - t < 3) return;
+      const crossing = x1 < x0, ids = [];
+      for (const [id, inst] of this.model.instances) {
+        if (inst.hidden || !this.objects.get(id)?.visible) continue;
+        const bb = this.instanceBounds(id);
+        if (!bb) continue;
+        let inside = 0, n = 0;
+        for (const x of [bb.min[0], bb.max[0]]) for (const y of [bb.min[1], bb.max[1]]) for (const z of [bb.min[2], bb.max[2]]) {
+          const p = this.project(tmpV.set(x, y, z));
+          n++;
+          if (p && p[0] >= l && p[0] <= r && p[1] >= t && p[1] <= b) inside++;
+        }
+        if (crossing ? inside > 0 : inside === n) ids.push(id);
+      }
+      const keep = ev.shiftKey ? [...this.model.selection] : [];
+      this.model.select([...new Set([...keep, ...ids])], 'replace');
+    };
+    try { el.setPointerCapture(e.pointerId); } catch { /* unsupported */ }
+    el.addEventListener('pointermove', move, true);
+    el.addEventListener('pointerup', up, true);
+    el.addEventListener('pointercancel', up, true);
+    draw();
   }
   setPointer(e) {
     this.lastY = e.clientY;
@@ -1217,6 +1270,16 @@ export class Viewer {
     this.flyTo(this.root.localToWorld(c.clone().add(d.multiplyScalar(dist))), this.root.localToWorld(c.clone()));
   }
   zoomExtents() { this.setView(this.lastView || 'iso'); }
+  /** Frame the given instances (default: the selection) from the current direction. */
+  zoomTo(ids = [...this.model.selection]) {
+    const b = this.selectionBounds(ids.filter((id) => this.model.instances.has(id)));
+    if (!b) return this.zoomExtents();
+    const c = this.root.localToWorld(new THREE.Vector3((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2));
+    const size = Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2], 400);
+    const dist = (size / (2 * Math.tan((this.persp.fov * DEG) / 2))) * 1.4;
+    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
+    this.flyTo(c.clone().add(dir.multiplyScalar(dist)), c);
+  }
   flyTo(eye, target) { this.fly = { e0: this.camera.position.clone(), t0: this.controls.target.clone(), e1: eye, t1: target, k: 0 }; }
   cameraState() { return { p: this.camera.position.toArray(), t: this.controls.target.toArray(), ortho: this.camera === this.ortho, ...(this.camera.isPerspectiveCamera ? { fov: this.camera.fov } : {}) }; }
   applyCameraState(s) {
@@ -1325,7 +1388,8 @@ export class Viewer {
     this.anim = this.anim.filter((a) => a.t < 1);
     const E = this.explode;
     if (E && E.k !== E.to) { E.k = E.to > E.k ? Math.min(E.to, E.k + dt * 1.8) : Math.max(E.to, E.k - dt * 1.8); for (const o of this.objects.values()) this.applyExplode(o, E.k); moving = true; }
-    if (this.controls.update()) moving = true;
+    if (this.walk) { this.walk.update(dt); moving = true; } // first-person walk (js/view/walk.js)
+    else if (this.controls.update()) moving = true;
     if (this.straight) this.levelCamera(); // two-point perspective (render views)
     if (this.renderHook) { this.updateCutaway(true); this.renderHook(moving); this.updateLabels(); return; }
     // Draw only when something changed: camera movement, an animation, a flagged change (needsRender), recent
@@ -1337,6 +1401,7 @@ export class Viewer {
     this.updateCutaway(false);
     this.renderer.render(this.scene, this.camera);
     this.updateLabels();
+    this.emit('draw');
   }
   /** Keep drawing for `ms` more milliseconds (after input or a change without its own flag). */
   wake(ms = 250) { this.wakeUntil = Math.max(this.wakeUntil || 0, performance.now() + ms); }

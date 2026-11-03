@@ -226,6 +226,20 @@ code { font: 11.5px var(--mono); background: var(--panel-2); padding: 1px 4px; b
 .viewctl { position: absolute; right: var(--gap); bottom: var(--gap); display: flex; align-items: center; gap: 2px; height: 36px; padding: 0 4px; background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--glass-line); border-radius: 11px; box-shadow: var(--shadow), inset 0 1px 0 var(--glass-hi); z-index: 6; transition: right 0.16s var(--ease); }
 #app.insp-open .viewctl { right: calc(var(--right-w) + var(--gap) * 2); }
 .viewctl .tool { height: 28px; min-width: 28px; padding: 0 5px; border-radius: 7px; }
+#viewcube { --h: 24px; width: 56px; height: 56px; margin: 0 4px 0 2px; perspective: 420px; perspective-origin: 50% 50%; position: relative; }
+#viewcube .cube { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.cube-face { position: absolute; left: calc(var(--h) * -1); top: calc(var(--h) * -1); width: calc(var(--h) * 2); height: calc(var(--h) * 2); display: grid; place-items: center; border: 1px solid var(--glass-line); border-radius: 4px; background: var(--panel-3); color: var(--muted); font-size: 8.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; backface-visibility: hidden; transform-style: preserve-3d; padding: 0; opacity: 0.92; }
+.cube-face.top { background: var(--panel-2); }
+.cube-face.bottom { cursor: default; background: var(--panel); }
+.cube-face:hover { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+.cube-face.on { color: var(--accent-ink); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.marquee { position: absolute; z-index: 5; pointer-events: none; border: 1px solid var(--accent); background: var(--accent-glow); border-radius: 2px; }
+.marquee.crossing { border-style: dashed; }
+.ctx-menu { display: block; position: fixed; top: 0; left: 0; right: auto; width: max-content; min-width: 230px; max-width: 320px; }
+#app { user-select: none; -webkit-user-select: none; }
+#app input, #app textarea, #modal-body, .modal-card { user-select: text; -webkit-user-select: text; }
+#app.walking .dock, #app.walking #swapbar { opacity: 0.35; pointer-events: none; }
+#app.walking #viewport { cursor: move; }
 .viewctl .tool svg { width: 16px; height: 16px; }
 .viewctl .sep { height: 18px; margin: 0 2px; }
 .viewctl .menu > button { padding: 0; border-radius: 7px; }

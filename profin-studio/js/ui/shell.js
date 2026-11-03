@@ -5,6 +5,8 @@
 import { REGISTRY } from '../core/registry.js';
 import { STYLES, paletteGroups } from '../core/materials.js';
 import { defThumb, swatchCSS } from './thumbs.js';
+import { installContextMenu } from './contextmenu.js';
+import { installViewCube } from './viewcube.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -171,7 +173,7 @@ export function syncViewButtons(app) {
 const SHORTCUTS = [
   ['Tools', [['Space', 'Select'], ['M', 'Move'], ['Q', 'Rotate'], ['B', 'Paint'], ['D', 'Board'], ['P', 'Push/Pull'], ['L', 'Walls'], ['T', 'Measure']]],
   ['Model', [['O', 'Open / close doors'], ['W', 'Worktop over selection'], ['G', 'Make group'], ['R', 'Rotate while placing'], ['Alt+click', 'Place several copies'], ['Double-click', 'Edit the parts of a unit'], ['Arrows', 'Nudge the selection'], ['PgUp / PgDn', 'Nudge up / down'], ['Shift+arrows', 'Nudge ×10'], ['Del', 'Delete']]],
-  ['View', [['1–6', '3D, plan, front, right, back, left'], ['Shift Z', 'Zoom to fit'], ['[', 'Library panel'], [']', 'Inspector panel'], ['Left drag', 'Orbit'], ['Right drag', 'Pan'], ['Wheel', 'Zoom']]],
+  ['View', [['1–6', '3D, plan, front, right, back, left'], ['Shift Z', 'Zoom to fit'], ['F', 'Zoom to selection'], ['V', 'Walk through (W A S D, drag to look)'], ['[', 'Library panel'], [']', 'Inspector panel'], ['Left drag', 'Orbit'], ['Right drag', 'Pan'], ['Wheel', 'Zoom'], ['Ctrl+drag', 'Box select (Shift adds)'], ['Right-click', 'Context menu']]],
   ['Project', [['Ctrl K', 'Search tools, units, materials'], ['Ctrl S', 'Save project'], ['Ctrl Z / Y', 'Undo / redo'], ['Ctrl C / V', 'Copy / paste'], ['Ctrl D', 'Duplicate'], ['Ctrl A', 'Select all'], ['R', 'Render'], ['Esc', 'Cancel · exit render · deselect'], ['?', 'This sheet']]],
 ];
 export function showShortcuts(app) {
@@ -291,6 +293,9 @@ export function installShell(app) {
   // close any open menu with Escape or a click elsewhere (main.js handles clicks inside menus)
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $$('.menu.open').forEach((m) => m.classList.remove('open')); });
   buildToolsMenu(app);
+  installContextMenu(app);
+  installViewCube(app);
+  app.viewer.on((type, on) => { if (type === 'walk') { $('#walk-btn')?.classList.toggle('on', !!on); $('#app').classList.toggle('walking', !!on); if (!on) app.statusForSelection(); } });
   refreshShell(app);
   syncViewButtons(app);
 }
