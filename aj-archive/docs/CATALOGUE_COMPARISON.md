@@ -24,6 +24,25 @@ The table below is the first run, with PROFIN's default channel profile. After t
 
 Nothing was found that PROFIN cannot build at all. Every difference is either a construction rule that PROFIN does differently, or a default setting.
 
+## Classic series (catalogue entries for missing designs)
+
+17 designs could be built in PROFIN with the old front layout but had no catalogue entry. They are now the **Classic series** category, with 132 entries, one for every old size. The handleless colour variants share one entry per size. The 17 designs are:
+- 5-drawer base units;
+- 600 mm island units;
+- tall units with glass doors (1800 to 2200 high);
+- glass-door base and display units;
+- the handleless versions of these.
+
+`tools/catalogue-compare/classic.mjs` generates the series and checks each entry part by part against its old template. None differ in part count. 13 are identical. The rest differ only by the PROFIN rules listed below:
+- glass panes 4 mm larger (an 8 mm rebate instead of 6);
+- the wooden drawer box rule (item 3);
+- island backs and end panels (item 7);
+- the top set back behind the handleless channel.
+
+The glass frames are 40 mm, as in the old templates. The handleless tall glass units follow each old series: TF has no channel on the glass doors, and TL has a 30 mm vertical channel.
+
+With the series, **137 of 195 designs (7,201 of 8,150 old files, 88 %) have a ready-made catalogue entry with the same parts.** The other 58 designs are the corner, appliance-tower, divider-wardrobe and glass-top wall-unit families below.
+
 ## Differences that need your decision
 
 1. **Handleless channel: how much shorter the front is** (37 designs, 4,102 old files) — **done:** the new channel profile **Full channel 57.6 / 70.2 (front under the profile)** gives the old front sizes exactly. It has a top channel on wall units (Channels & fittings ▸ Top channel on this wall unit), a 30 mm vertical channel on tall units, and no top channel when the vertical channel is on. It is the **default for new handleless units**: new units, the handleless catalogue series, handleless corners, the kitchen wizard, the Quick swap chip (first step) and old-project import. Units already saved in a project keep their own profile.

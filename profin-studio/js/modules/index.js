@@ -18,6 +18,7 @@ const MODULES = [
   './stairs.js',
   './corners.js',
   './catalog-series.js',
+  './classic-series.js',
   './front-styles.js',
   './production.js',
   './floors.js',
