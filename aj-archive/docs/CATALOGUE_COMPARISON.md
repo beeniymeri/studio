@@ -26,22 +26,30 @@ Nothing was found that PROFIN cannot build at all. Every difference is either a 
 
 ## Classic series (catalogue entries for missing designs)
 
-17 designs could be built in PROFIN with the old front layout but had no catalogue entry. They are now the **Classic series** category, with 132 entries, one for every old size. The handleless colour variants share one entry per size. The 17 designs are:
-- 5-drawer base units;
-- 600 mm island units;
-- tall units with glass doors (1800 to 2200 high);
-- glass-door base and display units;
-- the handleless versions of these.
+44 old designs had no ready-made PROFIN entry with the same parts. They are now the **Classic series** category: **647 entries**, one for every old size. The handleless colour variants and the handle-model series share one entry per size, because the colour and the handle are settings. The designs are:
+- 5-drawer units and 600 mm island units;
+- tall, base and display units with glass doors, and wall units with glass on top or below;
+- oven, microwave, oven + microwave and fridge housings;
+- wardrobes with a middle divider;
+- the handleless versions of all of these. Handleless entries say "handleless", "handleless, vertical channel" or "handleless, push to open", as the old series did.
 
-`tools/catalogue-compare/classic.mjs` generates the series and checks each entry part by part against its old template. None differ in part count. 13 are identical. The rest differ only by the PROFIN rules listed below:
+`tools/catalogue-compare/classic.mjs` generates the series and checks each entry part by part against its old template. None differ in part count. 25 are identical, including the appliance towers. The rest differ only by these rules:
 - glass panes 4 mm larger (an 8 mm rebate instead of 6);
 - the wooden drawer box rule (item 3);
 - island backs and end panels (item 7);
-- the top set back behind the handleless channel.
+- the top set back behind the handleless channel;
+- **wardrobes with a divider:** the old files ran full-width shelves through the divider, which cannot be built, so PROFIN gives each section its own half-width shelf;
+- the handleless 4-door wardrobes, whose doors are 15 mm wider, with no channels between the doors.
 
-The glass frames are 40 mm, as in the old templates. The handleless tall glass units follow each old series: TF has no channel on the glass doors, and TL has a 30 mm vertical channel.
+To build these the old way, the cabinet engine has two new row options. Existing units don't use them and are unchanged.
+- **No fixed shelf at a row joint.** When no joint has one, the shelves spread over the whole interior, as on the glass-top wall units.
+- **A fixed shelf with its own depth**, front-aligned. These are the appliance supports, for example 564 × 300 under and over a 38 cm microwave, which leave room behind it for ventilation.
 
-With the series, **137 of 195 designs (7,201 of 8,150 old files, 88 %) have a ready-made catalogue entry with the same parts.** The other 58 designs are the corner, appliance-tower, divider-wardrobe and glass-top wall-unit families below.
+The glass frames are 40 mm, and each glass row is as tall as its old frame.
+
+With the series, **160 of 195 designs (7,639 of 8,150 old files, 94 %) have a ready-made catalogue entry with the same parts.** Four more, the divider wardrobes with 4 doors or open sections, are in the series too. They don't count as matches only because of the shelf correction above. What is left:
+- **31 corner designs** (about 150 files), which need checking against how the workshop builds them;
+- **the 2 old reference files** with no parts.
 
 ## Differences that need your decision
 

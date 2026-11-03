@@ -112,15 +112,18 @@ function settings(m) {
   return o;
 }
 /** Old front layout (top → bottom) as PROFIN zones (bottom → top). */
-const APP = (s) => ((s.appliances || []).map((a) => a.preset_code || '').join(' ').match(/MICRO|MW/i) ? 'micro' : 'oven');
+/** Appliance kind from an old preset code: MW-38-TALL / OVEN-MW-TALL-MW → micro, OVEN-MW-TALL / OVEN-TALL-60 → oven. */
+const appKind = (code = '') => (/^MW|-MW$|MICRO/i.test(code) ? 'micro' : /COFFEE/i.test(code) ? 'coffee' : /WARM/i.test(code) ? 'warmer' : /STEAM/i.test(code) ? 'steam' : 'oven');
 function oldZones(s) {
-  const L = s?.front_layout || {}, z = L.zones || [];
+  const L = s?.front_layout || {}, z = L.zones || [], apps = [...(s?.appliances || [])];
   if (z.every((q) => q.kind === 'E hapur')) return [];
   return z.map((q) => { const k = ZONE[q.kind] || 'door', h = q.height_mm ?? null;
     if (k === 'door' || k === 'glass') return { kind: k, n: Math.max(1, L.door_count || 1), h };
     if (k === 'drawer') return { kind: 'drawer', n: 1, h };
     if (k === 'lift') return { kind: 'flap', n: 1, h };
-    return { kind: 'appliance', app: APP(s), n: 1, h }; }).reverse();
+    // each niche takes the appliance whose niche height is closest to it
+    const a = apps.sort((x, y) => Math.abs((x.niche_height_mm || 0) - (h || 0)) - Math.abs((y.niche_height_mm || 0) - (h || 0))).shift();
+    return { kind: 'appliance', app: appKind(a?.preset_code), n: 1, h }; }).reverse();
 }
 function frontCount(parts) { return parts.filter((p) => p.role === 'Front').reduce((a, p) => a + (p.qty || 1), 0); }
 

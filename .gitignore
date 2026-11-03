@@ -8,3 +8,8 @@ desktop.ini
 
 # original SketchUp packages (95 MB and 43 MB): the code and data are unpacked in aj-archive/source
 aj-archive/packages/*.rbz
+
+# generator output (catalogue comparison)
+aj-archive/tools/catalogue-compare/classic-notes.txt
+aj-archive/tools/catalogue-compare/results.json
+aj-archive/tools/catalogue-compare/families.json

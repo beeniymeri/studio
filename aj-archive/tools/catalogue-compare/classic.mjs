@@ -4,7 +4,7 @@
 // Handleless colour variants collapse into one entry per size (the channel finish is a setting).
 import { C, fs, grouped, diff, designs, items, COMPAT, settings, oldZones } from './lib.mjs';
 
-const { defaultSpec, DEFAULT_PROFILE } = await import('file:///C:/Users/Acer/Desktop/claude/profin-studio/js/core/cabinet.js');
+const { defaultSpec, DEFAULT_PROFILE, frontLayout } = await import('file:///C:/Users/Acer/Desktop/claude/profin-studio/js/core/cabinet.js');
 const OUTFILE = 'C:/Users/Acer/Desktop/claude/profin-studio/js/data/classic-series.js';
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -15,16 +15,45 @@ function specFor(def, m) {
   const stile = m.parts.find((p) => p.role === 'GlassFrameStile');
   const fw = stile && [stile.L, stile.W, stile.T].map(Number).sort((x, y) => y - x)[1]; // stile: length × width × thickness, in any order
   if (fw) spec.zones = spec.zones.map((z) => (z.kind === 'glass' ? { ...z, glassW: fw } : z));
+  // with more than one row, a glass row is as tall as its old frame (the stile length)
+  const fh = stile && Math.max(stile.L, stile.W, stile.T);
+  if (fh && spec.zones.length > 1) spec.zones = spec.zones.map((z) => (z.kind === 'glass' && !z.h ? { ...z, h: fh } : z));
   if (m.gola) spec.handleless = { ...(spec.handleless || {}), on: true, profile: DEFAULT_PROFILE, ...(['tall', 'wardrobe'].includes(spec.type) ? { vertical: true } : {}) };
   else if (spec.handleless?.on) spec.handleless = { ...spec.handleless, on: false };
   return spec;
+}
+/** The old construction: no fixed shelves between rows, except the appliance supports, which sit at the joint
+ * the old appliance data gives (floor offset, niche height, support top / bottom) at the depth of the old support
+ * board; no adjustable shelves where the old unit had none; with a divider, the old shelf count shared by the
+ * sections (the old files ran full-width shelves through the divider, which cannot be built). */
+function oldBuild(spec, m) {
+  const s = clone(spec), o = m.spec || {};
+  if (s.zones.length > 1) {
+    const rows = frontLayout(s).rows, sup = [], boards = m.parts.filter((p) => /^ApplianceSupport/.test(p.role));
+    let k = 0;
+    for (const a of o.appliances || []) for (const top of [false, true]) {
+      if (!(top ? a.support_top : a.support_bottom)) continue;
+      const b = boards[k++], d = b && [b.L, b.W, b.T].map(Number).sort((x, y) => y - x)[1];
+      sup.push({ z: (s.plinth || 0) + (a.floor_offset_mm || 0) + (top ? a.niche_height_mm || 0 : 0), d });
+    }
+    s.zones = s.zones.map((z, i) => {
+      if (!i) return z;
+      const joint = (rows[i - 1].z1 + rows[i].z0) / 2, hit = sup.find((q) => Math.abs(q.z - joint) < 45);
+      return { ...z, fix: hit?.d ? { d: hit.d } : hit ? undefined : false };
+    });
+  }
+  if (o.shelf_count === 0) s.zones = s.zones.map((z) => (z.kind === 'door' || z.kind === 'glass' ? { ...z, shelves: 0 } : z));
+  if (o.divider_count > 0 && o.shelf_count > 0) s.shelves = Math.max(1, Math.round(o.shelf_count / (o.divider_count + 1)));
+  return s;
 }
 /** Spec variants to try: some old handleless tall glass series had no channel on the glass doors (full-width
  * doors, no handle), others a vertical channel — each size keeps whichever matches its old template. */
 function variants(def, m) {
   const s = specFor(def, m), out = [s];
   if (m.gola && ['tall', 'wardrobe'].includes(s.type) && s.zones.length && s.zones.every((z) => z.kind === 'glass')) out.push({ ...clone(s), handleless: { ...s.handleless, on: false }, handle: { ...s.handle, code: 'none' } });
-  return out;
+  // handleless units with several rows: some old series had a mid channel between every row
+  if (m.gola && s.zones.length > 1) out.push(...out.map((v) => ({ ...clone(v), handleless: { ...v.handleless, everyRow: true } })));
+  return [...out, ...out.map((v) => oldBuild(v, m))];
 }
 const check = (def, spec, m) => { const r = C.buildDef({ ...def, spec }); return diff(grouped(m.parts), grouped(r.parts)); };
 const verdict = (d) => (!d.qty.length && !d.size.length ? 'same' : !d.qty.length ? 'sizes differ' : 'different');
@@ -33,13 +62,14 @@ const verdict = (d) => (!d.qty.length && !d.size.length ? 'same' : !d.qty.length
 const targets = [];
 for (const D of designs.values()) {
   const rep = [...D.members].sort((a, b) => Math.abs(a.w - 600) - Math.abs(b.w - 600) || Math.abs(a.h - 720) - Math.abs(b.h - 720))[0];
-  const pool = items.filter(({ def }) => !COMPAT[rep.type] || COMPAT[rep.type].includes(def.spec.type));
+  // the series' own entries (from the last run) are not templates to compare with
+  const pool = items.filter(({ it, def }) => !it.code.startsWith('CS-') && (!COMPAT[rep.type] || COMPAT[rep.type].includes(def.spec.type)));
   let bestA = null, bestB = null;
   for (const { it, def } of pool) {
     const a = { ...clone(def.spec), ...settings(rep) };
     if (rep.gola) a.handleless = { ...(a.handleless || {}), on: true }; else if (a.handleless?.on) a.handleless = { ...a.handleless, on: false };
     let dA, dB;
-    try { dA = check(def, a, rep); dB = check(def, specFor(def, rep), rep); } catch { continue; }
+    try { dA = check(def, a, rep); dB = variants(def, rep).map((v) => check(def, v, rep)).sort((x, y) => x.score - y.score)[0]; } catch { continue; }
     if (!bestA || dA.score < bestA.d.score) bestA = { it, def, d: dA };
     if (!bestB || dB.score < bestB.d.score) bestB = { it, def, d: dB };
   }
@@ -47,24 +77,42 @@ for (const D of designs.values()) {
 }
 
 // ---- names (English, with an Albanian twin)
-const TYPE = { base: ['Base unit', 'Element bazë'], drawers: ['Drawer unit', 'Element me sirtarë'], island: ['Island unit', 'Element ishulli'], tall: ['Tall unit', 'Kolonë'], wall: ['Wall unit', 'Element muri'], wardrobe: ['Wardrobe', 'Dollap'] };
+// named after the old unit type: [English, Albanian, code letters]
+const KIND = {
+  'Korpus bazë': ['Base unit', 'Element bazë', 'B'], 'Korpus muri': ['Wall unit', 'Element muri', 'W'], 'Korpus me sirtarë': ['Drawer unit', 'Element me sirtarë', 'D'],
+  'Korpus ishulli': ['Island unit', 'Element ishulli', 'I'], 'Korpus i lartë': ['Tall unit', 'Kolonë', 'T'], 'Dollap garderobe': ['Wardrobe', 'Dollap rrobash', 'R'],
+  'Frigorifer inkaso': ['Fridge housing', 'Kolonë frigoriferi', 'FR'], 'Korpus furre': ['Oven housing', 'Kolonë furre', 'OV'], 'Korpus mikrovale': ['Microwave housing', 'Kolonë mikrovale', 'MW'],
+  'Furrë + mikrovalë': ['Oven + microwave housing', 'Kolonë furre + mikrovale', 'OM'],
+};
+const TYPE = { base: KIND['Korpus bazë'], drawers: KIND['Korpus me sirtarë'], island: KIND['Korpus ishulli'], tall: KIND['Korpus i lartë'], wall: KIND['Korpus muri'], wardrobe: KIND['Dollap garderobe'] };
+const APPN = { oven: ['oven niche', 'vend për furrë', 'O'], micro: ['microwave niche', 'vend për mikrovalë', 'M'], coffee: ['coffee machine niche', 'vend për makinë kafeje', 'C'], warmer: ['warming drawer niche', 'vend për ngrohëse', 'H'], steam: ['steam oven niche', 'vend për furrë me avull', 'S'] };
 const n = (k, one, many, sqOne, sqMany) => (k === 1 ? [one, sqOne] : [`${k} ${many}`, `${k} ${sqMany}`]);
+/** The rows top → bottom, neighbouring rows of the same kind merged: [{ kind, n, h, app }]. */
+function runs(zones) {
+  const out = [];
+  for (const z of [...zones].reverse()) {
+    const k = z.n || 1, last = out.at(-1);
+    if (last && last.kind === z.kind && z.kind !== 'appliance') last.n += k; else out.push({ kind: z.kind, n: k, h: z.h, app: z.app });
+  }
+  return out;
+}
+const RUN = {
+  drawer: (k) => n(k, '1 drawer', 'drawers', '1 sirtar', 'sirtarë'), glass: (k) => n(k, '1 glass door', 'glass doors', '1 derë xhami', 'dyer xhami'),
+  door: (k) => n(k, '1 door', 'doors', '1 derë', 'dyer'), open: () => ['open shelf', 'raft i hapur'],
+};
+/** "2 glass doors + 2 doors": the rows from the top down. */
 function layoutName(zones) {
-  const c = { drawer: 0, door: 0, glass: 0, open: 0 };
-  for (const z of zones) c[z.kind] = (c[z.kind] || 0) + (z.kind === 'drawer' ? 1 : z.n || 1);
-  const parts = [];
-  if (c.drawer) parts.push(n(c.drawer, '1 drawer', 'drawers', '1 sirtar', 'sirtarë'));
-  if (c.glass) parts.push(n(c.glass, '1 glass door', 'glass doors', '1 derë xhami', 'dyer xhami'));
-  if (c.door) parts.push(n(c.door, '1 door', 'doors', '1 derë', 'dyer'));
+  const parts = runs(zones).map((r) => {
+    if (r.kind === 'appliance') { const a = APPN[r.app] || APPN.oven; return [`${a[0]} ${Math.round(r.h)}`, `${a[1]} ${Math.round(r.h)}`]; }
+    return (RUN[r.kind] || RUN.door)(r.n);
+  });
   if (!parts.length) parts.push(['open', 'e hapur']);
   return [parts.map((p) => p[0]).join(' + '), parts.map((p) => p[1]).join(' + ')];
 }
-const SHORT = { base: 'B', drawers: 'D', island: 'I', tall: 'T', wall: 'W', wardrobe: 'R' };
-const codeOf = (spec, zones, hl) => {
-  const c = { drawer: 0, door: 0, glass: 0 };
-  for (const z of zones) c[z.kind] = (c[z.kind] || 0) + (z.kind === 'drawer' ? 1 : z.n || 1);
-  const lay = `${c.drawer ? c.drawer + 'F' : ''}${c.glass ? c.glass + 'G' : ''}${c.door ? c.door + 'D' : ''}` || 'OP';
-  return `CS-${SHORT[spec.type] || 'X'}${hl ? 'H' : ''}-${spec.w}-${spec.h}${spec.d !== defaultSpec(spec.type).d ? '-' + spec.d : ''}-${lay}`;
+const codeOf = (kind, spec, zones, hl) => {
+  const L = { drawer: 'F', glass: 'G', door: 'D', open: 'O' };
+  const lay = runs(zones).map((r) => (r.kind === 'appliance' ? (APPN[r.app] || APPN.oven)[2] + Math.round(r.h) : `${r.n}${L[r.kind] || 'D'}`)).join('') || 'OP';
+  return `CS-${kind[2]}${hl}-${spec.w}-${spec.h}${spec.d !== defaultSpec(spec.type).d ? '-' + spec.d : ''}-${lay}`;
 };
 /** Only what differs from defaultSpec(type) is stored. */
 function overrides(spec) {
@@ -74,18 +122,23 @@ function overrides(spec) {
 }
 
 // ---- every old size
-const rows = [], seen = new Set(), tally = { same: 0, 'sizes differ': 0, different: 0 }, notes = [];
+const rows = [], seen = new Map(), tally = { same: 0, 'sizes differ': 0, different: 0 }, notes = [];
 for (const T of targets) {
   for (const m of [...T.D.members].sort((a, b) => a.w - b.w || a.h - b.h || a.d - b.d)) {
     const { spec, d } = variants(T.def, m).map((sp) => ({ spec: sp, d: check(T.def, sp, m) })).sort((a, b) => a.d.score - b.d.score)[0], v = verdict(d);
-    const code = codeOf(spec, spec.zones, m.gola);
-    if (seen.has(code)) continue; // handleless colours: one entry per size
-    seen.add(code);
+    // handleless: H = channel, HV = with the vertical channel (tall units), HP = no channel, push to open
+    const tag = !m.gola ? '' : !spec.handleless?.on ? 'HP' : spec.handleless.vertical && ['tall', 'wardrobe'].includes(spec.type) ? 'HV' : 'H';
+    const HLN = { '': ['', ''], H: [' · handleless', ' · pa doreza'], HV: [' · handleless, vertical channel', ' · pa doreza, kanal vertikal'], HP: [' · handleless, push to open', ' · pa doreza, hapje me shtypje'] }[tag];
+    const kind = KIND[m.type] || TYPE[spec.type] || [spec.type, spec.type, 'X'], code = codeOf(kind, spec, spec.zones, tag);
+    // handleless colours and handle-model series give the same unit at the same size: one entry; anything else must not share a code
+    const same = JSON.stringify({ ...overrides(spec), handle: undefined });
+    if (seen.has(code)) { if (seen.get(code) !== same) throw new Error(`two different units would get the code ${code} (${m.code})`); continue; }
+    seen.set(code, same);
     tally[v]++;
     if (v !== 'same') notes.push(`${code} (${m.code}): ${[...d.qty, ...d.size].join('; ')}`);
-    const [ten, tsq] = TYPE[spec.type] || [spec.type, spec.type], [len, lsq] = layoutName(spec.zones);
+    const [ten, tsq] = kind, [len, lsq] = layoutName(spec.zones);
     const dims = `${spec.w}×${spec.h}${spec.d !== defaultSpec(spec.type).d ? '×' + spec.d : ''}`;
-    rows.push([code, `${ten} ${dims} · ${len}${m.gola ? ' · handleless' : ''}`, `${tsq} ${dims} · ${lsq}${m.gola ? ' · pa doreza' : ''}`, spec.type, overrides(spec)]);
+    rows.push([code, `${ten} ${dims} · ${len}${HLN[0]}`, `${tsq} ${dims} · ${lsq}${HLN[1]}`, spec.type, overrides(spec)]);
   }
 }
 const head = `// Classic series: cabinet designs of the old suite that the PROFIN catalogue had no ready-made entry for,
@@ -99,4 +152,4 @@ console.log(`entries ${rows.length} · same parts ${tally.same} · sizes differ 
 const why = {};
 for (const t of notes) for (const g of new Set(t.split(': ').slice(1).join(': ').split('; ').map((x) => x.split(':')[0]))) why[g] = (why[g] || 0) + 1;
 console.log('entries with size differences, by part group:', JSON.stringify(why));
-if (process.env.SHOW) console.log(notes.filter((t) => t.includes(process.env.SHOW)).join(String.fromCharCode(10)));
+fs.writeFileSync(new URL('./classic-notes.txt', import.meta.url), notes.join(String.fromCharCode(10)) + String.fromCharCode(10)); // every entry that is not identical, with its differences

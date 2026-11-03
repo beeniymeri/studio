@@ -469,13 +469,21 @@ export function build(S) {
       } else shelves(S.shelves, innerStack(rows[0], iz0, iz1), iz1);
     }
   } else {
-    const fixedBelow = (i) => i > 0 && (rows[i].kind !== 'drawer' || rows[i - 1].kind !== 'drawer');
+    // zone.fix on the upper row of a joint: false = no fixed shelf there; { d } = a front-aligned shelf d deep
+    // (appliance supports). With no fixed shelf at any joint, the unit's shelves spread over the whole interior.
+    const fixedBelow = (i) => i > 0 && i < rows.length && rows[i].fix !== false && (rows[i].kind !== 'drawer' || rows[i - 1].kind !== 'drawer');
     const fsZ = (i) => (inset ? rows[i].z0 - gap.between - t : rows[i].z0 - t - 1);
+    const open = rows.every((r, i) => i === 0 || r.fix === false) && !rows.some((r) => r.kind === 'drawer' || r.kind === 'appliance' || r.inner);
+    if (open) shelves(S.shelves, iz0, iz1);
     rows.forEach((row, i) => {
-      if (fixedBelow(i)) fixedShelf(fsZ(i), `Fixed shelf ${i}`);
+      if (fixedBelow(i)) {
+        const fd = row.fix?.d;
+        if (fd > 0) { const z = fsZ(i), y0 = yIn + clearY(z, z + t); box(`FIX-${Math.round(z)}`, `Support ${i}`, 'FixedShelf', [ix0, y0, z], [ix1, Math.min(innerD, y0 + fd), z + t], S.mat.body); }
+        else fixedShelf(fsZ(i), `Fixed shelf ${i}`);
+      }
       const za = i === 0 ? iz0 : fixedBelow(i) ? fsZ(i) + t : row.z0 - 1;
       const zb = i === rows.length - 1 ? iz1 : fixedBelow(i + 1) ? fsZ(i + 1) : rows[i + 1].z0 - 1;
-      if ((row.kind === 'door' || row.kind === 'glass') && !row.inner) {
+      if ((row.kind === 'door' || row.kind === 'glass') && !row.inner && !open) {
         const zs = innerStack(row, za, zb);
         const hh = row.innerDrawers ? zb - zs : row.z1 - row.z0;
         if (row.shelves !== 0) shelves(row.shelves ?? (hh > 500 ? Math.max(1, Math.round(hh / 380) - 1) : 0), zs, zb);
