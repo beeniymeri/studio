@@ -236,7 +236,9 @@ export function createMaterialCompiler({ scale = 0.001 } = {}) {
     if (P.anisotropy !== undefined) r[16] = P.anisotropy;
     if (P.anisotropyRotation !== undefined) r[17] = P.anisotropyRotation;
     if (P.normalScale !== undefined && r[11] >= 0) r[19] *= P.normalScale;
-    if (P.roughMap && m.map && m.normalMap && usable(m.map) && usable(m.normalMap)) {
+    if (m.userData.photo) { // photographic set (js/render/photo-materials.js): its own normal and roughness maps; the map averages ~0.5
+      if (r[18] >= 0) r[4] = Math.min(1, r[4] / 0.5);
+    } else if (P.roughMap && m.map && m.normalMap && usable(m.map) && usable(m.normalMap)) {
       const canvas = packedNormalRough(m.normalMap.image, m.map.image, K.tex, P.roughMap);
       if (canvas) { const L = layerOf(canvas, m.normalMap.flipY !== false, false); r[11] = L; r[18] = L + 0.5; }
     }

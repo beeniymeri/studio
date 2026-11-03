@@ -196,6 +196,8 @@ Object.assign(SQ, {
   'Click anything and its sizes, fronts, materials and hardware appear here. Press ] to keep it open.': 'Kliko çfarëdo dhe përmasat, frontet, materialet dhe aksesorët shfaqen këtu. Shtyp ] për ta mbajtur hapur.',
   'Ctrl K finds tools, units, materials and commands. Right-click in the scene for the actions that apply.': 'Ctrl K gjen mjete, elemente, materiale dhe komanda. Klik i djathtë në skenë për veprimet që vlejnë.',
   'A photoreal picture with real lighting. Walk through with V, and use the cube at the bottom right to look from any side.': 'Një foto fotorealiste me ndriçim real. Ec nëpër me V, dhe përdor kubin poshtë djathtas për ta parë nga çdo anë.',
+  'Photographic textures': 'Tekstura fotografike', 'Poly Haven, CC0': 'Poly Haven, CC0', 'Real wood, stone, concrete, tiles and fabric from Poly Haven (CC0), downloaded when a finish is used. Needs internet.': 'Dru, gur, beton, pllaka dhe pëlhurë reale nga Poly Haven (CC0), shkarkohen kur përdoret një përfundim. Kërkon internet.',
+  'Photographic textures on: they download as finishes are used.': 'Teksturat fotografike u ndezën: shkarkohen ndërsa përdoren përfundimet.', 'Photographic textures off.': 'Teksturat fotografike u fikën.',
   'Menu': 'Menyja', 'Scene & room settings': 'Skena & cilësimet e dhomës', 'Pin / hide the inspector': 'Fikso / fshih inspektorin', 'Drawings: plan and elevations with dimensions': 'Vizatimet: plani dhe pamjet ballore me përmasa',
   'Reports: cut list, hardware, nesting, quote': 'Raportet: lista e prerjes, aksesorët, shtrirja, oferta', 'Views': 'Pamjet',
 });
