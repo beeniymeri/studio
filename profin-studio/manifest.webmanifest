@@ -1,0 +1,14 @@
+{
+  "name": "PROFIN Studio",
+  "short_name": "PROFIN",
+  "description": "Kitchen and furniture planner with photoreal rendering",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

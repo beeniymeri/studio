@@ -1348,6 +1348,20 @@ export class Viewer {
   }
 
   // ------------------------------------------------------------------ export
+  /** Small JPEG data URL of the current view (scene thumbnails), without helpers and gizmo. */
+  thumbnail(w = 192, h = 108) {
+    const vis = [this.helpers.visible, this.gizmo.visible];
+    this.helpers.visible = this.gizmo.visible = false;
+    this.updateCutaway(false);
+    this.renderer.render(this.scene, this.camera);
+    const src = this.renderer.domElement, c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const k = Math.max(w / src.width, h / src.height), sw = w / k, sh = h / k;
+    c.getContext('2d').drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 0, 0, w, h);
+    [this.helpers.visible, this.gizmo.visible] = vis;
+    this.needsRender = true;
+    return c.toDataURL('image/jpeg', 0.72);
+  }
   screenshot() {
     const vis = [this.helpers.visible, this.gizmo.visible];
     this.helpers.visible = this.gizmo.visible = false;
