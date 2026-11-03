@@ -1,11 +1,11 @@
 // Classic series generator: old designs that PROFIN builds with the same parts once the old front layout is
 // typed in, but that have no ready-made catalogue entry. Every old size of each such design becomes one entry,
-// checked part by part against its old template, and written to profin-studio/js/data/classic-series.js.
+// checked part by part against its old template, and written to profin-studio/js/data/classic-series.json (read at run time by js/modules/classic-series.js).
 // Handleless colour variants collapse into one entry per size (the channel finish is a setting).
 import { C, fs, grouped, diff, designs, items, COMPAT, settings, oldZones } from './lib.mjs';
 
 const { defaultSpec, DEFAULT_PROFILE, frontLayout } = await import('file:///C:/Users/Acer/Desktop/claude/profin-studio/js/core/cabinet.js');
-const OUTFILE = 'C:/Users/Acer/Desktop/claude/profin-studio/js/data/classic-series.js';
+const OUTFILE = 'C:/Users/Acer/Desktop/claude/profin-studio/js/data/classic-series.json'; // read at run time by profin-studio/js/modules/classic-series.js
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 /** PROFIN spec for one old template, starting from a PROFIN template definition. */
@@ -214,7 +214,7 @@ const head = `// Classic series: cabinet designs of the old suite that the PROFI
 // (aj-archive/tools/catalogue-compare/classic.mjs writes this file; do not edit it by hand).
 // [code, English name, Albanian name, cabinet type, overrides of defaultSpec(type), family, family in Albanian]
 `;
-fs.writeFileSync(OUTFILE, `${head}export const CLASSIC = [\n${rows.map((r) => '  ' + JSON.stringify(r)).join(',\n')},\n];\n`);
+fs.writeFileSync(OUTFILE, '[\n' + rows.map((r) => JSON.stringify(r)).join(',\n') + '\n]\n'); // JSON: fetched lazily, not parsed as a module at start-up
 console.log(`designs ${targets.length}: ${targets.map((t) => `${t.rep.code}→${t.from}`).join(', ')}`);
 console.log(`sized designs ${sized.length} · skipped as already in the catalogue ${inCatalogue}`);
 console.log(`entries ${rows.length} · same parts ${tally.same} · sizes differ ${tally['sizes differ']} · different ${tally.different}`);

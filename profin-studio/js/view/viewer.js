@@ -5,7 +5,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { buildDef, placementOf } from '../core/catalog.js';
 import { appearance, texMapFor } from '../core/materials.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { proceduralTexture, proceduralNormal, NORMAL_STRENGTH, skyTexture } from '../core/textures.js';
+import { proceduralTexture, proceduralNormal, NORMAL_STRENGTH, skyTexture, onTexturesReady } from '../core/textures.js';
 import { buildRoom, wallFrame, projectOnWall, rid } from '../core/room.js';
 
 const DEG = Math.PI / 180;
@@ -89,9 +89,15 @@ export class Viewer {
     this.tapeLabel = this.makeLabel('dim-label tape');
 
     this.bindPointer();
-    new ResizeObserver(() => this.resize()).observe(container);
+    this.wakeUntil = 0; this.lastDraw = 0; this.needsRender = true;
+    for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'dblclick']) r.domElement.addEventListener(ev, () => this.wake(), { passive: true });
+    window.addEventListener('keydown', () => this.wake(400));
+    this.controls.addEventListener('change', () => { this.needsRender = true; });
+    onTexturesReady(() => { this.needsRender = true; }); // a full-size texture replaced its preview
+    this.gizmo.addEventListener('change', () => { this.needsRender = true; });
+    new ResizeObserver(() => { this.resize(); this.needsRender = true; }).observe(container);
     this.resize();
-    model.on((type, data) => this.onModel(type, data));
+    model.on((type, data) => { this.onModel(type, data); this.wake(); });
     this.rebuildAll(true);
     this.clock = new THREE.Clock();
     r.setAnimationLoop(() => this.frame());
@@ -1282,7 +1288,9 @@ export class Viewer {
   screenshot() {
     const vis = [this.helpers.visible, this.gizmo.visible];
     this.helpers.visible = this.gizmo.visible = false;
+    this.updateCutaway(false);
     this.renderer.render(this.scene, this.camera);
+    this.needsRender = true; // the next frame restores helpers on screen
     const url = this.renderer.domElement.toDataURL('image/png');
     [this.helpers.visible, this.gizmo.visible] = vis;
     return url;
@@ -1319,11 +1327,19 @@ export class Viewer {
     if (E && E.k !== E.to) { E.k = E.to > E.k ? Math.min(E.to, E.k + dt * 1.8) : Math.max(E.to, E.k - dt * 1.8); for (const o of this.objects.values()) this.applyExplode(o, E.k); moving = true; }
     if (this.controls.update()) moving = true;
     if (this.straight) this.levelCamera(); // two-point perspective (render views)
-    this.updateCutaway(!!this.renderHook);
-    if (this.renderHook) { this.renderHook(moving); }
-    else this.renderer.render(this.scene, this.camera);
+    if (this.renderHook) { this.updateCutaway(true); this.renderHook(moving); this.updateLabels(); return; }
+    // Draw only when something changed: camera movement, an animation, a flagged change (needsRender), recent
+    // input (wake) — plus a 2 fps heartbeat so anything that edits the scene without a flag still shows up.
+    const now = performance.now();
+    if (!(moving || this.needsRender || now < this.wakeUntil || now - this.lastDraw > 500)) return;
+    this.needsRender = false;
+    this.lastDraw = now;
+    this.updateCutaway(false);
+    this.renderer.render(this.scene, this.camera);
     this.updateLabels();
   }
+  /** Keep drawing for `ms` more milliseconds (after input or a change without its own flag). */
+  wake(ms = 250) { this.wakeUntil = Math.max(this.wakeUntil || 0, performance.now() + ms); }
   project(v) {
     const w = this.root.localToWorld(v.clone()).project(this.camera);
     if (w.z > 1) return null;

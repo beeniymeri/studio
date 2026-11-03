@@ -77,6 +77,14 @@ Modules load one by one (`js/modules/index.js`); a module that fails is skipped 
 
 Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · arrows nudge · `1–6` views · `Shift Z` zoom to fit · `[` / `]` library and inspector panels · `Ctrl K` search · `?` shortcut sheet · `Esc` cancel.
 
+## Start-up and interaction speed
+
+- **Modules load in parallel.** `index.html` carries a `modulepreload` for every script (regenerate with `python3 tools/preload-list.py` after adding a file), so the browser fetches the whole graph at once; `js/modules/index.js` still evaluates the feature modules one by one, in order.
+- **The Classic series is lazy.** Its 2,820 entries live in `js/data/classic-series.json` (850 KB) and are fetched after start-up; the categories join the library when they arrive.
+- **Textures are drawn off the main thread.** `js/core/textures-gen.js` holds the pixel generators; `js/core/textures.js` creates each material texture at once as a 64 px preview and gets the full 1024 px tile and its normal map from `js/core/textures-worker.js`, swapping them in when ready. Palette swatches are drawn from a small tile in idle time. The render studio waits for pending textures before compiling the scene.
+- **The viewport draws only when something changes** (camera, animation, model edit, pointer input) plus a 2 fps heartbeat, so an idle tab costs almost nothing. Code that changes the scene directly can set `viewer.needsRender = true` or call `viewer.wake()`.
+- `serve.mjs` sends gzip and ETags; Vercel does the same in production.
+
 ## Render performance
 
 PROFIN Render (WebGPU, the default), measured on an Intel UHD 630: it starts in about 3–5 s, and a 1280×720 interior looks clean after about 18–20 s at "Good". A dedicated GPU is many times faster. LightMix and look changes apply instantly, without re-rendering. GPU work is split into pieces of 120 ms or less, so Windows never resets the GPU. If the GPU is lost, the studio switches to the Classic engine.

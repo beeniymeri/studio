@@ -7,7 +7,8 @@ import { frontStyle } from '../data/fronts.js';
 export function swatchCSS(key) {
   const a = appearance(key);
   if (a.image) return `url(${a.image}) center/cover, ${a.color}`;
-  return a.tex ? `url(${textureSwatch(a.tex, a.color)}) center/cover, ${a.color}` : a.color;
+  const sw = a.tex && textureSwatch(a.tex, a.color); // '' until the swatch is drawn in idle time
+  return sw ? `url(${sw}) center/cover, ${a.color}` : a.color;
 }
 
 /** Front elevation of a cabinet spec as an SVG thumbnail. */

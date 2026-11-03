@@ -1,143 +1,103 @@
 // Procedural, tileable material textures (canvas) and an HDR equirectangular sky.
 // Every texture covers a known physical size in mm, so geometry UVs in metres give true scale.
+//
+// Speed: the pixel generators live in textures-gen.js. A texture is created at once as a 64 px preview (a few
+// milliseconds), and its full-size pixels (and normal map) are drawn by js/core/textures-worker.js off the main
+// thread; when they arrive the texture's image is swapped and `onTexturesReady` listeners redraw. Palette swatches
+// are drawn from a small tile and never touch the full-size textures. The render studio awaits `texturesReady()`.
 
 import * as THREE from 'three';
 import { REGISTRY } from './registry.js';
+import { GEN, FULL_SIZE, normalPixels } from './textures-gen.js';
 
-// ---------------------------------------------------------------- periodic value noise
-function makeNoise(seed) {
-  let s = seed >>> 0 || 1;
-  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const perm = new Float32Array(4096);
-  for (let i = 0; i < perm.length; i++) perm[i] = rnd();
-  const lattice = (i, j, p, q) => perm[((((i % p) + p) % p) * 61 + (((j % q) + q) % q) * 7) & 4095];
-  // value noise on a torus of period p × q (in lattice cells) → tileable
-  const noise = (x, y, p, q = p) => {
-    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
-    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    const a = lattice(xi, yi, p, q), b = lattice(xi + 1, yi, p, q), c = lattice(xi, yi + 1, p, q), d = lattice(xi + 1, yi + 1, p, q);
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-  };
-  const fbm = (x, y, p, oct = 4, q = p) => {
-    let sum = 0, amp = 0.5, f = 1;
-    for (let o = 0; o < oct; o++) { sum += amp * noise(x * f, y * f, p * f, q * f); amp *= 0.5; f *= 2; }
-    return sum;
-  };
-  return { rnd, noise, fbm };
-}
-
-const hexRGB = (hex) => { const c = new THREE.Color(hex); return [c.r * 255, c.g * 255, c.b * 255]; };
+const PREVIEW = 64;
 const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
+const hexOf = (color) => '#' + new THREE.Color(color).getHexString();
 
-function canvasFrom(size, fn) {
+function canvasOf(px, w, h = w) {
   const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const g = c.getContext('2d');
-  const img = g.createImageData(size, size);
-  const d = img.data;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const i = (y * size + x) * 4;
-    const [r, gg, b] = fn(x / size, y / size, x, y);
-    d[i] = clamp(r); d[i + 1] = clamp(gg); d[i + 2] = clamp(b); d[i + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
+  c.width = w; c.height = h;
+  c.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
   return c;
 }
 
-// ---------------------------------------------------------------- generators (u, v in 0..1)
-const GEN = {
-  // grain runs along v (vertical in the canvas)
-  wood(color, seed, size) {
-    const N = makeNoise(seed);
-    const [r, g, b] = hexRGB(color);
-    return canvasFrom(size, (u, v) => {
-      const warp = N.fbm(u * 8, v * 2, 8, 4, 2) * 1.6 + N.fbm(u * 2, v * 1, 2, 4, 1) * 0.8;
-      const ring = (u * 22 + warp * 3.2) % 1;
-      const line = Math.pow(Math.abs(Math.sin(ring * Math.PI)), 6);
-      const fleck = N.noise(u * 300, v * 24, 300, 24) > 0.82 ? 0.06 : 0;
-      // averages ~1.0 so the material keeps its nominal colour
-      const k = 1.06 + 0.18 * (N.fbm(u * 4, v * 1, 4, 4, 1) - 0.5) - 0.16 * line - fleck;
-      return [r * k, g * k, b * k * 0.98];
-    });
-  },
-  parquet(color, seed, size) {
-    const N = makeNoise(seed);
-    const [r, g, b] = hexRGB(color);
-    const planks = 6; // 6 planks across 1000 mm ≈ 166 mm wide, 1000 mm long, staggered
-    return canvasFrom(size, (u, v) => {
-      const pi = Math.floor(u * planks);
-      const off = (pi % 2) * 0.5 + (pi % 3) * 0.17;
-      const pv = (v + off) % 1;
-      const pu = u * planks - pi;
-      const seam = pu < 0.012 || pu > 0.988 || pv < 0.004 ? 0.55 : 1;
-      const tone = 0.9 + 0.22 * N.noise(pi * 3.7, Math.floor(v + off) * 5.1 + 0.5, 64);
-      const ring = (pu * 5 + N.fbm(pu * 3 + pi, pv * 2, 16) * 2.5) % 1;
-      const line = Math.pow(Math.abs(Math.sin(ring * Math.PI)), 5);
-      const k = tone * (1.06 - 0.14 * line) * seam;
-      return [r * k, g * k, b * k];
-    });
-  },
-  marble(color, seed, size) {
-    const N = makeNoise(seed);
-    const [r, g, b] = hexRGB(color);
-    return canvasFrom(size, (u, v) => {
-      const t = N.fbm(u * 3, v * 3, 3, 6);
-      const vein = Math.abs(Math.sin((u * 2 + v * 2 + t * 4.5) * Math.PI));
-      const fine = Math.abs(Math.sin((u * 6 - v * 4 + N.fbm(u * 6, v * 6, 6, 5) * 7) * Math.PI));
-      const k = 1 - 0.42 * Math.pow(1 - vein, 14) - 0.14 * Math.pow(1 - fine, 22) - 0.04 * t;
-      return [r * k, g * k, b * k + (1 - k) * 18];
-    });
-  },
-  granite(color, seed, size) {
-    const N = makeNoise(seed);
-    const [r, g, b] = hexRGB(color);
-    return canvasFrom(size, (u, v) => {
-      const n = N.noise(u * 260, v * 260, 260), m = N.noise(u * 90, v * 90, 90);
-      let k = 0.9 + 0.2 * N.fbm(u * 8, v * 8, 8);
-      if (n > 0.8) k += 1.4 * (n - 0.8) * 5;
-      if (m < 0.12) k *= 0.6;
-      return [r * k + (n > 0.9 ? 40 : 0), g * k + (n > 0.9 ? 40 : 0), b * k + (n > 0.9 ? 44 : 0)];
-    });
-  },
-  concrete(color, seed, size) {
-    const N = makeNoise(seed);
-    const [r, g, b] = hexRGB(color);
-    return canvasFrom(size, (u, v) => {
-      const k = 0.86 + 0.22 * N.fbm(u * 5, v * 5, 5, 5) - (N.noise(u * 400, v * 400, 400) > 0.93 ? 0.25 : 0);
-      return [r * k, g * k, b * k];
-    });
-  },
-  tiles(color, seed, size) {
-    const N = makeNoise(seed);
-    const [r, g, b] = hexRGB(color);
-    const n = 2; // 2×2 tiles of 600 mm in 1200 mm
-    return canvasFrom(size, (u, v) => {
-      const tu = u * n, tv = v * n;
-      const fu = tu % 1, fv = tv % 1;
-      const grout = fu < 0.004 || fu > 0.996 || fv < 0.004 || fv > 0.996;
-      if (grout) return [r * 0.72, g * 0.72, b * 0.72];
-      const k = 0.94 + 0.08 * N.noise(Math.floor(tu) * 3 + 1, Math.floor(tv) * 3 + 1, 16) + 0.05 * N.fbm(u * 10, v * 10, 10);
-      return [r * k, g * k, b * k];
-    });
-  },
-  fabric(color, seed, size) {
-    const N = makeNoise(seed);
-    const [r, g, b] = hexRGB(color);
-    return canvasFrom(size, (u, v, x, y) => {
-      const weave = ((x >> 1) + (y >> 1)) % 2 ? 0.94 : 1.04;
-      const k = weave * (0.9 + 0.15 * N.fbm(u * 30, v * 30, 30));
-      return [r * k, g * k, b * k];
-    });
-  },
-  brushed(color, seed, size) {
-    const N = makeNoise(seed);
-    const [r, g, b] = hexRGB(color);
-    return canvasFrom(size, (u, v) => {
-      const k = 0.93 + 0.12 * N.noise(u * 4, v * 600, 4, 600);
-      return [r * k, g * k, b * k];
-    });
-  },
-};
+// ---------------------------------------------------------------- background generation
+const listeners = new Set();
+/** Called whenever a full-size texture has replaced its preview (the viewer redraws). */
+export function onTexturesReady(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+const jobs = new Map(); // key → { resolve, tex, normal? }
+let worker = null, workerFailed = false, nextId = 1, pending = 0, idleResolvers = [];
+function getWorker() {
+  if (worker || workerFailed) return worker;
+  try {
+    worker = new Worker(new URL('./textures-worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => finish(data);
+    worker.onerror = (e) => { console.warn('Texture worker failed; drawing textures on the main thread.', e.message || e); workerFailed = true; worker = null; for (const [key, j] of jobs) runSync(key, j); };
+  } catch (e) { console.warn('No module worker; drawing textures on the main thread.', e); workerFailed = true; }
+  return worker;
+}
+function runSync(key, j) {
+  // fallback: one job per timeout so the page stays responsive between them
+  setTimeout(() => {
+    if (!jobs.has(key)) return;
+    if (j.px) return finish({ id: j.id, w: j.w, h: j.h, normal: normalPixels(j.px, j.w, j.h) });
+    const px = GEN[j.type](j.color, j.seed, j.size);
+    finish({ id: j.id, size: j.size, px, normal: normalPixels(px, j.size, j.size) });
+  }, 0);
+}
+// Finished results are applied one per animation frame: each swap uploads a large texture to the GPU, and
+// spreading them keeps the viewport smooth while a scene's textures arrive.
+const results = [];
+let applying = false;
+function finish(r) { results.push(r); if (!applying) { applying = true; requestAnimationFrame(applyOne); } }
+function applyOne() {
+  const r = results.shift();
+  if (r) apply(r);
+  if (results.length) requestAnimationFrame(applyOne); else applying = false;
+}
+function apply({ id, size, px, normal, w, h, error }) {
+  const entry = [...jobs.entries()].find(([, j]) => j.id === id);
+  if (!entry) return;
+  const [key, j] = entry;
+  jobs.delete(key);
+  pending--;
+  if (error) console.warn('Texture failed:', key, error);
+  else if (px) { // colour texture + its normal map
+    swapImage(j.tex, canvasOf(px, size));
+    const nc = canvasOf(normal, size);
+    const n = nCache.get(key);
+    if (n) swapImage(n, nc); else nReady.set(key, nc);
+    for (const fn of listeners) fn(key);
+  } else { // normal map of a provided image
+    swapImage(j.tex, canvasOf(normal, w, h));
+    for (const fn of listeners) fn(key);
+  }
+  if (!pending) { for (const r of idleResolvers) r(); idleResolvers = []; }
+}
+/** The GPU copy was allocated at the preview's size: free it so the next draw uploads the new image whole. */
+function swapImage(tex, canvas) { tex.dispose(); tex.image = canvas; tex.needsUpdate = true; }
+function schedule(key, tex, type, color, seed) {
+  const j = { id: nextId++, tex, type, color, seed, size: FULL_SIZE(type) };
+  jobs.set(key, j);
+  pending++;
+  const wk = getWorker();
+  if (wk) wk.postMessage({ id: j.id, type, color, seed, size: j.size });
+  else runSync(key, j);
+}
+/** Normal map of an existing canvas (module-provided textures): a flat placeholder now, the relief from the worker. */
+function scheduleNormal(key, tex, src) {
+  const w = src.width, h = src.height;
+  const px = new Uint8ClampedArray(src.getContext('2d').getImageData(0, 0, w, h).data);
+  const j = { id: nextId++, tex, px, w, h };
+  jobs.set(key, j);
+  pending++;
+  const wk = getWorker();
+  if (wk) { wk.postMessage({ id: j.id, px, w, h }, [px.buffer]); j.px = null; }
+  else runSync(key, j);
+}
+const flatNormal = () => canvasOf(new Uint8ClampedArray([128, 128, 255, 255, 128, 128, 255, 255, 128, 128, 255, 255, 128, 128, 255, 255]), 2);
+/** Resolves once every full-size texture requested so far has been drawn. */
+export const texturesReady = () => (pending ? new Promise((r) => idleResolvers.push(r)) : Promise.resolve());
 
 // Physical size (mm) covered by one texture tile.
 export const TEX_SIZE_MM = { wood: 1000, parquet: 1000, marble: 1600, granite: 600, concrete: 1500, tiles: 1200, fabric: 200, brushed: 400 };
@@ -178,9 +138,9 @@ export function proceduralTexture(type, color, seed = 7) {
   if (t) return t;
   const prov = provider(type);
   if (prov) { t = providedTexture(prov, type); cache.set(key, t); return t; }
-  const size = type === 'fabric' ? 256 : type === 'brushed' ? 512 : 1024;
-  const canvas = GEN[type](color, seed, size);
-  t = new THREE.CanvasTexture(canvas);
+  if (!GEN[type]) throw new Error(`Unknown texture type: ${type}`);
+  const hex = hexOf(color);
+  t = new THREE.CanvasTexture(canvasOf(GEN[type](hex, seed, PREVIEW), PREVIEW)); // preview now, full size from the worker
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 8;
@@ -188,16 +148,50 @@ export function proceduralTexture(type, color, seed = 7) {
   t.repeat.set(m, m);
   t.userData.mm = TEX_SIZE_MM[type];
   cache.set(key, t);
+  schedule(key, t, type, hex, seed);
   return t;
 }
 
-/** Data URL thumbnail for palettes. */
-export function textureSwatch(type, color, seed = 7) {
-  const t = proceduralTexture(type, color, seed);
+/** Data URL thumbnail for palettes (48 px, a third of the tile), drawn from a small tile.
+ *  Swatches are drawn in idle time: the first call returns '' (callers fall back to the plain colour) and
+ *  `onSwatchesReady` fires once the batch is done so the palette can redraw itself. */
+const swatches = new Map(), swatchQueue = [], swatchListeners = new Set();
+let swatchTimer = 0;
+export function onSwatchesReady(fn) { swatchListeners.add(fn); return () => swatchListeners.delete(fn); }
+function drawSwatch(type, color, seed) {
   const c = document.createElement('canvas');
   c.width = c.height = 48;
-  c.getContext('2d').drawImage(t.image, 0, 0, t.image.width / 3, t.image.height / 3, 0, 0, 48, 48);
+  if (provider(type)) {
+    const img = proceduralTexture(type, color, seed).image;
+    c.getContext('2d').drawImage(img, 0, 0, img.width / 3, img.height / 3, 0, 0, 48, 48);
+  } else {
+    const S = 144;
+    c.getContext('2d').drawImage(canvasOf(GEN[type](hexOf(color), seed, S), S), 0, 0, S / 3, S / 3, 0, 0, 48, 48);
+  }
   return c.toDataURL();
+}
+function drainSwatches(deadline) {
+  const until = performance.now() + (deadline?.timeRemaining ? Math.max(4, deadline.timeRemaining()) : 12);
+  while (swatchQueue.length && performance.now() < until) {
+    const [key, type, color, seed] = swatchQueue.shift();
+    if (!swatches.get(key)) { try { swatches.set(key, drawSwatch(type, color, seed)); } catch (e) { swatches.set(key, ''); console.warn('Swatch failed:', key, e); } }
+  }
+  swatchTimer = 0;
+  if (swatchQueue.length) scheduleSwatches();
+  else for (const fn of swatchListeners) fn();
+}
+function scheduleSwatches() {
+  if (swatchTimer) return;
+  swatchTimer = typeof requestIdleCallback === 'function' ? requestIdleCallback(drainSwatches, { timeout: 300 }) : setTimeout(drainSwatches, 16);
+}
+export function textureSwatch(type, color, seed = 7) {
+  const key = `${type}|${color}|${seed}`;
+  const url = swatches.get(key);
+  if (url !== undefined) return url;
+  swatches.set(key, '');
+  swatchQueue.push([key, type, color, seed]);
+  scheduleSwatches();
+  return '';
 }
 
 // ---------------------------------------------------------------- HDR sky (equirectangular, world Y up)
@@ -246,12 +240,12 @@ export function skyTexture(preset = 'day', sunDir = new THREE.Vector3(0.4, 0.6, 
 }
 
 // ---------------------------------------------------------------- normal maps (surface relief)
-// Derived from the colour texture's luminance with a Sobel filter, so grain, grout and seams
+// Derived from the colour texture's luminance with a Sobel filter (textures-gen.js), so grain, grout and seams
 // catch the light in renders. Strength per texture type.
 export const NORMAL_STRENGTH = new Proxy({ wood: 0.35, parquet: 0.7, tiles: 1.2, concrete: 0.5, granite: 0.06, marble: 0.08, fabric: 0.7, brushed: 0.25 }, {
   get: (o, k) => (k in o ? o[k] : provider(k)?.normalStrength),
 });
-const nCache = new Map(), nCanvas = new Map();
+const nCache = new Map(), nCanvas = new Map(), nReady = new Map();
 export function proceduralNormal(type, color, seed = 7, srcImage = null) {
   const key = `${type}|${color}|${seed}`;
   let t = nCache.get(key);
@@ -268,33 +262,22 @@ export function proceduralNormal(type, color, seed = 7, srcImage = null) {
     nCache.set(key, t);
     return t;
   }
-  const src = srcImage || proceduralTexture(type, color, seed).image;
-  const w = src.width, h = src.height;
-  const lum = new Float32Array(w * h);
-  const d = src.getContext('2d').getImageData(0, 0, w, h).data;
-  for (let i = 0; i < w * h; i++) lum[i] = (d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114) / 255;
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const g = c.getContext('2d');
-  const img = g.createImageData(w, h);
-  const L = (x, y) => lum[((y + h) % h) * w + ((x + w) % w)];
-  const k = 4;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const dx = (L(x + 1, y - 1) + 2 * L(x + 1, y) + L(x + 1, y + 1)) - (L(x - 1, y - 1) + 2 * L(x - 1, y) + L(x - 1, y + 1));
-    const dy = (L(x - 1, y + 1) + 2 * L(x, y + 1) + L(x + 1, y + 1)) - (L(x - 1, y - 1) + 2 * L(x, y - 1) + L(x + 1, y - 1));
-    let nx = -dx * k, ny = dy * k, nz = 1;
-    const n = Math.hypot(nx, ny, nz);
-    const i = (y * w + x) * 4;
-    img.data[i] = ((nx / n) * 0.5 + 0.5) * 255;
-    img.data[i + 1] = ((ny / n) * 0.5 + 0.5) * 255;
-    img.data[i + 2] = ((nz / n) * 0.5 + 0.5) * 255;
-    img.data[i + 3] = 255;
+  if (srcImage) { // relief of a provided image: large, so it is filtered in the worker
+    t = new THREE.CanvasTexture(flatNormal());
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    nCache.set(key, t);
+    scheduleNormal(key, t, srcImage);
+    return t;
   }
-  g.putImageData(img, 0, 0);
-  t = new THREE.CanvasTexture(c);
+  // full-size normal pixels arrive with the colour texture (worker); until then a flat relief
+  const colour = proceduralTexture(type, color, seed);
+  const ready = nReady.get(key);
+  t = new THREE.CanvasTexture(ready || flatNormal());
+  if (ready) nReady.delete(key);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 8;
-  if (!srcImage) t.repeat.copy(proceduralTexture(type, color, seed).repeat);
+  t.repeat.copy(colour.repeat);
   nCache.set(key, t);
   return t;
 }
