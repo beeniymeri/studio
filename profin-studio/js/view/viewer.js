@@ -985,7 +985,7 @@ export class Viewer {
   boardPreview() {
     if (!this.boardMesh) {
       this.boardMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#0f6e6a', transparent: true, opacity: 0.35, depthWrite: false }));
-      this.boardEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: '#0f6e6a' }));
+      this.boardEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: '#4f8dff' }));
       this.boardMesh.add(this.boardEdges);
       this.helpers.add(this.boardMesh);
     }
@@ -1164,7 +1164,7 @@ export class Viewer {
     const pt = this.tapePoint();
     if (!pt) return;
     if (!this.tape) {
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pt.p, pt.p]), new THREE.LineDashedMaterial({ color: '#e0442a', dashSize: 25, gapSize: 15, depthTest: false }));
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pt.p, pt.p]), new THREE.LineDashedMaterial({ color: '#e5484d', dashSize: 25, gapSize: 15, depthTest: false }));
       line.renderOrder = 20;
       this.measures.add(line);
       this.tape = { a: pt.p.clone(), line };
