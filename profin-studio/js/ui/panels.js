@@ -10,6 +10,7 @@ import { TAGS } from '../core/model.js';
 import { REGISTRY } from '../core/registry.js';
 import { QUALITY, LIGHTING, OUTPUT, ENGINES, BEAMS } from '../view/render.js';
 import { cabinetThumb, defThumb, swatchCSS } from './thumbs.js';
+import { onSwatchesReady } from '../core/textures.js';
 import * as renderUI from '../render/ui.js';
 import { vlist } from './vlist.js';
 
@@ -52,6 +53,7 @@ export class UI {
     this.renderCatalog();
     this.renderMaterials();
     this.renderAll();
+    onSwatchesReady(() => { this.renderMaterials(); if (this.model.selection.size) this.renderInspector(); }); // texture thumbnails arrive after start-up
   }
   renderAll() { this.renderOutliner(); this.renderDefs(); this.renderTags(); this.renderScenes(); this.renderMaterials(); this.renderInspector(); this.renderQuickSwap(); }
   showTab(name) { document.querySelector(`.tabs [data-tab="${name}"]`)?.click(); }
