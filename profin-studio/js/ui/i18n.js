@@ -179,6 +179,12 @@ Object.assign(SQ, {
   'Undo / redo': 'Zhbëj / ribëj', 'Copy / paste': 'Kopjo / ngjit', 'Cancel · exit render · deselect': 'Anulo · dil nga render · hiq zgjedhjen', 'This sheet': 'Kjo fletë', 'Rotate while placing': 'Rrotullo gjatë vendosjes',
   'choose': 'zgjidh', 'run': 'ekzekuto', 'close': 'mbyll', 'Add to the scene': 'Shto në skenë', 'Styles': 'Stilet', 'Apply this style to the whole kitchen': 'Zbato këtë stil në gjithë kuzhinën', 'Go to this saved view': 'Shko te kjo pamje e ruajtur', 'paint': 'ngjyros',
   'Make the texture seamless': 'Bëje teksturën pa bashkime', 'Close (Esc)': 'Mbyll (Esc)',
+  'Walk through': 'Ec nëpër', 'Walk through at eye height': 'Ec nëpër në lartësinë e syve', 'Leave the walk': 'Dil nga ecja', 'Zoom to selection': 'Zmadho te zgjedhja', 'Click a face to look from that side': 'Kliko një faqe për ta parë nga ajo anë',
+  'Walk: W A S D or arrows move · drag to look · Q / E up and down · Shift runs · Esc leaves': 'Ecje: W A S D ose shigjetat lëvizin · tërhiq për të parë · Q / E lart e poshtë · Shift vrapon · Esc del',
+  'Walking at eye height. Drag to look around, W A S D to move, Esc to leave.': 'Po ecën në lartësinë e syve. Tërhiq për të parë përreth, W A S D për të lëvizur, Esc për të dalë.',
+  'Walk through (W A S D, drag to look)': 'Ec nëpër (W A S D, tërhiq për të parë)', 'Box select (Shift adds)': 'Zgjedhje me kuti (Shift shton)', 'Context menu': 'Menyja e djathtë', 'Ctrl+drag': 'Ctrl+tërhiq', 'Right-click': 'Klik i djathtë',
+  'Duplicate': 'Dyfisho', 'Edit parts': 'Ndrysho pjesët', 'Open / close doors': 'Hap / mbyll dyert', 'Save to My library': 'Ruaj te Biblioteka ime', 'Hide': 'Fshih', 'Opening': 'Hapja', 'Paste': 'Ngjit', 'Front': 'Përpara', 'Back': 'Prapa', 'Right': 'Djathtas', 'Left': 'Majtas', 'Top': 'Sipër',
+  'Mirror / flip…': 'Pasqyro / kthe…',
   'Menu': 'Menyja', 'Scene & room settings': 'Skena & cilësimet e dhomës', 'Pin / hide the inspector': 'Fikso / fshih inspektorin', 'Drawings: plan and elevations with dimensions': 'Vizatimet: plani dhe pamjet ballore me përmasa',
   'Reports: cut list, hardware, nesting, quote': 'Raportet: lista e prerjes, aksesorët, shtrirja, oferta', 'Views': 'Pamjet',
 });

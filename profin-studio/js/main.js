@@ -13,6 +13,7 @@ import { generateKitchen, worktopFor, applyStyle } from './core/wizard.js';
 import { rectangleWalls, wallFrame } from './core/room.js';
 import { STYLES, board, FINISHES, setCustomSource, materialName } from './core/materials.js';
 import { installShell, buildToolsMenu, toast as shellToast, refreshShell, savedFlash, syncViewButtons } from './ui/shell.js';
+import { startWalk, stopWalk } from './view/walk.js';
 
 const $ = (s) => document.querySelector(s);
 const DEG = Math.PI / 180;
@@ -484,6 +485,15 @@ class App {
       },
       'render-focus': () => { this.focusPick = true; this.toast('Click the point you want in sharp focus.'); },
       'zoom-ext': () => V.zoomExtents(),
+      'zoom-sel': () => V.zoomTo(),
+      walk: () => {
+        if (V.walk) { stopWalk(V); this.status('Ready.'); return; }
+        if (V.placing) V.cancelPlacement();
+        V.setTool('select');
+        startWalk(V);
+        this.status('Walk: W A S D or arrows move · drag to look · Q / E up and down · Shift runs · Esc leaves');
+        this.toast('Walking at eye height. Drag to look around, W A S D to move, Esc to leave.');
+      },
       'toggle-ortho': () => { V.setProjection(V.camera !== V.ortho); this.syncChecks(); },
       'toggle-cutaway': () => { V.cutaway = !V.cutaway; this.syncChecks(); },
       'style-shaded': () => { V.setStyle({ mode: 'shaded' }); this.syncChecks(); },
@@ -577,6 +587,7 @@ class App {
       if (k === 'Escape') {
         if (!$('#modal').classList.contains('hidden')) return this.closeModal();
         if (this.studio.active) return this.cmd('render-exit');
+        if (V.walk) return this.cmd('walk');
         if (V.placing) return V.cancelPlacement();
         if (V.wallDraw) return V.endWall();
         if (V.board) return V.endBoard();
@@ -591,7 +602,7 @@ class App {
       if (k === 'Delete' || k === 'Backspace') return this.cmd('delete');
       const tools = { ' ': 'select', m: 'move', q: 'rotate', t: 'tape', b: 'paint', l: 'wall', d: 'board', p: 'push' };
       if (tools[kl] !== undefined) { e.preventDefault(); return V.setTool(tools[kl]); }
-      const cmds = { o: 'toggle-open', w: 'worktop', g: 'group', r: 'render' };
+      const cmds = { o: 'toggle-open', w: 'worktop', g: 'group', r: 'render', f: 'zoom-sel', v: 'walk' };
       if (cmds[kl] && !e.shiftKey) return this.cmd(cmds[kl]);
       if (k === 'Z' && e.shiftKey) return this.cmd('zoom-ext');
       if ('123456'.includes(k) && k.length === 1) return this.cmd('view-' + ['iso', 'top', 'front', 'right', 'back', 'left'][Number(k) - 1]);
