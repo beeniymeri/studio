@@ -97,6 +97,22 @@ export class Viewer {
     r.setAnimationLoop(() => this.frame());
   }
   makeLabel(cls) { const el = document.createElement('div'); el.className = cls; this.container.appendChild(el); return el; }
+  /** Viewport colours for the light or dark interface: background, grid and ground shadow. */
+  setTheme(dark) {
+    this.dark = !!dark;
+    if (this.scene.background?.isColor) this.scene.background.set(dark ? '#15181d' : '#e9edf0');
+    const [a, b] = dark ? ['#3b434e', '#242a31'] : ['#c5ccd3', '#d8dde2'];
+    const old = this.grid, grid = new THREE.GridHelper(20000, 200, a, b);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = 0.3;
+    grid.visible = old.visible;
+    this.helpers.remove(old);
+    old.geometry.dispose(); old.material.dispose();
+    this.helpers.add(grid);
+    this.grid = grid;
+    this.ground.material.opacity = dark ? 0.35 : 0.15;
+    this.needsRender = true;
+  }
   on(fn) { this.listeners.add(fn); }
   emit(type, data = {}) { for (const fn of this.listeners) fn(type, data); }
 
@@ -969,7 +985,7 @@ export class Viewer {
   boardPreview() {
     if (!this.boardMesh) {
       this.boardMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#0f6e6a', transparent: true, opacity: 0.35, depthWrite: false }));
-      this.boardEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: '#0f6e6a' }));
+      this.boardEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: '#4f8dff' }));
       this.boardMesh.add(this.boardEdges);
       this.helpers.add(this.boardMesh);
     }
@@ -1148,7 +1164,7 @@ export class Viewer {
     const pt = this.tapePoint();
     if (!pt) return;
     if (!this.tape) {
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pt.p, pt.p]), new THREE.LineDashedMaterial({ color: '#e0442a', dashSize: 25, gapSize: 15, depthTest: false }));
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pt.p, pt.p]), new THREE.LineDashedMaterial({ color: '#e5484d', dashSize: 25, gapSize: 15, depthTest: false }));
       line.renderOrder = 20;
       this.measures.add(line);
       this.tape = { a: pt.p.clone(), line };

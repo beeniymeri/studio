@@ -1,6 +1,7 @@
 // Side panels and inspector.
 
 import { CATALOG, CATEGORY_ORDER, BOARDS_CATALOG, FAMILIES, PARAM_FAMILIES, buildDef, describeDef, variantCount, accessoryName } from '../core/catalog.js';
+import { syncViewButtons, setInspectorContext } from './shell.js';
 import { TYPES, LEG_STYLES, PROFILES } from '../core/cabinet.js';
 import { FINISHES, STYLES, materialName, paletteGroups, boardsIn, allBoards } from '../core/materials.js';
 import { HANDLES, HINGES, RUNNERS, LIFTS } from '../data/hardware.js';
@@ -52,28 +53,73 @@ export class UI {
     this.renderMaterials();
     this.renderAll();
   }
-  renderAll() { this.renderOutliner(); this.renderDefs(); this.renderTags(); this.renderScenes(); this.renderMaterials(); this.renderInspector(); }
+  renderAll() { this.renderOutliner(); this.renderDefs(); this.renderTags(); this.renderScenes(); this.renderMaterials(); this.renderInspector(); this.renderQuickSwap(); }
   showTab(name) { document.querySelector(`.tabs [data-tab="${name}"]`)?.click(); }
 
   // ---------------------------------------------------------------- Add library
   bindCatalog() {
     $('#cat-search').addEventListener('input', (e) => { this.query = e.target.value.trim().toLowerCase(); this.renderCatalog(); });
-    $('#cat-groups').addEventListener('click', (e) => { const c = e.target.closest('[data-cat]'); if (c) { this.cat = c.dataset.cat; this.renderCatalog(); } });
+    $('#cat-groups').addEventListener('click', (e) => {
+      if (e.target.closest('[data-catpick]')) return this.toggleCategoryPicker();
+      const c = e.target.closest('[data-cat]');
+      if (c) { this.cat = c.dataset.cat; this.query = ''; $('#cat-search').value = ''; this.closeCategoryPicker(); this.renderCatalog(); }
+    });
+    $('#cat-groups').addEventListener('input', (e) => { if (e.target.dataset.cpq !== undefined) this.filterCategoryPicker(e.target.value); });
+    $('#cat-groups').addEventListener('keydown', (e) => {
+      if (e.target.dataset.cpq === undefined) return;
+      if (e.key === 'Escape') { e.stopPropagation(); this.closeCategoryPicker(); $('#cat-search').focus(); }
+      if (e.key === 'Enter') { const b = [...this._cp.querySelectorAll('.cp-list button')].find((x) => x.style.display !== 'none'); if (b) b.click(); }
+    });
+    document.addEventListener('pointerdown', (e) => { if (this._cp && !e.target.closest('.cat-popover, [data-catpick]')) this.closeCategoryPicker(); }, true);
     $('#cat-list').addEventListener('click', (e) => {
       const fav = e.target.closest('[data-fav]');
       if (fav) { REGISTRY.catalogView?.toggleFav(fav.dataset.fav); return this.renderCatalog(); }
       const it = e.target.closest('[data-kind]');
       if (!it) return;
       const { kind, key } = it.dataset;
-      const lv = REGISTRY.catalogView, ent = lv && kind !== 'lib-del' && (this._entries || this.entries()).find((x) => x.kind === kind && x.key === key);
-      if (ent) { lv.touch(ent); if (lv.isVirtual(this.cat) && !this.query) setTimeout(() => this.renderCatalog(), 0); }
-      if (kind === 'cab') this.app.placeCatalog(CATALOG.find((c) => c.code === key));
-      if (kind === 'board') this.app.placePanel(BOARDS_CATALOG.find((b) => b.code === key));
-      if (kind === 'acc') this.app.placeAccessory(key, 0);
-      if (kind === 'opening') this.app.placeOpening(key);
-      if (kind === 'lib') this.app.placeLibrary(Number(key));
-      if (kind === 'lib-del') this.app.removeLibrary(Number(key));
+      if (kind === 'lib-del') return this.app.removeLibrary(Number(key));
+      const ent = (this._entries || this.entries()).find((x) => x.kind === kind && x.key === key);
+      if (ent) this.placeEntry(ent);
     });
+  }
+  /** Start placing a library entry (also used by the command palette). */
+  placeEntry(ent) {
+    const { kind, key } = ent, lv = REGISTRY.catalogView;
+    if (lv) { lv.touch(ent); if (lv.isVirtual(this.cat) && !this.query) setTimeout(() => this.renderCatalog(), 0); }
+    if (kind === 'cab') this.app.placeCatalog(CATALOG.find((c) => c.code === key));
+    if (kind === 'board') this.app.placePanel(BOARDS_CATALOG.find((b) => b.code === key));
+    if (kind === 'acc') this.app.placeAccessory(key, 0);
+    if (kind === 'opening') this.app.placeOpening(key);
+    if (kind === 'lib') this.app.placeLibrary(Number(key));
+  }
+  /** Category picker: a searchable popover with every category, grouped (built-in, series, classic, mine). */
+  toggleCategoryPicker() { this._cp ? this.closeCategoryPicker() : this.openCategoryPicker(); }
+  closeCategoryPicker() { this._cp?.remove(); this._cp = null; }
+  openCategoryPicker() {
+    const btn = $('[data-catpick]');
+    if (!btn) return;
+    const all = this._entries || this.entries(), lv = REGISTRY.catalogView;
+    const count = (c) => all.filter((e) => e.cat === c).length;
+    const cats = CATEGORY_ORDER.filter((c) => count(c));
+    const groups = [['Shortcuts', lv?.chips() || []], ['Kitchen & furniture', cats.filter((c) => !REGISTRY.categories.includes(c))], ['Series', cats.filter((c) => REGISTRY.categories.includes(c) && !c.startsWith('Classic'))], ['Classic series', cats.filter((c) => c.startsWith('Classic'))], ['Mine', this.app.library.length ? ['My library'] : []]].filter(([, l]) => l.length);
+    const pop = document.createElement('div');
+    pop.className = 'cat-popover';
+    pop.innerHTML = `<input class="search" data-cpq placeholder="Find a category…" autocomplete="off"/><div class="cp-list">${groups.map(([g, list]) => `<div class="dd-head">${esc(g)}</div>${list.map((c) => `<button data-cat="${esc(c)}" class="${c === this.cat ? 'on' : ''}"><span>${esc(c)}</span>${lv?.isVirtual(c) ? '' : `<span class="n">${count(c)}</span>`}</button>`).join('')}`).join('')}</div>`;
+    const r = btn.getBoundingClientRect();
+    pop.style.left = `${Math.max(8, Math.min(innerWidth - 308, r.left))}px`;
+    pop.style.top = `${r.bottom + 6}px`;
+    pop.style.maxHeight = `${Math.min(520, innerHeight - r.bottom - 20)}px`;
+    $('#cat-groups').appendChild(pop);
+    this._cp = pop;
+    pop.querySelector('input').focus();
+    pop.querySelector('.on')?.scrollIntoView({ block: 'center' });
+  }
+  filterCategoryPicker(q) {
+    q = q.trim().toLowerCase();
+    const list = this._cp?.querySelector('.cp-list');
+    if (!list) return;
+    list.querySelectorAll('button').forEach((b) => { b.style.display = !q || b.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+    list.querySelectorAll('.dd-head').forEach((h) => { let n = h.nextElementSibling, any = false; while (n && !n.classList.contains('dd-head')) { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; } h.style.display = any ? '' : 'none'; });
   }
   entries() {
     const out = [];
@@ -92,8 +138,11 @@ export class UI {
   renderCatalog() {
     const all = (this._entries = this.entries());
     const lv = REGISTRY.catalogView; // optional: favourites / recent / size filters (js/modules/library-tools.js)
-    const cats = [...(lv?.chips() || []), ...CATEGORY_ORDER.filter((c) => all.some((e) => e.cat === c)), ...(this.app.library.length ? ['My library'] : [])];
-    $('#cat-groups').innerHTML = cats.map((c) => `<button class="chip ${c === this.cat && !this.query ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+    // pinned chips (favourites, recent, the first built-in categories) + a picker for every category
+    const pinned = [...(lv?.chips() || []), ...CATEGORY_ORDER.slice(0, 4).filter((c) => all.some((e) => e.cat === c))];
+    const picked = !this.query && !pinned.includes(this.cat);
+    $('#cat-groups').innerHTML = `<button class="chip picker ${picked ? 'on' : ''}" data-catpick title="All categories">${esc(picked ? this.cat : 'All categories')} <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>`
+      + pinned.map((c) => `<button class="chip ${c === this.cat && !this.query ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
     const q = this.query;
     const found = lv ? lv.filter(all, { cat: this.cat, query: q }) : all.filter((e) => (q ? `${e.title} ${e.sub} ${e.cat}`.toLowerCase().includes(q) : e.cat === this.cat));
     if (lv) {
@@ -106,8 +155,8 @@ export class UI {
     const L = $('#cat-list');
     if (L._vl && (L._vl.items !== found)) L._vl.kb = null;
     vlist(L, found, (e, vi) => `<div class="item" data-vi="${vi}" data-kind="${e.kind}" data-key="${esc(e.key)}" title="Click, then click in the scene to place">
-      <div class="thumb">${thumbOf(e)}</div><div><div class="t1">${esc(e.title)}</div><div class="t2">${esc(e.sub)}</div></div>
-      ${lv ? lv.decorate(e) : ''}<div class="meta">${e.del ? `<button class="icon-btn" data-kind="lib-del" data-key="${e.key}" title="Remove from library">✕</button>` : esc(e.meta).replace('×', '×<br>')}</div></div>`, { empty: `<div class="empty">${esc(lv ? lv.empty(q ? '' : this.cat) : 'Nothing found.')}</div>` });
+      <div class="thumb">${thumbOf(e)}</div><div><div class="t1">${esc(e.title)}</div><div class="t2">${esc(e.sub)}${e.meta ? ` <span class="dims">${esc(e.meta)}</span>` : ''}</div></div>
+      <div class="meta">${lv ? lv.decorate(e) : ''}${e.del ? `<button class="icon-btn" data-kind="lib-del" data-key="${e.key}" title="Remove from library">✕</button>` : ''}</div></div>`, { empty: `<div class="empty">${esc(lv ? lv.empty(q ? '' : this.cat) : 'Nothing found.')}</div>` });
   }
 
   // ---------------------------------------------------------------- materials & styles
@@ -177,11 +226,20 @@ export class UI {
     };
   }
 
+  /** Quick-swap strip at the bottom of the viewport. It follows the selection: parameter swaps for units,
+   *  variants for an accessory, and "Quick add" accessory chips when nothing is selected. */
   renderQuickSwap() {
-    const el = $('#quickswap');
-    el.innerHTML = Object.entries(PARAM_FAMILIES).map(([k, f]) => `<button class="cc param" data-cc="${k}" title="${esc(f.label)}: next variant on the selected units"><span>${f.icon}</span>${esc(f.label)}</button>`).join('')
-      + '<span class="cc-sep"></span>'
-      + Object.entries(FAMILIES).map(([k, f]) => `<button class="cc" data-cc="${k}" title="${esc(f.label)}: place, or swap the selected one for the next variant"><span>${f.icon}</span>${esc(f.label)} <span class="n">${variantCount(k)}</span></button>`).join('');
+    const el = $('#quickswap'), bar = $('#swapbar'), title = bar.querySelector('.cb-title');
+    const sel = this.model.selected(), defs = sel.map((i) => this.model.definitions.get(i.defId)).filter(Boolean);
+    const cabs = defs.filter((d) => d.kind === 'cabinet'), acc = sel.length === 1 && defs[0]?.kind === 'accessory' ? defs[0] : null;
+    const params = cabs.length ? Object.entries(PARAM_FAMILIES).map(([k, f]) => `<button class="cc param" data-cc="${k}" title="${esc(f.label)}: next variant on the selected units"><span>${f.icon}</span>${esc(f.label)}</button>`).join('') + '<span class="cc-sep"></span>' : '';
+    const fams = Object.entries(FAMILIES);
+    if (acc) fams.sort(([a], [b]) => (a === acc.spec.family ? -1 : b === acc.spec.family ? 1 : 0));
+    const accs = fams.map(([k, f]) => { const on = acc?.spec.family === k; return `<button class="cc ${on ? 'on' : ''}" data-cc="${k}" title="${on ? `${esc(f.label)}: next variant (${acc.spec.variant + 1}/${variantCount(k)})` : `${esc(f.label)}: ${acc ? 'swap for this' : 'place one'}`}"><span>${f.icon}</span>${esc(f.label)} <span class="n">${on ? `${acc.spec.variant + 1}/${variantCount(k)}` : variantCount(k)}</span></button>`; }).join('');
+    el.innerHTML = params + accs;
+    const what = cabs.length ? (cabs.length === 1 && sel.length === 1 ? cabs[0].label || cabs[0].name : `${cabs.length} units`) : acc ? acc.label : '';
+    title.innerHTML = what ? `Quick swap<b>${esc(what)}</b>` : 'Quick add';
+    bar.classList.toggle('empty', false);
     el.onclick = (e) => { const b = e.target.closest('[data-cc]'); if (b) this.app.quickSwap(b.dataset.cc); };
   }
 
@@ -196,14 +254,18 @@ export class UI {
   sec(id, title, body) { return `<details class="sec" data-sec="${id}" ${this.open.has(id) ? 'open' : ''}><summary>${title}</summary>${body}</details>`; }
 
   renderInspector() {
-    const root = $('#inspector');
-    if (this.app.studio.active) { root.innerHTML = this.renderPanel(); return; }
-    if (this.viewer.editCtx) { root.innerHTML = this.partInspector(this.viewer.editCtx); return; }
+    const root = $('#inspector'), bar = $('#insp-title');
+    const titled = (t, html) => { if (bar) bar.textContent = t; root.innerHTML = html; };
+    syncViewButtons(this.app);
+    setInspectorContext(this.app, this.app.studio.active || !!this.viewer.editCtx || !!this.model.selectedRoomItem() || this.model.selection.size > 0);
+    if (this.app.studio.active) return titled('Render', this.renderPanel());
+    if (this.viewer.editCtx) return titled('Edit parts', this.partInspector(this.viewer.editCtx));
     const roomItem = this.model.selectedRoomItem();
-    if (roomItem && !this.model.selected().length) { root.innerHTML = roomItem.kind === 'wall' ? this.wallInspector(roomItem.item) : this.openingInspector(roomItem.item); return; }
+    if (roomItem && !this.model.selected().length) return titled('Room', roomItem.kind === 'wall' ? this.wallInspector(roomItem.item) : this.openingInspector(roomItem.item));
     const sel = this.model.selected();
-    if (!sel.length) { root.innerHTML = this.emptyInspector(); return; }
-    if (sel.length > 1) { root.innerHTML = this.multiInspector(sel); return; }
+    if (!sel.length) return titled('Scene', this.emptyInspector());
+    if (sel.length > 1) return titled(`${sel.length} selected`, this.multiInspector(sel));
+    if (bar) bar.textContent = 'Selection';
     const inst = sel[0], def = this.model.definitions.get(inst.defId);
     const n = this.model.usageOf(def.id);
     let html = `<div class="insp-head"><div class="thumb">${defThumb(def, 50)}</div><div>
@@ -228,12 +290,13 @@ export class UI {
   }
 
   emptyInspector() {
-    return `<div class="empty"><b>Nothing selected</b>Click an item in the 3D view, or add one from the library.</div>
+    const ic = (id) => `<svg viewBox="0 0 24 24"><use href="#${id}"/></svg>`;
+    return `<div class="empty"><div class="empty-icon">${ic('i-select')}</div><b>Nothing selected</b>Click an item in the 3D view, or add one from the library.</div>
     <div class="quick-actions">
-      <button class="btn" data-act="wizard"><span>🍳</span>Kitchen wizard</button>
-      <button class="btn" data-act="tool-wall"><span>🧱</span>Draw walls</button>
-      <button class="btn" data-act="add-window"><span>🪟</span>Add window</button>
-      <button class="btn gold" data-act="render"><span>✨</span>Render</button>
+      <button class="btn" data-act="wizard">${ic('i-chef')}Kitchen wizard</button>
+      <button class="btn" data-act="tool-wall">${ic('i-wall')}Draw walls</button>
+      <button class="btn" data-act="add-window">${ic('i-window')}Add window</button>
+      <button class="btn gold" data-act="render">${ic('i-render')}Render</button>
     </div>
     ${this.sec('room', 'Room', this.roomFields())}
     ${this.sec('keys', 'Shortcuts', `<div class="shortcuts">

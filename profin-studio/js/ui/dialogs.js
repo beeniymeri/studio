@@ -8,15 +8,20 @@ import { REGISTRY } from '../core/registry.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+const ic = (id) => `<span class="ic-svg"><svg viewBox="0 0 24 24"><use href="#${id}"/></svg></span>`;
+
 export function showStart(app) {
-  const body = app.modal('', `<div class="start"><h2>Welcome to ${esc(BRAND.product)}</h2><p>Plan kitchens and furniture in 3D, then render them photo-realistically.</p>
+  const card = (go, icon, title, text, primary = false) => `<button class="card ${primary ? 'primary' : ''}" data-go="${go}">${ic(icon)}<b>${title}</b><span>${text}</span></button>`;
+  const body = app.modal('', `<div class="start">
+    <div class="start-hero"><span class="logo">${esc(BRAND.name[0])}</span><div><h2>Welcome to ${esc(BRAND.product)}</h2><p>Plan kitchens and furniture in 3D, then render them photo-realistically.</p></div></div>
     <div class="cards">
-      <button class="card primary" data-go="wizard"><span class="ic">🍳</span><b>New kitchen</b><span>Answer a few questions and get a complete kitchen in seconds.</span></button>
-      <button class="card" data-go="room"><span class="ic">🧱</span><b>Empty room</b><span>Start from a rectangular room and add units yourself.</span></button>
-      <button class="card" data-go="blank"><span class="ic">🪑</span><b>Furniture</b><span>Blank workspace for wardrobes, TV units, desks and custom pieces.</span></button>
-      <button class="card" data-go="open"><span class="ic">📂</span><b>Open project</b><span>Load a saved .json project file.</span></button>
-      ${app.hasSaved ? '<button class="card" data-go="continue"><span class="ic">↩️</span><b>Continue</b><span>Back to your last project in this browser.</span></button>' : ''}
-    </div></div>`, { narrow: true });
+      ${app.hasSaved ? card('continue', 'i-back', 'Continue', 'Back to your last project in this browser.', true) : ''}
+      ${card('wizard', 'i-chef', 'New kitchen', 'Answer a few questions and get a complete kitchen in seconds.', !app.hasSaved)}
+      ${card('room', 'i-room', 'Empty room', 'Start from a rectangular room and add units yourself.')}
+      ${card('blank', 'i-chair', 'Furniture', 'Blank workspace for wardrobes, TV units, desks and custom pieces.')}
+      ${card('open', 'i-folder', 'Open project', 'Load a saved .json project file.')}
+    </div>
+    <div class="start-foot"><span><kbd>Ctrl K</kbd> search tools, units and materials</span><span><kbd>?</kbd> keyboard shortcuts</span><span>Your work autosaves in this browser.</span><button class="btn" data-go="continue">Close</button></div></div>`, { narrow: true });
   body.onclick = (e) => {
     const go = e.target.closest('[data-go]')?.dataset.go;
     if (!go) return;
@@ -31,15 +36,16 @@ export function showStart(app) {
 export function showWizard(app) {
   const o = { layout: 'Lisland', width: 4200, depth: 3800, height: 2600, talls: true, wallUnits: true, wallH: 720, style: 'sage', ...app.lastWizard };
   const field = (k, label, extra = '') => `<label class="f"><span>${label}</span><input type="number" data-o="${k}" value="${o[k]}" ${extra}/></label>`;
+  const step = (n, title, hint) => `<div class="wiz-section"><span class="num">${n}</span>${title}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
   const body = app.modal('Kitchen wizard', `
-    <div class="wiz-section">1 · Layout</div>
+    ${step(1, 'Layout', 'Everything can be changed afterwards')}
     <div class="layouts">${Object.entries(LAYOUTS).map(([k, l]) => `<button class="layout-card ${o.layout === k ? 'on' : ''}" data-layout="${k}">${layoutIcon(k)}<div>${esc(l.label)}</div></button>`).join('')}</div>
-    <div class="wiz-section">2 · Room</div>
+    ${step(2, 'Room', 'Sizes in mm')}
     <div class="wiz-fields">${field('width', 'Back wall length (mm)', 'step="100" min="1800"')}${field('depth', 'Side wall length (mm)', 'step="100" min="1800"')}${field('height', 'Ceiling height (mm)', 'step="50"')}
       <label class="f"><span>Wall units</span><select data-o="wallH"><option value="0">None</option><option value="720" ${o.wallUnits && o.wallH === 720 ? 'selected' : ''}>720 mm high</option><option value="900" ${o.wallUnits && o.wallH === 900 ? 'selected' : ''}>900 mm high</option></select></label>
       <label class="f"><span>Tall units</span><select data-o="talls"><option value="1" ${o.talls ? 'selected' : ''}>Fridge + oven tower</option><option value="0" ${o.talls ? '' : 'selected'}>None</option></select></label>
       ${REGISTRY.commands.staging ? `<label class="f"><span>Add styling</span><select data-o="staging">${[[0, 'None'], [2, 'Lived-in'], [1, 'Minimal'], [3, 'Showroom']].map(([v, l]) => `<option value="${v}" ${(o.staging || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}</div>
-    <div class="wiz-section">3 · Style</div>
+    ${step(3, 'Style', 'Fronts · worktop · carcass · floor')}
     <div class="wiz-styles">${STYLES.map((s) => `<button class="style-card ${o.style === s.id ? 'on' : ''}" data-style="${s.id}"><div class="sw">${[s.front, s.worktop, s.body, s.floor].map((k) => `<span style="background:${swatchCSS(k)}"></span>`).join('')}</div><b>${esc(s.name)}</b></button>`).join('')}</div>
     <div class="wiz-foot"><button class="btn" data-close>Cancel</button><button class="btn primary" data-generate>Create kitchen</button></div>`, { narrow: true });
   body.onclick = (e) => {

@@ -99,7 +99,7 @@ export const ICON_THEMES = {
 };
 const TOOL_COLOURS = {
   select: '#2f6fdf', move: '#0c9163', rotate: '#7b4ddb', paint: '#d9480f', board: '#a0522d', push: '#c2185b', wall: '#5d6d7e', tape: '#b7791f',
-  undo: '#546e7a', redo: '#546e7a', 'toggle-open': '#00897b', worktop: '#6d4c41', 'zoom-ext': '#455a64', drawings: '#1565c0', reports: '#2e7d32', render: '#c8962e',
+  undo: '#546e7a', redo: '#546e7a', 'toggle-open': '#00897b', worktop: '#6d4c41', 'zoom-ext': '#455a64', drawings: '#1565c0', reports: '#2e7d32', render: '#3b6cff',
 };
 const ICON_KEY = 'profin-icons';
 export const loadIcons = () => ({ theme: 'line', labels: true, ...store.get(ICON_KEY, {}) });

@@ -153,6 +153,36 @@ Object.assign(SQ, {
   'Beauty, each light group, albedo, normal, depth, noisy vs denoised (PNG)': 'Imazhi, çdo grup dritash, albedo, normalet, thellësia, me dhe pa zhurmë (PNG)',
 });
 
+// shell: top bar, rail, tool dock, view controls, command palette, start screen, shortcut sheet (js/ui/shell.js)
+Object.assign(SQ, {
+  'Tools': 'Mjetet', 'Search tools, units, materials…': 'Kërko mjete, elemente, materiale…', 'Search tools, units, materials and commands': 'Kërko mjete, elemente, materiale dhe komanda',
+  'Search tools, units, materials, commands…': 'Kërko mjete, elemente, materiale, komanda…', 'Autosaved': 'Ruhet vetë', 'Changes are saved in this browser automatically': 'Ndryshimet ruhen vetvetiu në këtë shfletues',
+  'Project, client & offer': 'Projekti, klienti & oferta', 'Kitchen project': 'Projekt kuzhine', 'Project name': 'Emri i projektit', 'Light / dark theme': 'Temë e çelët / e errët',
+  '2D plan and elevations with dimensions': 'Plani 2D dhe pamjet ballore me përmasa', 'Cut list, hardware, nesting, quote': 'Lista e prerjes, aksesorët, shtrirja, oferta', 'Photoreal render': 'Render fotorealist',
+  'Add units, furniture and appliances': 'Shto elemente, mobilje dhe pajisje', 'Styles, materials and paint': 'Stilet, materialet dhe ngjyrosja', 'Everything in the model': 'Gjithçka në model', 'Saved camera views': 'Pamjet e ruajtura të kamerës',
+  'Collapse the panel': 'Mbyll panelin', 'Collapse the inspector': 'Mbyll inspektorin', 'Show the inspector': 'Shfaq inspektorin', 'Inspector': 'Inspektori', 'Drag to resize': 'Tërhiq për ta zmadhuar',
+  'Library panel': 'Paneli i bibliotekës', 'Inspector panel': 'Paneli i inspektorit', 'Keyboard shortcuts': 'Shkurtoret e tastierës', 'Display options': 'Opsionet e shfaqjes', 'Projection': 'Projeksioni', 'Style': 'Stili', 'Show': 'Shfaq',
+  'Doors': 'Dyert', 'Open / close doors': 'Hap / mbyll dyert', 'Worktop over selection': 'Pllakë pune mbi zgjedhjen', 'Draw a board: corner, corner, then height': 'Vizato pllakë: kënd, kënd, pastaj lartësia',
+  'Push/Pull a face to resize': 'Shty/Tërhiq një faqe për ta ripërmasuar', 'Draw walls': 'Vizato muret', 'Type a length while drawing, or W,H,D for the selected item, then Enter': 'Shkruaj një gjatësi gjatë vizatimit, ose Gj,L,Th për elementin e zgjedhur, pastaj Enter',
+  'Quick add': 'Shtim i shpejtë', 'All categories': 'Të gjitha kategoritë', 'Find a category…': 'Gjej një kategori…', 'Kitchen & furniture': 'Kuzhina & mobilje', 'Series': 'Seritë', 'Classic series': 'Seria klasike', 'Mine': 'Të miat',
+  'Scene': 'Skena', 'Selection': 'Zgjedhja', 'Edit parts': 'Ndrysho pjesët', 'units': 'elemente', 'items': 'objekte', 'selected': 'të zgjedhura',
+  'Start your project': 'Fillo projektin', 'Generate a complete kitchen in seconds, draw a room, or build furniture board by board.': 'Krijo një kuzhinë të plotë në sekonda, vizato një dhomë, ose ndërto mobilje pllakë pas pllake.',
+  'New kitchen': 'Kuzhinë e re', 'Empty room': 'Dhomë e zbrazët', 'Open…': 'Hap…', 'Continue': 'Vazhdo', 'Furniture': 'Mobilje', 'Open project': 'Hap projektin', 'Close': 'Mbyll',
+  'Back to your last project in this browser.': 'Kthehu te projekti i fundit në këtë shfletues.', 'Answer a few questions and get a complete kitchen in seconds.': 'Përgjigju disa pyetjeve dhe merr një kuzhinë të plotë në sekonda.',
+  'Start from a rectangular room and add units yourself.': 'Nis nga një dhomë drejtkëndëshe dhe shto vetë elementet.', 'Blank workspace for wardrobes, TV units, desks and custom pieces.': 'Hapësirë bosh për gardëroba, komoda TV, tavolina dhe mobilje me porosi.',
+  'Load a saved .json project file.': 'Ngarko një projekt të ruajtur .json.', 'Plan kitchens and furniture in 3D, then render them photo-realistically.': 'Planifiko kuzhina dhe mobilje në 3D, pastaj bëji render fotorealist.',
+  'search tools, units and materials': 'kërko mjete, elemente dhe materiale', 'keyboard shortcuts': 'shkurtoret e tastierës', 'Your work autosaves in this browser.': 'Puna jote ruhet vetë në këtë shfletues.',
+  'Layout': 'Ndarja', 'Everything can be changed afterwards': 'Gjithçka mund të ndryshohet më pas', 'Sizes in mm': 'Përmasat në mm', 'Fronts · worktop · carcass · floor': 'Frontet · pllaka e punës · trupi · dyshemeja',
+  'No tools yet': 'Ende pa mjete', 'All tools…': 'Të gjitha mjetet…', 'tools from feature modules · press': 'mjete nga modulet · shtyp', 'to search them all': 'për t’i kërkuar të gjitha',
+  'Model': 'Modeli', 'Project': 'Projekti', 'Place several copies': 'Vendos disa kopje', 'Edit the parts of a unit': 'Ndrysho pjesët e një elementi', 'Nudge the selection': 'Zhvendos zgjedhjen pak', 'Nudge up / down': 'Zhvendos lart / poshtë',
+  'Nudge ×10': 'Zhvendos ×10', '3D, plan, front, right, back, left': '3D, plan, përpara, djathtas, prapa, majtas', 'Orbit': 'Rrotullo pamjen', 'Pan': 'Zhvendos pamjen', 'Zoom': 'Zmadho',
+  'Undo / redo': 'Zhbëj / ribëj', 'Copy / paste': 'Kopjo / ngjit', 'Cancel · exit render · deselect': 'Anulo · dil nga render · hiq zgjedhjen', 'This sheet': 'Kjo fletë', 'Rotate while placing': 'Rrotullo gjatë vendosjes',
+  'choose': 'zgjidh', 'run': 'ekzekuto', 'close': 'mbyll', 'Add to the scene': 'Shto në skenë', 'Styles': 'Stilet', 'Apply this style to the whole kitchen': 'Zbato këtë stil në gjithë kuzhinën', 'Go to this saved view': 'Shko te kjo pamje e ruajtur', 'paint': 'ngjyros',
+  'Make the texture seamless': 'Bëje teksturën pa bashkime', 'Close (Esc)': 'Mbyll (Esc)',
+  'Menu': 'Menyja', 'Scene & room settings': 'Skena & cilësimet e dhomës', 'Pin / hide the inspector': 'Fikso / fshih inspektorin', 'Drawings: plan and elevations with dimensions': 'Vizatimet: plani dhe pamjet ballore me përmasa',
+  'Reports: cut list, hardware, nesting, quote': 'Raportet: lista e prerjes, aksesorët, shtrirja, oferta', 'Views': 'Pamjet',
+});
+
 const RULES = [
   [/^Base (\d+) · (\d+) doors?$/, (m, w, n) => `Element poshtë ${w} · ${n} ${n === '1' ? 'derë' : 'dyer'}`],
   [/^Pull-out (\d+) \(bottles\/oil\)$/, 'Raft i tërheqshëm $1 (shishe/vaj)'],

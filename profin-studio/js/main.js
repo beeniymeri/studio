@@ -12,6 +12,7 @@ import { PARAM_FAMILIES, FAMILIES, fromCatalog, accessoryDef, panelDef, openingD
 import { generateKitchen, worktopFor, applyStyle } from './core/wizard.js';
 import { rectangleWalls, wallFrame } from './core/room.js';
 import { STYLES, board, FINISHES, setCustomSource, materialName } from './core/materials.js';
+import { installShell, buildToolsMenu, toast as shellToast, refreshShell, savedFlash, syncViewButtons } from './ui/shell.js';
 
 const $ = (s) => document.querySelector(s);
 const DEG = Math.PI / 180;
@@ -40,10 +41,12 @@ class App {
     this.bindKeys();
     this.bindVCB();
     this.bindRender();
+    installShell(this);
 
     this.model.on((type) => {
-      if (type === 'selection') { this.ui.renderOutliner(); this.ui.renderInspector(); this.statusForSelection(); return; }
+      if (type === 'selection') { this.ui.renderOutliner(); this.ui.renderInspector(); this.ui.renderQuickSwap(); this.statusForSelection(); refreshShell(this); return; }
       this.ui.renderAll();
+      refreshShell(this);
       if (this.viewer.tool === 'select' && !this.viewer.placing && !this.studio.active) this.statusForSelection();
       this.autosave();
     });
@@ -75,13 +78,7 @@ class App {
     $('#status').textContent = msg;
     if (vcb !== undefined && document.activeElement !== $('#vcb')) $('#vcb').value = typeof vcb === 'number' ? Math.round(vcb) : vcb;
   }
-  toast(msg) {
-    const t = $('#toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(this._tt);
-    this._tt = setTimeout(() => t.classList.remove('show'), 2800);
-  }
+  toast(msg, kind) { shellToast(msg, kind || (/first|select (one|two|some|base)|nothing|could not|no neighbour|exit the render|in use|fixed/i.test(msg) ? 'warn' : /saved|created|applied|added|finished|done|undone|redone|copied|removed|opened/i.test(msg) ? 'ok' : 'info')); }
   modal(title, html, { narrow = false, actions = '' } = {}) {
     $('#modal-title').textContent = title;
     $('#modal-actions').innerHTML = actions;
@@ -498,20 +495,16 @@ class App {
       'toggle-grid': () => { V.grid.visible = !V.grid.visible; this.syncChecks(); },
       'toggle-axes': () => { V.axes.visible = !V.axes.visible; this.syncChecks(); },
     };
-    for (const v of ['iso', 'top', 'front', 'right', 'back', 'left']) C[`view-${v}`] = () => { V.lastView = v; V.setView(v); };
+    for (const v of ['iso', 'top', 'front', 'right', 'back', 'left']) C[`view-${v}`] = () => { V.lastView = v; V.setView(v); syncViewButtons(this); };
     for (const [k, fn] of Object.entries(REGISTRY.commands)) C[k] ||= () => fn(this);
-    if (this.studio.active && !['render-exit', 'render-save', 'render-focus', 'render-batch', 'add-scene', 'save', 'reports', 'drawings', 'screenshot'].includes(name) && !name.startsWith('view-') && name !== 'zoom-ext') {
+    if (this.studio.active && !['render-exit', 'render-save', 'render-focus', 'render-batch', 'add-scene', 'save', 'reports', 'drawings', 'screenshot', 'toggle-left', 'toggle-right', 'shortcuts', 'palette', 'project-title', 'project-info'].includes(name) && !name.startsWith('view-') && name !== 'zoom-ext') {
       return this.toast('Exit the render first to edit the model.');
     }
     (C[name] || (() => console.warn('unknown command', name)))();
   }
 
-  /** Menu entries contributed by feature modules go into the Tools menu. */
-  buildModuleMenu() {
-    const dd = document.querySelector('#tools-menu');
-    if (!dd) return;
-    dd.innerHTML = REGISTRY.menu.map((e) => `<button data-cmd="${e.cmd}">${e.label}</button>`).join('') || '<button disabled>No tools yet</button>';
-  }
+  /** Menu entries contributed by feature modules go into the Tools menu, grouped (js/ui/shell.js). */
+  buildModuleMenu() { buildToolsMenu(this); }
   bindMenus() {
     this.buildModuleMenu();
     document.addEventListener('click', (e) => {
@@ -552,12 +545,13 @@ class App {
     $('#lang-btn').addEventListener('click', () => setLang(getLang() === 'sq' ? 'en' : 'sq'));
     $('#theme-btn').addEventListener('click', () => {
       const r = document.documentElement;
-      const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      r.dataset.theme = dark ? 'light' : 'dark';
+      r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
       store.set('profin-theme', r.dataset.theme);
+      this.viewer.setTheme(r.dataset.theme === 'dark');
     });
-    const th = store.get('profin-theme', null);
-    if (th) document.documentElement.dataset.theme = th;
+    const th = store.get('profin-theme', 'dark'); // the studio is dark by default
+    document.documentElement.dataset.theme = th;
+    this.viewer.setTheme(th === 'dark');
     $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) this.closeModal(); });
   }
   syncTools() { document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === this.viewer.tool)); }
@@ -573,10 +567,13 @@ class App {
       const k = e.key, ctrl = e.ctrlKey || e.metaKey, V = this.viewer;
       const kl = k.toLowerCase();
       if (ctrl) {
-        const map = { z: e.shiftKey ? 'redo' : 'undo', y: 'redo', c: 'copy', v: 'paste', d: 'duplicate', a: 'select-all', s: 'save' };
+        const map = { z: e.shiftKey ? 'redo' : 'undo', y: 'redo', c: 'copy', v: 'paste', d: 'duplicate', a: 'select-all', s: 'save', k: 'palette' };
         if (map[kl]) { e.preventDefault(); this.cmd(map[kl]); }
         return;
       }
+      if (k === '[') return this.cmd('toggle-left');
+      if (k === ']') return this.cmd('toggle-right');
+      if (k === '?' || (k === '/' && e.shiftKey)) return this.cmd('shortcuts');
       if (k === 'Escape') {
         if (!$('#modal').classList.contains('hidden')) return this.closeModal();
         if (this.studio.active) return this.cmd('render-exit');
@@ -661,7 +658,7 @@ class App {
   projectName() { return REGISTRY.projectTitle?.(this.model) || this.model.meta?.name || 'Kitchen project'; }
   download(name, blob) { const url = URL.createObjectURL(blob); this.downloadURL(name, url); setTimeout(() => URL.revokeObjectURL(url), 2000); }
   downloadURL(name, url) { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
-  autosave() { clearTimeout(this._save); this._save = setTimeout(() => store.set(BRAND.storageKey, this.model.toJSON({ assets: false })), 400); } // big assets autosave to IndexedDB (js/modules/model-import.js)
+  autosave() { clearTimeout(this._save); this._save = setTimeout(() => { store.set(BRAND.storageKey, this.model.toJSON({ assets: false })); savedFlash(); }, 400); } // big assets autosave to IndexedDB (js/modules/model-import.js)
 }
 
 startI18n();
