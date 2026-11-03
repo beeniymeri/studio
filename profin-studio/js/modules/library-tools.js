@@ -283,7 +283,7 @@ if (typeof window !== 'undefined') {
     items[i].scrollIntoView({ block: 'nearest' });
   });
   window.addEventListener('keydown', (e) => {
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.shiftKey || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return; // Shift+/ is "?" (shortcut sheet)
     const s = document.querySelector('#cat-search');
     if (!s) return;
     e.preventDefault();

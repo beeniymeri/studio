@@ -27,6 +27,7 @@ To rename the product, edit `js/config.js`.
 | Viewport | `js/view/viewer.js` | SketchUp axes, edges, X-ray, parallel projection, cut-away walls, glue-to-wall placement, magnetic snapping, move/rotate gizmo, paint, walls, tape, Board (rectangle + height) and Push/Pull tools |
 | Drawings | `js/ui/drawings.js` | A4 sheets: dimensioned floor plan and an elevation of every wall with units (door swings, unit codes, width and height chains, title block). Print or save as PDF, or download SVG |
 | Your textures | `js/ui/dialogs.js` | Import a photo as a front, carcass, worktop, wall or floor material at real scale. It is saved inside the project file |
+| Shell | `js/ui/shell.js`, `index.html`, `css/app.css` | The interface frame: top bar with menus, project name and search; icon rail with the Add / Materials / Outliner / Scenes panel (collapsible with `[`, resizable by dragging its edge); floating tool dock over the viewport; contextual Quick swap strip; view controls (views, zoom to fit, display options); inspector (collapsible with `]`); grouped Tools menu; command palette (`Ctrl K`: every tool, command, catalogue item, material, style and scene); tooltips with shortcuts; shortcut sheet (`?`); stacked toasts; light and dark themes from design tokens in `app.css` |
 | Languages | `js/ui/i18n.js` | English and Albanian (Shqip), switched with the EN/SQ button |
 | Renderer | `js/render/`, `js/view/render.js` | **PROFIN Render**, our own WebGPU path tracer (design and GPU data contracts in `docs/PROFIN_RENDER.md`; the WGSL shaders are meant to be reused by a future Windows app). It has layered kitchen materials, a physical sun and sky, automatic window portals, real light units and lamp profiles, adaptive sampling, a denoiser, live LightMix per light group, camera and look controls, and render-element export. Browsers without WebGPU use the Classic engine (three-gpu-pathtracer) |
 | Reports | `js/ui/reports.js` | Summary, cut list with edging, hardware, sheet layout (nesting), and a quote with editable rates, labour and VAT. CSV export and print |
@@ -61,19 +62,20 @@ Modules load one by one (`js/modules/index.js`); a module that fails is skipped 
 
 ## Using it
 
-1. **File ▸ New kitchen** (or the start screen). Pick a layout, the room size and a style, and you get a complete kitchen.
-2. **Click** anything to edit it on the right. A badge shows how many copies share that definition. **Make unique** splits one off.
-3. **Quick swap** bar: with a unit selected, step through handles, finishes, legs, front layouts, colours and handleless options. With an accessory selected, step through its variants. With nothing selected, a click places one.
-4. **Materials** tab: apply a whole-kitchen style, or pick a material and paint fronts, carcasses, worktops, walls and floors. Alt+click paints a single part.
-5. **Render**: choose lighting (sunny, overcast, golden hour, studio, evening) and quality. You can orbit freely while it renders; the image refines when you stop. Use **Save image** to download.
+1. **File ▸ New kitchen** (or the start screen, or the card in the empty viewport). Pick a layout, the room size and a style, and you get a complete kitchen.
+2. **Click** anything to edit it in the inspector on the right. A badge shows how many copies share that definition. **Make unique** splits one off. The tools (Select, Move, Rotate, Paint, Board, Push/Pull, Walls, Measure, Doors, Worktop) float over the viewport; hover any button for its shortcut.
+3. **Quick swap** strip (bottom of the viewport) follows the selection: with a unit selected, step through handles, finishes, legs, front layouts, colours and handleless options; with an accessory selected, its family comes first and shows the variant you are on; with nothing selected it becomes **Quick add**, and a click places an accessory.
+4. **Search everything** with `Ctrl K`: tools, menu commands, the 40+ module tools, catalogue units, materials, styles and saved scenes, with the arrow keys and Enter. In the Add panel, the **category picker** (first chip) lists every catalogue category with counts; `/` jumps to the search box.
+5. **Materials** tab: apply a whole-kitchen style, or pick a material and paint fronts, carcasses, worktops, walls and floors. Alt+click paints a single part.
+6. **Render**: choose lighting (sunny, overcast, golden hour, studio, evening) and quality. You can orbit freely while it renders; the image refines when you stop. Use **Save image** to download.
    - **Ready-made lighting** (top of the render panel) sets up a balanced image in one click: Bright daylight, Soft overcast, Golden hour, Cosy evening, Studio product or Night drama. Each one sets the sky, sun height, haze, clouds, lamps and exposure together, and aims the sun. With the camera inside a room that has windows, the sun comes through the biggest window, angled so the patch of light lands where the camera looks. Otherwise the sun comes from behind the camera, 40° to its left, so the fronts you see are lit and the shadows fall to the side. **Aim sun** re-aims it after you move the camera.
    - **Tips for this shot** checks the current settings and the room, and lists what will spoil the image first (⚠): lamps off at night, daylight in a room without windows, a high midday sun, Draft quality, exposure pushed too far, the denoiser off, low resolution, or leaning verticals. Then it gives advice for the chosen setup. The code is in `js/modules/light-recipes.js`, which adds a section through the `REGISTRY.renderPanelTop` hook.
    - In PROFIN VRAY, a setup with a different lamp layout (for example Cosy evening, which adds ceiling spots) compiles new shaders the first time it is used, which takes a few minutes on a GTX 1650.
-6. **Drawings**: plan and elevations with dimensions for the client and the installer. Use **Print / Save as PDF**.
-7. **Reports**: cut list, hardware, sheet layout and quote.
-8. **Custom furniture**: with the **Board** tool (`D`), click a corner, click the opposite corner, then lift for the height (or type `w,d` and then `h` in Measurements). **Push/Pull** (`P`) drags any face of a board, worktop or unit to resize it. Select boards and press `G` to make a group, then ⭐ save it to My library.
+7. **Drawings**: plan and elevations with dimensions for the client and the installer. Use **Print / Save as PDF**.
+8. **Reports**: cut list, hardware, sheet layout and quote.
+9. **Custom furniture**: with the **Board** tool (`D`), click a corner, click the opposite corner, then lift for the height (or type `w,d` and then `h` in Measurements). **Push/Pull** (`P`) drags any face of a board, worktop or unit to resize it. Select boards and press `G` to make a group, then ⭐ save it to My library.
 
-Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · arrows nudge · `1–6` views · `Esc` cancel.
+Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · arrows nudge · `1–6` views · `Shift Z` zoom to fit · `[` / `]` library and inspector panels · `Ctrl K` search · `?` shortcut sheet · `Esc` cancel.
 
 ## Render performance
 
