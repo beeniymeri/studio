@@ -11,6 +11,7 @@ import { REGISTRY } from '../core/registry.js';
 import { QUALITY, LIGHTING, OUTPUT, ENGINES, BEAMS } from '../view/render.js';
 import { cabinetThumb, defThumb, swatchCSS } from './thumbs.js';
 import { onSwatchesReady } from '../core/textures.js';
+import * as photo from '../render/photo-materials.js';
 import * as renderUI from '../render/ui.js';
 import { vlist } from './vlist.js';
 
@@ -116,6 +117,7 @@ export class UI {
     if (kind === 'acc') this.app.placeAccessory(key, 0);
     if (kind === 'opening') this.app.placeOpening(key);
     if (kind === 'lib') this.app.placeLibrary(Number(key));
+    if (REGISTRY.placeEntry?.[kind]) REGISTRY.placeEntry[kind](this.app, key); // module entries (real props…)
   }
   /** Category picker: a searchable popover with every category, grouped (built-in, series, classic, mine). */
   toggleCategoryPicker() { this._cp ? this.closeCategoryPicker() : this.openCategoryPicker(); }
@@ -189,14 +191,15 @@ export class UI {
     $('#styles').innerHTML = STYLES.map((s) => `<button class="style-card" data-style="${s.id}"><div class="sw">${[s.front, s.worktop, s.body, s.floor].map((k) => `<span style="background:${swatchCSS(k)}"></span>`).join('')}</div><b>${esc(s.name)}</b></button>`).join('');
     $('#styles').onclick = (e) => { const b = e.target.closest('[data-style]'); if (b) this.app.applyStyle(b.dataset.style); };
     const mv = REGISTRY.materialView; // optional: folders, bulk import, editing (js/modules/material-manager.js)
-    let html = mv ? mv.html(this) : `<button class="btn" data-import style="width:100%;margin-bottom:6px">+ Import your own texture (photo)…</button>`;
+    let html = `<label class="check photo-toggle" title="Real wood, stone, concrete, tiles and fabric from Poly Haven (CC0), downloaded when a finish is used. Needs internet."><input type="checkbox" data-photo ${photo.settings.on ? 'checked' : ''}/> Photographic textures <span class="hint-inline">Poly Haven, CC0</span></label>`;
+    html += mv ? mv.html(this) : `<button class="btn" data-import style="width:100%;margin-bottom:6px">+ Import your own texture (photo)…</button>`;
     for (const [group, items] of paletteGroups()) {
       if (mv && group === 'My materials') continue;
       const del = group === 'My materials' ? `<div class="list" style="margin:4px 0">${items.map((m) => `<div class="out-item item" style="padding:3px 6px"><span class="t2"><span class="swatch" style="background:${swatchCSS(m.key)}"></span>${esc(m.name)} · ${esc(m.group)} · ${m.mm} mm</span><button class="icon-btn" data-delmat="${m.key}" title="Remove">✕</button></div>`).join('')}</div>` : '';
       html += `<div class="pal-group"><span>${esc(group)}</span>${del}<div class="pal">${items.map((m) => `<button data-paint="${m.key}" title="${esc(m.name)}" style="background:${swatchCSS(m.key)}" class="${this.viewer.paintKey === m.key ? 'on' : ''}"></button>`).join('')}</div></div>`;
     }
     $('#palette').innerHTML = html;
-    $('#palette').onchange = (e) => mv?.change(e, this);
+    $('#palette').onchange = (e) => { if (e.target.dataset.photo !== undefined) { photo.setEnabled(e.target.checked); this.app.toast(e.target.checked ? 'Photographic textures on: they download as finishes are used.' : 'Photographic textures off.'); return; } mv?.change(e, this); };
     $('#palette').onclick = (e) => {
       if (mv?.click(e, this)) return;
       if (e.target.closest('[data-import]')) return this.app.importTexture();

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { loadHDRI, HDRIS, texturesReady } from '../core/textures.js';
+import { photoReady } from '../render/photo-materials.js';
 import { sunPosition, dayOfYear } from '../render/sky.js';
 import { vrayEnvironment, hdriIntensity, physicalLight, meterExposure } from '../render/vray-sky.js';
 import { VrayDenoiser, aiDenoiseSupported } from '../render/vray-denoise.js';
@@ -194,7 +195,7 @@ export class RenderStudio {
   async startNow(patch) {
     Object.assign(this.settings, patch);
     const V = this.v;
-    await texturesReady(); // full-size textures (drawn in a worker) before they are compiled for the path tracer
+    await Promise.all([texturesReady(), photoReady(6000)]); // full-size and photographic textures before they are compiled for the path tracer
     let profin = this.settings.engine === 'profin' && (await this.checkProfin());
     let pr = null;
     if (profin) {

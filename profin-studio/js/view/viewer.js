@@ -6,6 +6,7 @@ import { buildDef, placementOf } from '../core/catalog.js';
 import { appearance, texMapFor } from '../core/materials.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { proceduralTexture, proceduralNormal, NORMAL_STRENGTH, skyTexture, onTexturesReady } from '../core/textures.js';
+import { requestPhoto, onPhotoApplied } from '../render/photo-materials.js';
 import { buildRoom, wallFrame, projectOnWall, rid } from '../core/room.js';
 
 const DEG = Math.PI / 180;
@@ -94,6 +95,7 @@ export class Viewer {
     window.addEventListener('keydown', () => this.wake(400));
     this.controls.addEventListener('change', () => { this.needsRender = true; });
     onTexturesReady(() => { this.needsRender = true; }); // a full-size texture replaced its preview
+    onPhotoApplied(() => { this.needsRender = true; }); // a photographic material set landed
     this.gizmo.addEventListener('change', () => { this.needsRender = true; });
     new ResizeObserver(() => { this.resize(); this.needsRender = true; }).observe(container);
     this.resize();
@@ -228,6 +230,7 @@ export class Viewer {
     }
     if (mode === 'xray') { m.transparent = true; m.opacity = 0.3; m.depthWrite = false; }
     if (mode !== 'mono') Object.assign(m.userData, { matKey: key, matTex: tex || '' }); // read by PROFIN Render (compile-materials.js)
+    if (mode === 'shaded' && tex && this.style.textures && !a.image) requestPhoto(m, { tex, color: a.color, darken, roughness: a.roughness }); // photo set when available
     m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1;
     this.matCache.set(ck, m);
     return m;
