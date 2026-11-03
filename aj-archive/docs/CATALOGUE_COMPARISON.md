@@ -24,16 +24,22 @@ The table below is the first run, with PROFIN's default channel profile. After t
 
 Nothing was found that PROFIN cannot build at all. Every difference is either a construction rule that PROFIN does differently, or a default setting.
 
-## Classic series (catalogue entries for missing designs)
+## Classic series (the old cabinets at their old sizes)
 
-44 old designs had no ready-made PROFIN entry with the same parts. They are now the **Classic series** category: **647 entries**, one for every old size. The handleless colour variants and the handle-model series share one entry per size, because the colour and the handle are settings. The designs are:
+The Classic series puts the old catalogue's cabinets into PROFIN at every old size: **2,820 entries** in 16 categories that follow the old catalogue (Classic · Base units, Wall units, Glass units, Tall units, Wardrobes, Bathroom, TV & sideboards, Shoe cabinets, Laundry, Office and more). There is one entry per different width × height × depth. Handleless versions, profile colours and handle models are not repeated, because they are settings of the same unit. The exception is designs that only exist handleless, which keep their handleless entries. Sizes that are already in the PROFIN catalogue with the same parts (285) are not repeated either.
+
+When two old units share a type, size and layout but differ in construction, both entries say how: for example "5 shelves" and "no shelves, larder pull-out", legs, a divider, the board thickness, or full top against top rails. The old larder pull-out (DISPENSA) is carried over as PROFIN's tall pull-out fitting.
+
+Every entry was built and compared part by part with its old template. **1,997 are identical. None differ in part count.** The rest differ only by the rules below. There is also one old data error: two lift-up wall units are named 900 mm tall but their parts are 720 mm, and PROFIN builds the 900 mm the name says.
+
+The series started with the 44 old designs that had no ready-made PROFIN entry with the same parts:
 - 5-drawer units and 600 mm island units;
 - tall, base and display units with glass doors, and wall units with glass on top or below;
 - oven, microwave, oven + microwave and fridge housings;
 - wardrobes with a middle divider;
 - the handleless versions of all of these. Handleless entries say "handleless", "handleless, vertical channel" or "handleless, push to open", as the old series did.
 
-`tools/catalogue-compare/classic.mjs` generates the series and checks each entry part by part against its old template. None differ in part count. 25 are identical, including the appliance towers. The rest differ only by these rules:
+`tools/catalogue-compare/classic.mjs` generates the series and checks each entry part by part against its old template. For these 44 designs, the appliance towers are identical. The other entries differ only by these rules:
 - glass panes 4 mm larger (an 8 mm rebate instead of 6);
 - the wooden drawer box rule (item 3);
 - island backs and end panels (item 7);

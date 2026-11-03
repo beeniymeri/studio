@@ -73,7 +73,7 @@ function designKey(x, spec, golaOn) {
 }
 const designs = new Map();
 const add = (key, m) => { const d = designs.get(key) || designs.set(key, { key, members: [] }).get(key); d.members.push(m); };
-for (const [code, t] of tpl) add(designKey(t.x, t.spec, false), { code, w: t.x.w, h: t.x.h, d: t.x.d, spec: t.spec, parts: t.parts, gola: false, name: t.x.name, cat: t.x.category, type: t.x.type });
+for (const [code, t] of tpl) add(designKey(t.x, t.spec, false), { code, w: t.x.w, h: t.x.h, d: t.x.d, spec: t.spec, parts: t.parts, hw: t.hw, gola: false, name: t.x.name, cat: t.x.category, type: t.x.type });
 let golaNoSrc = 0;
 for (const x of gola) {
   const t = rd(`${DATA}/gola/${x.file}`);

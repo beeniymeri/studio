@@ -20,6 +20,12 @@ function specFor(def, m) {
   if (fh && spec.zones.length > 1) spec.zones = spec.zones.map((z) => (z.kind === 'glass' && !z.h ? { ...z, h: fh } : z));
   if (m.gola) spec.handleless = { ...(spec.handleless || {}), on: true, profile: DEFAULT_PROFILE, ...(['tall', 'wardrobe'].includes(spec.type) ? { vertical: true } : {}) };
   else if (spec.handleless?.on) spec.handleless = { ...spec.handleless, on: false };
+  return withFittings(spec, m);
+}
+/** Fittings the old template listed as hardware (the old larder pull-out → PROFIN's tall pull-out fitting). */
+function withFittings(spec, m) {
+  const disp = (m.hw || []).find((h) => /DISPENSA/i.test(h.code));
+  if (disp) spec.mechanisms = [...(spec.mechanisms || []).filter((x) => x.code !== 'MX-KESS-DISP'), { code: 'MX-KESS-DISP', qty: disp.quantity || 1 }];
   return spec;
 }
 /** The old construction: no fixed shelves between rows, except the appliance supports, which sit at the joint
@@ -59,7 +65,7 @@ const check = (def, spec, m) => { const r = C.buildDef({ ...def, spec }); return
 const verdict = (d) => (!d.qty.length && !d.size.length ? 'same' : !d.qty.length ? 'sizes differ' : 'different');
 
 // ---- the designs: ready-made template does not match, old layout typed in does
-const targets = [];
+const targets = [], sized = [];
 for (const D of designs.values()) {
   const rep = [...D.members].sort((a, b) => Math.abs(a.w - 600) - Math.abs(b.w - 600) || Math.abs(a.h - 720) - Math.abs(b.h - 720))[0];
   // the series' own entries (from the last run) are not templates to compare with
@@ -74,6 +80,9 @@ for (const D of designs.values()) {
     if (!bestB || dB.score < bestB.d.score) bestB = { it, def, d: dB };
   }
   if (bestA?.d.qty.length && bestB && !bestB.d.qty.length) targets.push({ D, rep, def: bestB.def, from: bestB.it.code });
+  // designs a ready-made template already matches: every other old size of them (standard versions only —
+  // handleless, colour and handle-model copies are settings of the same unit)
+  else if (bestA && !bestA.d.qty.length && !rep.gola) sized.push({ D, rep, def: bestA.def, from: bestA.it.code });
 }
 
 // ---- names (English, with an Albanian twin)
@@ -82,7 +91,11 @@ const KIND = {
   'Korpus bazë': ['Base unit', 'Element bazë', 'B'], 'Korpus muri': ['Wall unit', 'Element muri', 'W'], 'Korpus me sirtarë': ['Drawer unit', 'Element me sirtarë', 'D'],
   'Korpus ishulli': ['Island unit', 'Element ishulli', 'I'], 'Korpus i lartë': ['Tall unit', 'Kolonë', 'T'], 'Dollap garderobe': ['Wardrobe', 'Dollap rrobash', 'R'],
   'Frigorifer inkaso': ['Fridge housing', 'Kolonë frigoriferi', 'FR'], 'Korpus furre': ['Oven housing', 'Kolonë furre', 'OV'], 'Korpus mikrovale': ['Microwave housing', 'Kolonë mikrovale', 'MW'],
-  'Furrë + mikrovalë': ['Oven + microwave housing', 'Kolonë furre + mikrovale', 'OM'],
+  'Furrë + mikrovalë': ['Oven + microwave housing', 'Kolonë furre + mikrovale', 'OM'], 'Korpus lavamani': ['Sink unit', 'Element lavamani', 'S'],
+  Pantry: ['Larder unit', 'Kolonë qilari', 'L'], 'Rafte të hapura': ['Open shelf unit', 'Element me rafte të hapura', 'O'], 'Korpus banjo': ['Bathroom unit', 'Element banjoje', 'BA'],
+  'Korpus TV / komodë': ['TV / sideboard unit', 'Element TV / komodë', 'TV'], 'Korpus këpucësh': ['Shoe cabinet', 'Këpucore', 'SH'], 'Korpus lavanderie': ['Laundry unit', 'Element lavanderie', 'LA'],
+  'Korpus zyre': ['Office unit', 'Element zyre', 'OF'], 'Vitrinë kuzhine': ['Kitchen display unit', 'Vitrinë kuzhine', 'VK'], 'Dollap dhome gjumi': ['Bedroom wardrobe', 'Dollap dhome gjumi', 'BR'],
+  'Korpus muri AVENTOS': ['Lift-up wall unit', 'Element muri ngritës', 'WL'], 'Korpus muri AVENTOS HF — dy fronte': ['Lift-up wall unit, two fronts', 'Element muri ngritës, dy fronte', 'WF'],
 };
 const TYPE = { base: KIND['Korpus bazë'], drawers: KIND['Korpus me sirtarë'], island: KIND['Korpus ishulli'], tall: KIND['Korpus i lartë'], wall: KIND['Korpus muri'], wardrobe: KIND['Dollap garderobe'] };
 const APPN = { oven: ['oven niche', 'vend për furrë', 'O'], micro: ['microwave niche', 'vend për mikrovalë', 'M'], coffee: ['coffee machine niche', 'vend për makinë kafeje', 'C'], warmer: ['warming drawer niche', 'vend për ngrohëse', 'H'], steam: ['steam oven niche', 'vend për furrë me avull', 'S'] };
@@ -121,33 +134,89 @@ function overrides(spec) {
   return o;
 }
 
+// ---- catalogue family of an old template, from its old category: [English, Albanian]
+const FAMILIES = [
+  [/XHAM/, 'Glass units', 'Njësi me xham'], [/AVENTOS/, 'Lift-up units', 'Njësi ngritëse'], [/KUZHINA PRO/, 'Functional kitchen', 'Kuzhinë funksionale'],
+  [/KËND|Këndore/, 'Corners', 'Kënde'], [/garderoba|dhome gjumi/, 'Wardrobes', 'Dollapë rrobash'], [/banjo/, 'Bathroom', 'Banjo'], [/TV/, 'TV & sideboards', 'TV & komoda'],
+  [/këpucë/, 'Shoe cabinets', 'Këpucore'], [/lavanderi/, 'Laundry', 'Lavanderi'], [/zyrë/, 'Office', 'Zyrë'], [/Frigorifer|Furrë|Mikrovalë/, 'Appliance housings', 'Strehë pajisjesh'],
+  [/Sirtarë/, 'Drawer units', 'Element me sirtarë'], [/Lavaman/, 'Sink units', 'Element lavamani'], [/Ishull/, 'Islands', 'Ishuj'], [/Të hapura/, 'Open shelving', 'Rafte të hapura'],
+  [/kolona|Kolona/, 'Tall units', 'Kolona'], [/muri|Muri/, 'Wall units', 'Element muri'], [/baza|Bazë/, 'Base units', 'Element bazë'],
+];
+const familyOf = (cat) => (FAMILIES.find(([rx]) => rx.test(cat)) || [null, 'Other', 'Të tjera']).slice(1);
+
+// units already in the catalogue (same parts and hardware) are not repeated
+const sig = (def) => { const r = C.buildDef(def); return JSON.stringify([r.parts.map((p) => [p.role, p.L, p.W, p.T, p.qty]), r.hardware.map((h) => [h.code, h.qty])]); };
+const existing = new Set(items.filter(({ it }) => !it.code.startsWith('CS-')).map(({ def }) => sig(def)));
+
 // ---- every old size
-const rows = [], seen = new Map(), tally = { same: 0, 'sizes differ': 0, different: 0 }, notes = [];
-for (const T of targets) {
-  for (const m of [...T.D.members].sort((a, b) => a.w - b.w || a.h - b.h || a.d - b.d)) {
-    const { spec, d } = variants(T.def, m).map((sp) => ({ spec: sp, d: check(T.def, sp, m) })).sort((a, b) => a.d.score - b.d.score)[0], v = verdict(d);
+const rows = [], seen = new Map(), groups = new Map(), finals = [], tally = { same: 0, 'sizes differ': 0, different: 0 }, notes = [], clash = [];
+let inCatalogue = 0;
+const sortM = (D) => [...D.members].sort((a, b) => a.w - b.w || a.h - b.h || a.d - b.d);
+for (const T of [...targets.map((t) => ({ ...t, sizes: false })), ...sized.map((t) => ({ ...t, sizes: true }))]) {
+  for (const m of sortM(T.D)) {
+    if (T.sizes && m.gola) continue;
+    // a ready-made design: its template at the old size and settings, or with the old front layout typed in
+    const tries = [...(T.sizes ? [(() => { const a = { ...clone(T.def.spec), ...settings(m), gaps: { ...T.def.spec.gaps, ...(settings(m).gaps || {}) } }; if (a.handleless?.on) a.handleless = { ...a.handleless, on: false }; return withFittings(a, m); })()] : []), ...variants(T.def, m)];
+    const { spec, d } = tries.map((sp) => ({ spec: sp, d: check(T.def, sp, m) })).sort((a, b) => a.d.score - b.d.score)[0], v = verdict(d);
+    if (T.sizes && existing.has(sig({ ...T.def, spec }))) { inCatalogue++; continue; }
     // handleless: H = channel, HV = with the vertical channel (tall units), HP = no channel, push to open
     const tag = !m.gola ? '' : !spec.handleless?.on ? 'HP' : spec.handleless.vertical && ['tall', 'wardrobe'].includes(spec.type) ? 'HV' : 'H';
     const HLN = { '': ['', ''], H: [' · handleless', ' · pa doreza'], HV: [' · handleless, vertical channel', ' · pa doreza, kanal vertikal'], HP: [' · handleless, push to open', ' · pa doreza, hapje me shtypje'] }[tag];
     const kind = KIND[m.type] || TYPE[spec.type] || [spec.type, spec.type, 'X'], code = codeOf(kind, spec, spec.zones, tag);
-    // handleless colours and handle-model series give the same unit at the same size: one entry; anything else must not share a code
+    // handleless colours and handle-model series give the same unit at the same size: one entry
     const same = JSON.stringify({ ...overrides(spec), handle: undefined });
-    if (seen.has(code)) { if (seen.get(code) !== same) throw new Error(`two different units would get the code ${code} (${m.code})`); continue; }
-    seen.set(code, same);
-    tally[v]++;
-    if (v !== 'same') notes.push(`${code} (${m.code}): ${[...d.qty, ...d.size].join('; ')}`);
-    const [ten, tsq] = kind, [len, lsq] = layoutName(spec.zones);
+    const g = groups.get(code) || groups.set(code, []).get(code);
+    if (g.some((x) => x.same === same)) continue;
+    const [ten, tsq] = kind, [len, lsq] = layoutName(spec.zones), fam = familyOf(m.cat);
     const dims = `${spec.w}×${spec.h}${spec.d !== defaultSpec(spec.type).d ? '×' + spec.d : ''}`;
-    rows.push([code, `${ten} ${dims} · ${len}${HLN[0]}`, `${tsq} ${dims} · ${lsq}${HLN[1]}`, spec.type, overrides(spec)]);
+    g.push({ same, spec, m, d, v, en: `${ten} ${dims} · ${len}`, sq: `${tsq} ${dims} · ${lsq}`, HLN, fam });
   }
 }
+// different units that would share a code (same type, size and layout): each says what is different
+const shelvesN = (n) => (n ? [n === 1 ? '1 shelf' : `${n} shelves`, n === 1 ? '1 raft' : `${n} rafte`, `S${n}`] : ['no shelves', 'pa rafte', 'S0']);
+const DESCRIBE = {
+  shelves: (s) => shelvesN(s.shelves ?? 0),
+  plinth: (s) => (s.plinth > 0 ? [`legs ${s.plinth}`, `këmbë ${s.plinth}`, `P${s.plinth}`] : ['no legs', 'pa këmbë', 'P0']),
+  mechanisms: (s) => ((s.mechanisms || []).some((x) => /DISP|CARGO|PULL/i.test(x.code)) ? ['larder pull-out', 'qilar tërheqës', 'X'] : (s.mechanisms || []).length ? ['with fittings', 'me mekanizma', 'X'] : ['', '', '']),
+  dividers: (s) => (s.dividers ? [`${s.dividers} divider${s.dividers > 1 ? 's' : ''}`, `${s.dividers} ndarëse`, `V${s.dividers}`] : ['no divider', 'pa ndarëse', 'V0']),
+  t: (s) => [`${s.t} mm board`, `pllakë ${s.t} mm`, `T${s.t}`], ft: (s) => [`${s.ft} mm fronts`, `fronte ${s.ft} mm`, `F${s.ft}`],
+  topMode: (s) => (s.topMode === 'rails' ? ['top rails', 'traversa sipër', 'TR'] : ['full top', 'tavan i plotë', 'TF']),
+  bottomMode: (s) => (s.bottomMode === 'under' ? ['bottom under the sides', 'fundi poshtë anëve', 'BU'] : ['bottom between the sides', 'fundi ndërmjet anëve', 'BB']),
+};
+const stamp = (x, k) => (DESCRIBE[k] ? DESCRIBE[k](x.spec) : null);
+for (const [code, g] of groups) {
+  if (g.length === 1) { const x = g[0]; finals.push({ ...x, code, en: x.en + x.HLN[0], sq: x.sq + x.HLN[1] }); continue; }
+  const ov = g.map((x) => ({ ...overrides(x.spec), handle: undefined }));
+  const keys = [...new Set(ov.flatMap((o) => Object.keys(o)))].filter((k) => new Set(ov.map((o) => JSON.stringify(o[k] ?? defaultSpec(g[0].spec.type)[k]))).size > 1);
+  const known = keys.filter((k) => DESCRIBE[k]);
+  g.forEach((x, i) => {
+    const parts = known.map((k) => stamp(x, k)).filter((p) => p && p[0]);
+    // nothing describable left (row heights, gaps …): number the variants
+    const sameDesc = g.filter((y) => known.map((k) => JSON.stringify(stamp(y, k))).join() === known.map((k) => JSON.stringify(stamp(x, k))).join());
+    const letter = sameDesc.length > 1 ? String.fromCharCode(65 + sameDesc.indexOf(x)) : '';
+    if (letter) parts.push([`variant ${letter}`, `varianti ${letter}`, letter]);
+    finals.push({ ...x, code: `${code}-${parts.map((p) => p[2]).join('') || letter}`, en: `${x.en} · ${parts.map((p) => p[0]).join(', ')}${x.HLN[0]}`, sq: `${x.sq} · ${parts.map((p) => p[1]).join(', ')}${x.HLN[1]}` });
+  });
+}
+for (const x of finals) {
+  if (seen.has(x.code)) { clash.push(`${x.code}: ${seen.get(x.code)} / ${x.m.code}`); continue; }
+  seen.set(x.code, x.m.code);
+  tally[x.v]++;
+  if (x.v !== 'same') notes.push(`${x.code} (${x.m.code}): ${[...x.d.qty, ...x.d.size].join('; ')}`);
+  rows.push([x.code, x.en, x.sq, x.spec.type, overrides(x.spec), x.fam[0], x.fam[1]]);
+}
+// families in the old catalogue's order (base, wall, tall … corners), sizes ascending inside each
+const famIdx = (f) => { const i = FAMILIES.findIndex((x) => x[1] === f); return i < 0 ? 99 : ['Base units', 'Drawer units', 'Sink units', 'Islands', 'Wall units', 'Glass units', 'Lift-up units', 'Tall units', 'Appliance housings', 'Functional kitchen', 'Open shelving', 'Wardrobes', 'Bathroom', 'TV & sideboards', 'Shoe cabinets', 'Laundry', 'Office', 'Corners'].indexOf(f); };
+rows.sort((a, b) => famIdx(a[5]) - famIdx(b[5]));
+if (clash.length) { console.log(`CODE CLASHES ${clash.length} (nothing written):`); console.log(clash.slice(0, 30).join(String.fromCharCode(10))); process.exit(1); }
 const head = `// Classic series: cabinet designs of the old suite that the PROFIN catalogue had no ready-made entry for,
 // one entry per old size, each checked part by part against its old template
 // (aj-archive/tools/catalogue-compare/classic.mjs writes this file; do not edit it by hand).
-// [code, English name, Albanian name, cabinet type, overrides of defaultSpec(type)]
+// [code, English name, Albanian name, cabinet type, overrides of defaultSpec(type), family, family in Albanian]
 `;
 fs.writeFileSync(OUTFILE, `${head}export const CLASSIC = [\n${rows.map((r) => '  ' + JSON.stringify(r)).join(',\n')},\n];\n`);
 console.log(`designs ${targets.length}: ${targets.map((t) => `${t.rep.code}→${t.from}`).join(', ')}`);
+console.log(`sized designs ${sized.length} · skipped as already in the catalogue ${inCatalogue}`);
 console.log(`entries ${rows.length} · same parts ${tally.same} · sizes differ ${tally['sizes differ']} · different ${tally.different}`);
 const why = {};
 for (const t of notes) for (const g of new Set(t.split(': ').slice(1).join(': ').split('; ').map((x) => x.split(':')[0]))) why[g] = (why[g] || 0) + 1;
