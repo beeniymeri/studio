@@ -545,12 +545,13 @@ class App {
     $('#lang-btn').addEventListener('click', () => setLang(getLang() === 'sq' ? 'en' : 'sq'));
     $('#theme-btn').addEventListener('click', () => {
       const r = document.documentElement;
-      const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      r.dataset.theme = dark ? 'light' : 'dark';
+      r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
       store.set('profin-theme', r.dataset.theme);
+      this.viewer.setTheme(r.dataset.theme === 'dark');
     });
-    const th = store.get('profin-theme', null);
-    if (th) document.documentElement.dataset.theme = th;
+    const th = store.get('profin-theme', 'dark'); // the studio is dark by default
+    document.documentElement.dataset.theme = th;
+    this.viewer.setTheme(th === 'dark');
     $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) this.closeModal(); });
   }
   syncTools() { document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === this.viewer.tool)); }

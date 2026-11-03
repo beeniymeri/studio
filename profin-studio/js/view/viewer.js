@@ -97,6 +97,22 @@ export class Viewer {
     r.setAnimationLoop(() => this.frame());
   }
   makeLabel(cls) { const el = document.createElement('div'); el.className = cls; this.container.appendChild(el); return el; }
+  /** Viewport colours for the light or dark interface: background, grid and ground shadow. */
+  setTheme(dark) {
+    this.dark = !!dark;
+    if (this.scene.background?.isColor) this.scene.background.set(dark ? '#15181d' : '#e9edf0');
+    const [a, b] = dark ? ['#3b434e', '#242a31'] : ['#c5ccd3', '#d8dde2'];
+    const old = this.grid, grid = new THREE.GridHelper(20000, 200, a, b);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = 0.3;
+    grid.visible = old.visible;
+    this.helpers.remove(old);
+    old.geometry.dispose(); old.material.dispose();
+    this.helpers.add(grid);
+    this.grid = grid;
+    this.ground.material.opacity = dark ? 0.35 : 0.15;
+    this.needsRender = true;
+  }
   on(fn) { this.listeners.add(fn); }
   emit(type, data = {}) { for (const fn of this.listeners) fn(type, data); }
 

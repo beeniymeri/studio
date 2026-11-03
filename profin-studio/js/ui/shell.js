@@ -46,7 +46,9 @@ function applyPanels(app) {
   const st = app.panels;
   const root = $('#app');
   root.classList.toggle('left-collapsed', !!st.leftCollapsed);
-  root.classList.toggle('right-collapsed', !!st.rightCollapsed);
+  root.classList.toggle('insp-pinned', !!st.inspectorPinned);
+  root.classList.toggle('insp-open', !!st.inspectorPinned || !!app._inspCtx);
+  $$('.rail-cmd[data-cmd="toggle-right"]').forEach((b) => b.classList.toggle('on', !!st.inspectorPinned));
   document.documentElement.style.setProperty('--left-w', `${st.leftW}px`);
   document.documentElement.style.setProperty('--right-w', `${st.rightW}px`);
   store.set(PANEL_KEY, st);
@@ -87,7 +89,7 @@ function bindTooltips() {
   };
   const hide = () => { clearTimeout(timer); tip.classList.remove('show'); cur = null; };
   document.addEventListener('pointerover', (e) => {
-    const el = e.target.closest?.('#topbar [title], #topbar [data-tip], #tools [title], #tools [data-tip], .viewctl [title], .viewctl [data-tip], .tabs [title], .tabs [data-tip], .insp-bar [title], .insp-bar [data-tip], #swapbar .cc[title], #swapbar .cc[data-tip], .panel-handle[title]');
+    const el = e.target.closest?.('#topbar [title], #topbar [data-tip], #tools [title], #tools [data-tip], .viewctl [title], .viewctl [data-tip], .tabs [title], .tabs [data-tip], .insp-bar [title], .insp-bar [data-tip], #swapbar .cc[title], #swapbar .cc[data-tip], #statusbar [title], #statusbar [data-tip]');
     if (!el || el === cur) return;
     hide();
     clearTimeout(timer);
@@ -147,6 +149,12 @@ export function refreshShell(app) {
   }
   emptyCard(app);
 }
+/** The inspector card shows itself while there is something to inspect (selection, wall, render, part edit) or when pinned. */
+export function setInspectorContext(app, has) {
+  if (app._inspCtx === !!has) return;
+  app._inspCtx = !!has;
+  $('#app').classList.toggle('insp-open', !!app.panels?.inspectorPinned || app._inspCtx);
+}
 export function savedFlash() {
   const d = $('#save-dot');
   if (!d) return;
@@ -177,9 +185,9 @@ function paletteItems(app) {
   const items = [];
   for (const b of $$('#tools [data-tool]')) items.push({ type: 'Tools', title: b.dataset.tip || b.title || b.textContent.trim(), key: b.dataset.key, icon: icon(TOOL_ICONS[b.dataset.tool] || 'i-select'), run: () => app.viewer.setTool(b.dataset.tool) });
   const seen = new Set();
-  for (const m of $$('#topbar .menus > .menu')) {
-    const menu = m.querySelector(':scope > button').textContent.trim();
-    if (menu === 'Tools') continue;
+  for (const m of $$('.appmenu section[data-mpane]')) {
+    const menu = { file: 'File', edit: 'Edit', view: 'View' }[m.dataset.mpane];
+    if (!menu) continue;
     for (const b of m.querySelectorAll('[data-cmd]')) {
       if (seen.has(b.dataset.cmd)) continue;
       seen.add(b.dataset.cmd);
@@ -250,24 +258,35 @@ export function openPalette(app) {
 
 // ---------------------------------------------------------------- install
 export function installShell(app) {
-  app.panels = { leftW: 312, rightW: 328, leftCollapsed: false, rightCollapsed: false, ...store.get(PANEL_KEY, {}) };
-  if (innerWidth < 860) app.panels.leftCollapsed = app.panels.rightCollapsed = true; // phones: panels slide over the viewport
+  app.panels = { leftW: 330, rightW: 324, leftCollapsed: true, inspectorPinned: false, ...store.get(PANEL_KEY, {}) };
+  if (innerWidth < 860) { app.panels.leftCollapsed = true; app.panels.inspectorPinned = false; }
   applyPanels(app);
   bindResizer(app, '#left-resizer', 'leftW', 1);
   bindResizer(app, '#right-resizer', 'rightW', -1);
   bindTooltips();
   REGISTRY.commands['toggle-left'] ||= (A) => { A.panels.leftCollapsed = !A.panels.leftCollapsed; applyPanels(A); };
-  REGISTRY.commands['toggle-right'] ||= (A) => { A.panels.rightCollapsed = !A.panels.rightCollapsed; applyPanels(A); };
+  REGISTRY.commands['toggle-right'] ||= (A) => { A.panels.inspectorPinned = !A.panels.inspectorPinned; applyPanels(A); };
   REGISTRY.commands.shortcuts ||= (A) => showShortcuts(A);
   REGISTRY.commands.palette ||= (A) => openPalette(A);
   REGISTRY.commands['project-title'] ||= (A) => { if (REGISTRY.commands['project-info']) return A.cmd('project-info'); const n = prompt('Project name', A.projectName()); if (n) { A.model.meta = { ...A.model.meta, name: n }; refreshShell(A); A.autosave(); } };
   $('#palette-btn')?.addEventListener('click', () => openPalette(app));
   $('#project-title')?.addEventListener('click', () => app.cmd('project-title'));
-  // a tab click on the active tab collapses the rail; clicking any tab while collapsed opens it
+  // the rail: a tab opens its panel; the active tab closes it again
+  let wasOpenTab = false;
+  $('#left .tabs')?.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-tab]'); wasOpenTab = !!b && b.classList.contains('on') && !app.panels.leftCollapsed; });
   $('#left .tabs')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-tab]');
     if (!b) return;
-    if (app.panels.leftCollapsed) { app.panels.leftCollapsed = false; applyPanels(app); }
+    app.panels.leftCollapsed = wasOpenTab;
+    applyPanels(app);
+  });
+  // app menu tabs (File / Edit / View / Tools)
+  $('.appmenu')?.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-mtab]');
+    if (!t) return;
+    e.stopPropagation();
+    $$('.appmenu [data-mtab]').forEach((x) => x.classList.toggle('on', x === t));
+    $$('.appmenu [data-mpane]').forEach((x) => x.classList.toggle('on', x.dataset.mpane === t.dataset.mtab));
   });
   // close any open menu with Escape or a click elsewhere (main.js handles clicks inside menus)
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $$('.menu.open').forEach((m) => m.classList.remove('open')); });

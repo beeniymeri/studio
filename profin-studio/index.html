@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PROFIN Studio</title>
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="theme-color" content="#0b0d10" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/app.css" />
@@ -21,7 +21,7 @@
   </script>
 </head>
 <body>
-  <!-- shared icon sprite: <svg><use href="#i-name"/></svg> -->
+  <!-- shared icon sprite for markup built in JavaScript: <svg><use href="#i-name"/></svg> -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 7z"/></symbol>
@@ -42,7 +42,7 @@
       <symbol id="i-render" viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></symbol>
-      <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
       <symbol id="i-library" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></symbol>
       <symbol id="i-materials" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18c-2.5 0-3-1.5-2-3s0-3-2-3-3-1.5-3-3"/><circle cx="8" cy="9" r="1"/><circle cx="13" cy="7" r="1"/><circle cx="17" cy="11" r="1"/></symbol>
       <symbol id="i-outliner" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="1.5"/></symbol>
@@ -65,137 +65,13 @@
       <symbol id="i-room" viewBox="0 0 24 24"><path d="M3 20V9l9-6 9 6v11"/><path d="M3 20h18M9 20v-7h6v7"/></symbol>
       <symbol id="i-chair" viewBox="0 0 24 24"><path d="M6 3h8v9H6zM6 12h12v4H6zM7 16v5M17 16v5M15 12V8"/></symbol>
       <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></symbol>
-      <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18M4 7l5 5-5 5zM20 7l-5 5 5 5z"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h8M16 6h4M4 12h3M11 12h9M4 18h12M20 18h0"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z"/></symbol>
     </defs>
   </svg>
 
-  <div id="app">
-    <header id="topbar">
-      <div class="brand"><span class="logo" id="brand-logo">P</span><div class="brand-text"><b id="brand-name">PROFIN Studio</b><small id="brand-tag">Kitchen &amp; furniture planner</small></div></div>
-      <nav class="menus">
-        <div class="menu"><button>File</button>
-          <div class="dropdown">
-            <button data-cmd="start">Start screen…</button>
-            <button data-cmd="wizard">New kitchen wizard…</button>
-            <button data-cmd="new-room">New empty room…</button>
-            <button data-cmd="new">New blank project</button>
-            <hr />
-            <button data-cmd="open">Open project…</button>
-            <button data-cmd="save">Save project <kbd>Ctrl S</kbd></button>
-            <hr />
-            <button data-cmd="export-glb">Export 3D model (.glb)</button>
-            <button data-cmd="screenshot">Export view image (.png)</button>
-            <button data-cmd="drawings">Drawings: plan &amp; elevations (PDF)</button>
-            <button data-cmd="reports">Reports, cut list &amp; quote</button>
-          </div>
-        </div>
-        <div class="menu"><button>Edit</button>
-          <div class="dropdown">
-            <button data-cmd="undo">Undo <kbd>Ctrl Z</kbd></button>
-            <button data-cmd="redo">Redo <kbd>Ctrl Y</kbd></button>
-            <hr />
-            <button data-cmd="copy">Copy <kbd>Ctrl C</kbd></button>
-            <button data-cmd="paste">Paste <kbd>Ctrl V</kbd></button>
-            <button data-cmd="duplicate">Duplicate <kbd>Ctrl D</kbd></button>
-            <button data-cmd="delete">Delete <kbd>Del</kbd></button>
-            <hr />
-            <button data-cmd="select-all">Select all <kbd>Ctrl A</kbd></button>
-            <button data-cmd="group">Make group <kbd>G</kbd></button>
-            <button data-cmd="explode">Explode group</button>
-            <button data-cmd="make-unique">Make unique</button>
-            <button data-cmd="save-library">Save selection to My library</button>
-            <hr />
-            <button data-cmd="hide">Hide selection</button>
-            <button data-cmd="unhide">Show all</button>
-          </div>
-        </div>
-        <div class="menu"><button>View</button>
-          <div class="dropdown">
-            <button data-cmd="view-iso">3D view <kbd>1</kbd></button>
-            <button data-cmd="view-top">Plan (top) <kbd>2</kbd></button>
-            <button data-cmd="view-front">Front <kbd>3</kbd></button>
-            <button data-cmd="view-right">Right <kbd>4</kbd></button>
-            <button data-cmd="view-back">Back <kbd>5</kbd></button>
-            <button data-cmd="view-left">Left <kbd>6</kbd></button>
-            <button data-cmd="zoom-ext">Zoom to fit <kbd>Shift Z</kbd></button>
-            <hr />
-            <button data-cmd="toggle-ortho" data-check="ortho">Parallel projection</button>
-            <button data-cmd="toggle-cutaway" data-check="cutaway">Hide walls facing me</button>
-            <button data-cmd="style-shaded" data-check="shaded">Realistic</button>
-            <button data-cmd="style-xray" data-check="xray">X-ray</button>
-            <button data-cmd="style-mono" data-check="mono">White model</button>
-            <button data-cmd="toggle-textures" data-check="textures">Textures</button>
-            <button data-cmd="toggle-edges" data-check="edges">Edges</button>
-            <button data-cmd="toggle-shadows" data-check="shadows">Shadows</button>
-            <button data-cmd="toggle-grid" data-check="grid">Grid</button>
-            <button data-cmd="toggle-axes" data-check="axes">Axes</button>
-            <hr />
-            <button data-cmd="toggle-left">Library panel <kbd>[</kbd></button>
-            <button data-cmd="toggle-right">Inspector panel <kbd>]</kbd></button>
-            <button data-cmd="shortcuts">Keyboard shortcuts <kbd>?</kbd></button>
-          </div>
-        </div>
-        <div class="menu"><button>Tools</button><div class="dropdown mega" id="tools-menu"></div></div>
-      </nav>
-      <div class="tb-center">
-        <button id="project-title" title="Project, client &amp; offer"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>Kitchen project</b></button>
-        <button id="palette-btn" class="search-btn" title="Search tools, units, materials and commands"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search tools, units, materials…</span><kbd>Ctrl K</kbd></button>
-      </div>
-      <div class="tb-right">
-        <span class="save-dot" id="save-dot" title="Changes are saved in this browser automatically"><i></i><span>Autosaved</span></span>
-        <div class="tb-group">
-          <button class="tool" data-cmd="undo" title="Undo" data-key="Ctrl Z"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
-          <button class="tool" data-cmd="redo" title="Redo" data-key="Ctrl Y"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
-        </div>
-        <div class="tb-group">
-          <button class="tool wide" data-cmd="drawings" title="2D plan and elevations with dimensions"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M9 21V9M13 13h5M13 17h3"/></svg><span>Drawings</span></button>
-          <button class="tool wide" data-cmd="reports" title="Cut list, hardware, nesting, quote"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg><span>Reports</span></button>
-        </div>
-        <button class="btn-render" data-cmd="render" title="Photoreal render" data-key="R"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg><span>Render</span></button>
-        <span class="sep"></span>
-        <button id="lang-btn" class="tool" title="Language / Gjuha">EN</button>
-        <button id="theme-btn" class="tool" title="Light / dark theme"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
-      </div>
-    </header>
-
+  <div id="app" class="studio">
     <main id="main">
-      <aside id="left" class="panel">
-        <nav class="tabs">
-          <button data-tab="add" class="on" title="Add units, furniture and appliances"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>Add</button>
-          <button data-tab="materials" title="Styles, materials and paint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18c-2.5 0-3-1.5-2-3s0-3-2-3-3-1.5-3-3"/><circle cx="8" cy="9" r="1"/><circle cx="13" cy="7" r="1"/><circle cx="17" cy="11" r="1"/></svg>Materials</button>
-          <button data-tab="outliner" title="Everything in the model"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="1.5"/></svg>Outliner</button>
-          <button data-tab="scenes" title="Saved camera views"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scenes</button>
-          <span class="spacer"></span>
-          <button class="collapse" data-cmd="toggle-left" title="Collapse the panel" data-key="["><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-        </nav>
-        <section data-pane="add" class="pane on">
-          <input id="cat-search" class="search" placeholder="Search units, furniture, appliances…" />
-          <div id="cat-groups" class="chips"></div>
-          <div id="cat-list" class="list"></div>
-        </section>
-        <section data-pane="materials" class="pane">
-          <h4>Kitchen styles <span class="hint-inline">apply to everything</span></h4>
-          <div id="styles" class="styles"></div>
-          <h4>Paint <span class="hint-inline">pick, then click a surface · Alt+click = only that part</span></h4>
-          <div id="palette"></div>
-        </section>
-        <section data-pane="outliner" class="pane">
-          <input id="out-search" class="search" placeholder="Filter…" />
-          <div id="outliner" class="list" style="margin-top:8px"></div>
-          <h4>Definitions in this model</h4>
-          <div id="defs" class="list"></div>
-          <button class="btn ghost" data-cmd="purge">Purge unused</button>
-          <h4>Tags</h4>
-          <div id="tags"></div>
-        </section>
-        <section data-pane="scenes" class="pane">
-          <p class="hint">Save camera views for presentations and renders.</p>
-          <button class="btn primary" data-cmd="add-scene">+ Save current view</button>
-          <div id="scenes" class="list" style="margin-top:8px"></div>
-        </section>
-        <div class="resizer" id="left-resizer" title="Drag to resize"></div>
-      </aside>
-
       <div id="viewport">
         <div class="dock" id="tools">
           <button class="tool labeled" data-tool="select" title="Select" data-key="Space"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 7z"/></svg><span>Select</span></button>
@@ -212,7 +88,7 @@
           <button class="tool labeled" data-cmd="worktop" title="Worktop over selection" data-key="W"><svg viewBox="0 0 24 24"><path d="M2 9h20v3H2zM4 12v8M20 12v8"/></svg><span>Worktop</span></button>
         </div>
         <div id="placing-hint" class="floating hidden"></div>
-        <div id="context-hint" class="floating bottom hidden"></div>
+        <div id="context-hint" class="floating hidden"></div>
         <div id="render-bar" class="render-bar hidden">
           <div class="rb-progress"><div id="rb-fill"></div></div>
           <span id="rb-text">Preparing…</span>
@@ -253,14 +129,136 @@
         </div>
         <div id="toasts"></div>
       </div>
-
-      <aside id="right" class="panel">
-        <button class="panel-handle" data-cmd="toggle-right" title="Show the inspector">Inspector</button>
-        <div class="insp-bar"><span id="insp-title">Inspector</span><button class="icon-btn" data-cmd="toggle-right" title="Collapse the inspector" data-key="]"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
-        <div id="inspector"></div>
-        <div class="resizer" id="right-resizer" title="Drag to resize"></div>
-      </aside>
     </main>
+
+    <header id="topbar">
+      <div class="hud hud-brand">
+        <span class="logo" id="brand-logo">P</span>
+        <div class="brand-text"><b id="brand-name">PROFIN Studio</b><small id="brand-tag">Kitchen &amp; furniture planner</small></div>
+        <span class="hud-sep"></span>
+        <button id="project-title" title="Project, client &amp; offer"><svg><use href="#i-folder"/></svg><b>Kitchen project</b></button>
+        <span class="save-dot" id="save-dot" title="Changes are saved in this browser automatically"><i></i></span>
+      </div>
+      <div class="hud hud-actions">
+        <button id="palette-btn" class="tool" title="Search tools, units, materials and commands" data-key="Ctrl K"><svg><use href="#i-search"/></svg></button>
+        <button class="tool" data-cmd="undo" title="Undo" data-key="Ctrl Z"><svg><use href="#i-undo"/></svg></button>
+        <button class="tool" data-cmd="redo" title="Redo" data-key="Ctrl Y"><svg><use href="#i-redo"/></svg></button>
+        <span class="hud-sep"></span>
+        <button class="tool" data-cmd="drawings" title="Drawings: plan and elevations with dimensions"><svg><use href="#i-drawings"/></svg></button>
+        <button class="tool" data-cmd="reports" title="Reports: cut list, hardware, nesting, quote"><svg><use href="#i-reports"/></svg></button>
+        <button class="btn-render" data-cmd="render" title="Photoreal render" data-key="R"><svg><use href="#i-render"/></svg><span>Render</span></button>
+        <div class="menu"><button class="tool" title="Menu"><svg><use href="#i-menu"/></svg></button>
+          <div class="dropdown appmenu">
+            <div class="am-tabs">
+              <button data-mtab="file" class="on">File</button><button data-mtab="edit">Edit</button><button data-mtab="view">View</button><button data-mtab="tools">Tools</button>
+              <span class="spacer"></span>
+              <button id="lang-btn" class="tool" title="Language / Gjuha">EN</button>
+              <button id="theme-btn" class="tool" title="Light / dark theme"><svg><use href="#i-moon"/></svg></button>
+            </div>
+            <section data-mpane="file" class="on">
+              <button data-cmd="start">Start screen…</button>
+              <button data-cmd="wizard">New kitchen wizard…</button>
+              <button data-cmd="new-room">New empty room…</button>
+              <button data-cmd="new">New blank project</button>
+              <hr />
+              <button data-cmd="open">Open project…</button>
+              <button data-cmd="save">Save project <kbd>Ctrl S</kbd></button>
+              <hr />
+              <button data-cmd="export-glb">Export 3D model (.glb)</button>
+              <button data-cmd="screenshot">Export view image (.png)</button>
+              <button data-cmd="drawings">Drawings: plan &amp; elevations (PDF)</button>
+              <button data-cmd="reports">Reports, cut list &amp; quote</button>
+            </section>
+            <section data-mpane="edit">
+              <button data-cmd="undo">Undo <kbd>Ctrl Z</kbd></button>
+              <button data-cmd="redo">Redo <kbd>Ctrl Y</kbd></button>
+              <hr />
+              <button data-cmd="copy">Copy <kbd>Ctrl C</kbd></button>
+              <button data-cmd="paste">Paste <kbd>Ctrl V</kbd></button>
+              <button data-cmd="duplicate">Duplicate <kbd>Ctrl D</kbd></button>
+              <button data-cmd="delete">Delete <kbd>Del</kbd></button>
+              <hr />
+              <button data-cmd="select-all">Select all <kbd>Ctrl A</kbd></button>
+              <button data-cmd="group">Make group <kbd>G</kbd></button>
+              <button data-cmd="explode">Explode group</button>
+              <button data-cmd="make-unique">Make unique</button>
+              <button data-cmd="save-library">Save selection to My library</button>
+              <hr />
+              <button data-cmd="hide">Hide selection</button>
+              <button data-cmd="unhide">Show all</button>
+            </section>
+            <section data-mpane="view">
+              <button data-cmd="view-iso">3D view <kbd>1</kbd></button>
+              <button data-cmd="view-top">Plan (top) <kbd>2</kbd></button>
+              <button data-cmd="view-front">Front <kbd>3</kbd></button>
+              <button data-cmd="view-right">Right <kbd>4</kbd></button>
+              <button data-cmd="view-back">Back <kbd>5</kbd></button>
+              <button data-cmd="view-left">Left <kbd>6</kbd></button>
+              <button data-cmd="zoom-ext">Zoom to fit <kbd>Shift Z</kbd></button>
+              <hr />
+              <button data-cmd="toggle-ortho" data-check="ortho">Parallel projection</button>
+              <button data-cmd="toggle-cutaway" data-check="cutaway">Hide walls facing me</button>
+              <button data-cmd="style-shaded" data-check="shaded">Realistic</button>
+              <button data-cmd="style-xray" data-check="xray">X-ray</button>
+              <button data-cmd="style-mono" data-check="mono">White model</button>
+              <button data-cmd="toggle-textures" data-check="textures">Textures</button>
+              <button data-cmd="toggle-edges" data-check="edges">Edges</button>
+              <button data-cmd="toggle-shadows" data-check="shadows">Shadows</button>
+              <button data-cmd="toggle-grid" data-check="grid">Grid</button>
+              <button data-cmd="toggle-axes" data-check="axes">Axes</button>
+              <hr />
+              <button data-cmd="toggle-left">Library panel <kbd>[</kbd></button>
+              <button data-cmd="toggle-right">Inspector panel <kbd>]</kbd></button>
+              <button data-cmd="shortcuts">Keyboard shortcuts <kbd>?</kbd></button>
+            </section>
+            <section data-mpane="tools" id="tools-menu"></section>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <aside id="left" class="panel">
+      <nav class="tabs">
+        <button data-tab="add" class="on" title="Add units, furniture and appliances"><svg><use href="#i-library"/></svg>Add</button>
+        <button data-tab="materials" title="Styles, materials and paint"><svg><use href="#i-materials"/></svg>Materials</button>
+        <button data-tab="outliner" title="Everything in the model"><svg><use href="#i-outliner"/></svg>Outliner</button>
+        <button data-tab="scenes" title="Saved camera views"><svg><use href="#i-scenes"/></svg>Scenes</button>
+        <span class="spacer"></span>
+        <button class="rail-cmd" data-cmd="toggle-right" title="Scene &amp; room settings" data-key="]"><svg><use href="#i-sliders"/></svg>Scene</button>
+      </nav>
+      <section data-pane="add" class="pane on">
+        <input id="cat-search" class="search" placeholder="Search units, furniture, appliances…" />
+        <div id="cat-groups" class="chips"></div>
+        <div id="cat-list" class="list"></div>
+      </section>
+      <section data-pane="materials" class="pane">
+        <h4>Kitchen styles <span class="hint-inline">apply to everything</span></h4>
+        <div id="styles" class="styles"></div>
+        <h4>Paint <span class="hint-inline">pick, then click a surface · Alt+click = only that part</span></h4>
+        <div id="palette"></div>
+      </section>
+      <section data-pane="outliner" class="pane">
+        <input id="out-search" class="search" placeholder="Filter…" />
+        <div id="outliner" class="list" style="margin-top:8px"></div>
+        <h4>Definitions in this model</h4>
+        <div id="defs" class="list"></div>
+        <button class="btn ghost" data-cmd="purge">Purge unused</button>
+        <h4>Tags</h4>
+        <div id="tags"></div>
+      </section>
+      <section data-pane="scenes" class="pane">
+        <p class="hint">Save camera views for presentations and renders.</p>
+        <button class="btn primary" data-cmd="add-scene">+ Save current view</button>
+        <div id="scenes" class="list" style="margin-top:8px"></div>
+      </section>
+      <div class="resizer" id="left-resizer" title="Drag to resize"></div>
+    </aside>
+
+    <aside id="right" class="panel">
+      <div class="insp-bar"><span id="insp-title">Inspector</span><button class="icon-btn" data-cmd="toggle-right" title="Pin / hide the inspector" data-key="]"><svg><use href="#i-pin"/></svg></button></div>
+      <div id="inspector"></div>
+      <div class="resizer" id="right-resizer" title="Drag to resize"></div>
+    </aside>
 
     <footer id="statusbar">
       <span id="status">Ready.</span>

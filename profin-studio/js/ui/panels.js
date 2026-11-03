@@ -1,7 +1,7 @@
 // Side panels and inspector.
 
 import { CATALOG, CATEGORY_ORDER, BOARDS_CATALOG, FAMILIES, PARAM_FAMILIES, buildDef, describeDef, variantCount, accessoryName } from '../core/catalog.js';
-import { syncViewButtons } from './shell.js';
+import { syncViewButtons, setInspectorContext } from './shell.js';
 import { TYPES, LEG_STYLES, PROFILES } from '../core/cabinet.js';
 import { FINISHES, STYLES, materialName, paletteGroups, boardsIn, allBoards } from '../core/materials.js';
 import { HANDLES, HINGES, RUNNERS, LIFTS } from '../data/hardware.js';
@@ -257,6 +257,7 @@ export class UI {
     const root = $('#inspector'), bar = $('#insp-title');
     const titled = (t, html) => { if (bar) bar.textContent = t; root.innerHTML = html; };
     syncViewButtons(this.app);
+    setInspectorContext(this.app, this.app.studio.active || !!this.viewer.editCtx || !!this.model.selectedRoomItem() || this.model.selection.size > 0);
     if (this.app.studio.active) return titled('Render', this.renderPanel());
     if (this.viewer.editCtx) return titled('Edit parts', this.partInspector(this.viewer.editCtx));
     const roomItem = this.model.selectedRoomItem();

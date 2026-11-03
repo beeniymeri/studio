@@ -179,6 +179,8 @@ Object.assign(SQ, {
   'Undo / redo': 'Zhbëj / ribëj', 'Copy / paste': 'Kopjo / ngjit', 'Cancel · exit render · deselect': 'Anulo · dil nga render · hiq zgjedhjen', 'This sheet': 'Kjo fletë', 'Rotate while placing': 'Rrotullo gjatë vendosjes',
   'choose': 'zgjidh', 'run': 'ekzekuto', 'close': 'mbyll', 'Add to the scene': 'Shto në skenë', 'Styles': 'Stilet', 'Apply this style to the whole kitchen': 'Zbato këtë stil në gjithë kuzhinën', 'Go to this saved view': 'Shko te kjo pamje e ruajtur', 'paint': 'ngjyros',
   'Make the texture seamless': 'Bëje teksturën pa bashkime', 'Close (Esc)': 'Mbyll (Esc)',
+  'Menu': 'Menyja', 'Scene & room settings': 'Skena & cilësimet e dhomës', 'Pin / hide the inspector': 'Fikso / fshih inspektorin', 'Drawings: plan and elevations with dimensions': 'Vizatimet: plani dhe pamjet ballore me përmasa',
+  'Reports: cut list, hardware, nesting, quote': 'Raportet: lista e prerjes, aksesorët, shtrirja, oferta', 'Views': 'Pamjet',
 });
 
 const RULES = [
