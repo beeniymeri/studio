@@ -79,6 +79,10 @@ Navigation and selection: left drag orbits, right drag pans, the wheel zooms to 
 
 Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · `F` zoom to selection · `V` walk · arrows nudge · `1–6` views · `Shift Z` zoom to fit · `[` / `]` library and inspector panels · `Ctrl K` search · `?` shortcut sheet · `Esc` cancel.
 
+## Roadmap
+
+The engineering plan for the next phases (precision input, inference, runs, editable plan, live pricing, cloud projects, the factory loop and more), with steps, sizes and acceptance per item, is in [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Real-life look: photographic materials and real props
 
 - **Photographic textures** (Materials pane, on by default): for every textured finish (oak, walnut, parquet, marble, quartz, granite, terrazzo, concrete, tiles, fabric, brushed metal) `js/render/photo-materials.js` fetches a CC0 texture set from Poly Haven (colour, normal and roughness maps, 1k) the first time the finish is used, tints it so its average matches the catalogue colour, and swaps it into the material. The viewport and PROFIN Render both use it; the renderer keeps the set's own normal and roughness maps instead of deriving them. The asset list is cached for a week; without internet the procedural textures stay. The render studio waits up to 6 s for pending sets.
