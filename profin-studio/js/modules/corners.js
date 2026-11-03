@@ -6,7 +6,7 @@
 // Base corners use two top traverses; wall corners keep full tops and have no plinth.
 
 import { register } from '../core/registry.js';
-import { defaultSpec } from '../core/cabinet.js';
+import { defaultSpec, DEFAULT_PROFILE } from '../core/cabinet.js';
 import { maker, clamp, num, nameOf, hingesFor, mirrorX, r1, HINGES, RUNNERS } from './partkit.js';
 import { channelSection, notchedSide } from '../core/contours.js';
 import { materialName } from '../core/materials.js';
@@ -233,7 +233,7 @@ for (const w of [800, 900, 1000, 1100]) for (const s of ['R', 'L']) for (const l
     blindBase(w, s, lay, { post: 50, blind: w <= 800 ? 340 : 380, link: { on: true, w: 120, t: 18 } }));
 }
 // handleless (channel) blind corners: top channel in anthracite or black, no handles
-const HLC = (fin) => ({ handleless: { on: true, profile: 0, finish: fin }, handle: { code: 'none', finish: 'M-STEEL', orient: 'auto', inset: 40 } });
+const HLC = (fin) => ({ handleless: { on: true, profile: DEFAULT_PROFILE, finish: fin }, handle: { code: 'none', finish: 'M-STEEL', orient: 'auto', inset: 40 } });
 for (const w of [900, 1000]) for (const s of ['R', 'L']) for (const lay of ['1D', '2F1D']) for (const [fin, en, sqf] of [['M-ANTH', 'anthracite', 'antracit'], ['M-BLACK', 'black', 'i zi']]) {
   add(`CPH${w}-${s}-${lay}-${fin.slice(2, 4)}`, 'Corner units', 'cornerBlindPro', `Handleless blind corner ${w} · ${LAYOUTS[lay].toLowerCase()} · ${en} channel · ${sideTxt[s][0]}`, `Kënd i verbër pa doreza ${w} · ${lytSq[lay]} · kanal ${sqf} · ${sideTxt[s][1]}`,
     blindBase(w, s, lay, { post90: { on: true, len: 70, th: 18, offset: 0 }, ...HLC(fin) }));

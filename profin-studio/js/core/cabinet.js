@@ -44,6 +44,8 @@ export const LEG_STYLES = [
 // h × d = top-channel section (= machining notch), hm × dm = mid-channel section, r = inner radius, shape C or L,
 // wall = wall thickness of the extruded aluminium section (default 1.5). Fridge housings can carry the vertical
 // channel outside the carcass side (FRIDGE_VCH: width × depth of that external profile).
+// Optional: vw = default vertical channel width; onWall = top channel on wall units too (handleless.wallTop overrides);
+// vTop: false = no top channel on tall units / wardrobes that have the vertical channel.
 export const FRIDGE_VCH = { w: 48.3, d: 36.5 };
 export const PROFILES = [
   { code: 'GP-TOP', name: 'Handleless top channel', gap: 30, mid: 36, h: 57, d: 24, hm: 73, dm: 26, r: 5, shape: 'C' },
@@ -60,7 +62,11 @@ export const PROFILES = [
   { code: 'GP-L', name: 'L-profile classic', gap: 30, mid: 36, h: 57, d: 25, hm: 73, dm: 26, r: 2, shape: 'L' },
   { code: 'GP-LSLIM', name: 'L-profile slim', gap: 26, mid: 30, h: 45, d: 20, hm: 60, dm: 22, r: 2, shape: 'L' },
   { code: 'GP-LDEEP', name: 'L-profile deep', gap: 32, mid: 40, h: 60, d: 28, hm: 80, dm: 30, r: 2, shape: 'L' },
+  // the front stops under the whole profile (57.6 top / 70.2 mid, 24.5 deep; vertical 30): the old suite's handleless geometry
+  { code: 'GP-FULL', name: 'Full channel 57.6 / 70.2 (front under the profile)', gap: 57.6, mid: 70.2, h: 57.6, d: 24.5, hm: 70.2, dm: 24.5, r: 2, shape: 'L', vw: 30, onWall: true, vTop: false },
 ];
+/** Channel profile new handleless units get (saved units keep the profile number they were made with). */
+export const DEFAULT_PROFILE = PROFILES.findIndex((p) => p.code === 'GP-FULL');
 export { FRONT_STYLES };
 
 export function defaultSpec(type = 'base', over = {}) {
@@ -86,7 +92,7 @@ export function defaultSpec(type = 'base', over = {}) {
     zones: type === 'open' ? [] : [{ kind: 'door', n: 1, h: null }],   // bottom → top
     gaps: { side: 2, top: 2, bottom: 2, between: 3 },
     hingeSide: 'left',
-    handleless: { on: false, profile: 0, finish: 'M-ALU' },
+    handleless: { on: false, profile: DEFAULT_PROFILE, finish: 'M-ALU' },
     frontStyle: 'slab',
     handle: { code: 'PH-B160', finish: 'M-STEEL', orient: 'auto', inset: 40 },
     hinge: HINGES[0].code,
@@ -186,7 +192,8 @@ export function frontLayout(S) {
   const prof = PROFILES[HL.profile || 0] || PROFILES[0];
   const zones = S.zones || [];
   const blind = S.type === 'corner' ? Math.max(0, Math.min(S.blindWidth || 0, W - 200)) : 0, blindLeft = S.blindSide === 'left';
-  const topCh = hl && S.type !== 'wall' && zones.at(-1)?.ch !== false;
+  const vert = hl && !!HL.vertical && ['tall', 'wardrobe'].includes(S.type);
+  const topCh = hl && (S.type !== 'wall' || !!(HL.wallTop ?? prof.onWall)) && !(vert && prof.vTop === false) && zones.at(-1)?.ch !== false;
   const gTop = clamp(numOr(HL.gapTop, prof.gap), 0, 80), gMid = clamp(numOr(HL.gapMid, prof.mid ?? 36), 1, 100);
   const ins = inset ? t : 0;
   const fz0 = z0 + ins + g.bottom, fz1 = z0 + H - ins - g.top - (topCh ? gTop : 0);
@@ -319,7 +326,7 @@ export function build(S) {
 
   // ---- vertical handleless channel (tall units / wardrobes): width, side, side recess, depth/lateral inset
   const vOn = hl && !!HL.vertical && ['tall', 'wardrobe'].includes(S.type);
-  const V = { on: vOn, w: vOn ? clamp(numOr(HL.vWidth, prof.gap), 12, 150) : 0, side: HL.vSide || 'auto', recess: vOn ? clamp(numOr(HL.vRecess, 0), 0, 60) : 0, lat: vOn ? clamp(numOr(HL.vLateral, 0), 0, 60) : 0, frontW: vOn ? numOr(HL.vFrontW, 0) : 0 };
+  const V = { on: vOn, w: vOn ? clamp(numOr(HL.vWidth, prof.vw ?? prof.gap), 12, 150) : 0, side: HL.vSide || 'auto', recess: vOn ? clamp(numOr(HL.vRecess, 0), 0, 60) : 0, lat: vOn ? clamp(numOr(HL.vLateral, 0), 0, 60) : 0, frontW: vOn ? numOr(HL.vFrontW, 0) : 0 };
   V.inset = vOn ? clamp(numOr(HL.vInset, V.recess), 0, 100) : 0;
   const vRight = V.side === 'right' || (V.side !== 'left' && S.hingeSide !== 'right');   // one-door rows: channel on the opening edge
   const vSingle = vOn && rows.some((r) => (r.kind === 'door' || r.kind === 'glass') && r.n === 1);

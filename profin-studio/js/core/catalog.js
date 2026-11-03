@@ -1,6 +1,6 @@
 // PROFIN catalog: parametric templates for kitchens and furniture, plus the definition dispatcher.
 
-import { defaultSpec, build as buildCabinet, TYPES, LEG_STYLES, PROFILES, FRONT_STYLES, bounds } from './cabinet.js';
+import { defaultSpec, build as buildCabinet, TYPES, LEG_STYLES, PROFILES, DEFAULT_PROFILE, FRONT_STYLES, bounds } from './cabinet.js';
 import { FAMILIES, buildAccessory, buildWorktop, buildPanel, accessoryName, variantCount } from './accessories.js';
 import { OPENING_TYPES } from './room.js';
 import { HANDLES } from '../data/hardware.js';
@@ -193,10 +193,12 @@ export const PARAM_FAMILIES = {
   front: { label: 'Front colour', icon: '🎨', count: () => FRONT_DECORS.length, current: (s) => FRONT_DECORS.indexOf(s.mat.front), apply: (s, i) => { s.mat.front = FRONT_DECORS[i]; }, name: (i) => BOARDS.find((b) => b.code === FRONT_DECORS[i]).name },
   handleless: {
     label: 'Handleless', icon: '➖',
+    // step 1 is the default channel, then the other profiles in list order
+    order: () => [DEFAULT_PROFILE, ...PROFILES.map((_, k) => k).filter((k) => k !== DEFAULT_PROFILE)],
     count: () => PROFILES.length + 1,
-    current: (s) => (s.handleless.on ? 1 + (s.handleless.profile || 0) : 0),
-    apply: (s, i) => { s.handleless.on = i > 0; s.handleless.profile = Math.max(0, i - 1); },
-    name: (i) => (i ? PROFILES[i - 1].name : 'With handles'),
+    current(s) { return s.handleless.on ? 1 + this.order().indexOf(s.handleless.profile || 0) : 0; },
+    apply(s, i) { s.handleless.on = i > 0; if (i > 0) s.handleless.profile = this.order()[i - 1]; },
+    name(i) { return i ? PROFILES[this.order()[i - 1]].name : 'With handles'; },
   },
   frontStyle: {
     label: 'Front style', icon: '🚪',

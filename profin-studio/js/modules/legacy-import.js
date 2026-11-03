@@ -10,7 +10,7 @@
 // definition (`importedFrom`) and never shown.
 
 import { register, REGISTRY } from '../core/registry.js';
-import { defaultSpec, TYPES } from '../core/cabinet.js';
+import { defaultSpec, TYPES, DEFAULT_PROFILE } from '../core/cabinet.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -152,7 +152,7 @@ export function convertLegacy(data, catalog = []) {
     if (n0(RM.back?.thickness) >= 2 && n0(RM.back?.thickness) <= 25) spec.bt = n0(RM.back.thickness);
     // handles / handleless
     const gola = c.source === 'gola' || c.gola_enabled === true;
-    if (gola) { spec.handleless = { ...(spec.handleless || {}), on: true, profile: 0, finish: finishOf(c.profile_finish_code || c.profile_finish) || spec.handleless?.finish || 'M-ALU' }; spec.handle = { ...spec.handle, code: 'none' }; if (c.gola_profile_system || c.gola_placement) notes.push('handleless channel set to the PROFIN default profile'); }
+    if (gola) { spec.handleless = { ...(spec.handleless || {}), on: true, profile: DEFAULT_PROFILE, finish: finishOf(c.profile_finish_code || c.profile_finish) || spec.handleless?.finish || 'M-ALU' }; spec.handle = { ...spec.handle, code: 'none' }; if (c.gola_profile_system || c.gola_placement) notes.push('handleless channel set to the PROFIN default profile'); }
     else if (c.handle_enabled || P.handle) {
       const hc = String(c.handle_model_code || P.handle || '').toUpperCase(), code = HANDLE_MAP[hc];
       spec.handle = { ...spec.handle, code: code || spec.handle?.code || 'PH-B160', finish: finishOf(c.handle_finish_code) || spec.handle?.finish || 'M-STEEL', orient: 'auto' };

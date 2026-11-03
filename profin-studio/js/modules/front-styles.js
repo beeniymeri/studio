@@ -61,14 +61,16 @@ register.inspector({
       f += sel(S('handleless.finish'), 'Channel finish', hl.finish || 'M-ALU', [...METALS, ['FRONT', 'Same as fronts']]);
       f += chk(S('handleless.everyRow'), 'Channel between every row', hl.everyRow);
       f += chk(S('handleless.notch'), 'Notch the sides (full-width channel)', hl.notch !== false);
-      if (s.type !== 'wall') f += num(S('handleless.gapTop'), 'Top visible gap', hl.gapTop ?? '', `min="0" max="80" step="0.5" placeholder="${pr.gap}"`);
+      const wallTop = s.type === 'wall' && !!(hl.wallTop ?? pr.onWall);
+      if (s.type === 'wall') f += chk(S('handleless.wallTop'), 'Top channel on this wall unit', wallTop);
+      if (s.type !== 'wall' || wallTop) f += num(S('handleless.gapTop'), 'Top visible gap', hl.gapTop ?? '', `min="0" max="80" step="0.5" placeholder="${pr.gap}"`);
       f += num(S('handleless.gapMid'), 'Mid visible gap', hl.gapMid ?? '', `min="1" max="100" step="0.5" placeholder="${pr.mid}"`);
       if (['tall', 'wardrobe'].includes(s.type)) {
         f += chk(S('handleless.vertical'), 'Vertical channel on doors', hl.vertical);
         if (hl.vertical) {
           f += sel(S('handleless.vSide'), 'Vertical channel side', hl.vSide || 'auto', [['auto', 'Opening edge'], ['left', 'Left'], ['right', 'Right']]);
           f += sel(S('handleless.vMount'), 'Vertical channel mounting', hl.vMount || 'auto', [['auto', 'Automatic (outside on fridge housings)'], ['inside', 'In the door gap'], ['outside', 'Outside the carcass side (48.3 mm)']]);
-          f += num(S('handleless.vWidth'), 'Vertical channel width', hl.vWidth ?? '', `min="12" max="150" step="1" placeholder="${pr.gap}"`);
+          f += num(S('handleless.vWidth'), 'Vertical channel width', hl.vWidth ?? '', `min="12" max="150" step="1" placeholder="${pr.vw ?? pr.gap}"`);
           f += num(S('handleless.vRecess'), 'Side recess (front edge)', hl.vRecess ?? '', 'min="0" max="60" step="1" placeholder="0 = off"');
           f += num(S('handleless.vInset'), 'Profile depth inset', hl.vInset ?? '', 'min="0" max="100" step="1" placeholder="= recess"');
           f += num(S('handleless.vLateral'), 'Profile lateral inset', hl.vLateral ?? '', 'min="0" max="60" step="1" placeholder="0"');
@@ -120,7 +122,7 @@ const SQ = {
   // channel families
   'Handleless top channel': 'Kanal i sipërm pa doreza', 'Handleless mid channel': 'Kanal i mesëm pa doreza', 'Integrated J-pull': 'Kapëse J e integruar', 'Flat channel 57/60': 'Kanal i sheshtë 57/60',
   'Slim channel 45/60': 'Kanal i hollë 45/60', 'Deep channel 57/73': 'Kanal i thellë 57/73', 'Soft-radius channel': 'Kanal me rreze të butë', 'Square-edge channel': 'Kanal me kënd të drejtë',
-  'Round channel': 'Kanal i rrumbullakët', 'Mini channel': 'Kanal mini', 'Wide channel': 'Kanal i gjerë', 'L-profile classic': 'Profil L klasik', 'L-profile slim': 'Profil L i hollë', 'L-profile deep': 'Profil L i thellë',
+  'Round channel': 'Kanal i rrumbullakët', 'Mini channel': 'Kanal mini', 'Wide channel': 'Kanal i gjerë', 'L-profile classic': 'Profil L klasik', 'L-profile slim': 'Profil L i hollë', 'L-profile deep': 'Profil L i thellë', 'Full channel 57.6 / 70.2 (front under the profile)': 'Kanal i plotë 57.6 / 70.2 (fronti nën profil)', 'Top channel on this wall unit': 'Kanal sipër në këtë njësi muri',
   'With handles': 'Me doreza',
   // fitting groups
   'Lift-up fittings': 'Mekanizma ngritës', 'Drop-down flaps': 'Kapakë që ulen', 'Base pull-outs': 'Tërheqës bazë', 'Tall pull-outs': 'Tërheqës kolone', 'Pull-outs': 'Tërheqës', 'Corner fittings': 'Mekanizma këndi',

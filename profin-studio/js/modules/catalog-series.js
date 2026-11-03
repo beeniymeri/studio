@@ -3,7 +3,7 @@
 // English with an Albanian twin registered for the interface translation.
 
 import { register } from '../core/registry.js';
-import { defaultSpec } from '../core/cabinet.js';
+import { defaultSpec, DEFAULT_PROFILE } from '../core/cabinet.js';
 
 const D = (n, h = null, x = {}) => ({ kind: 'door', n, h, ...x });
 const F = (h = null, n = 1) => ({ kind: 'drawer', n, h });
@@ -15,7 +15,7 @@ const O = (h) => ({ kind: 'open', n: 1, h });
 const lv = (w) => (w <= 500 ? 1 : 2);
 const range = (a, b, s) => Array.from({ length: Math.floor((b - a) / s) + 1 }, (_, i) => a + i * s);
 const NOHANDLE = { code: 'none', finish: 'M-STEEL', orient: 'auto', inset: 40 };
-const HL = { handleless: { on: true, profile: 0, finish: 'M-ALU' }, handle: NOHANDLE };
+const HL = { handleless: { on: true, profile: DEFAULT_PROFILE, finish: 'M-ALU' }, handle: NOHANDLE };
 const furn = (o) => ({ topMode: 'full', topPlace: 'over', bottomMode: 'between', kickboard: false, ...o });
 const ALU = { glass: 'alu', glassW: 40 }, FRAMELESS = { glass: 'frameless' };
 
