@@ -45,7 +45,17 @@ function runSync(key, j) {
     finish({ id: j.id, size: j.size, px, normal: normalPixels(px, j.size, j.size) });
   }, 0);
 }
-function finish({ id, size, px, normal, w, h, error }) {
+// Finished results are applied one per animation frame: each swap uploads a large texture to the GPU, and
+// spreading them keeps the viewport smooth while a scene's textures arrive.
+const results = [];
+let applying = false;
+function finish(r) { results.push(r); if (!applying) { applying = true; requestAnimationFrame(applyOne); } }
+function applyOne() {
+  const r = results.shift();
+  if (r) apply(r);
+  if (results.length) requestAnimationFrame(applyOne); else applying = false;
+}
+function apply({ id, size, px, normal, w, h, error }) {
   const entry = [...jobs.entries()].find(([, j]) => j.id === id);
   if (!entry) return;
   const [key, j] = entry;
@@ -53,19 +63,19 @@ function finish({ id, size, px, normal, w, h, error }) {
   pending--;
   if (error) console.warn('Texture failed:', key, error);
   else if (px) { // colour texture + its normal map
-    j.tex.image = canvasOf(px, size);
-    j.tex.needsUpdate = true;
+    swapImage(j.tex, canvasOf(px, size));
     const nc = canvasOf(normal, size);
     const n = nCache.get(key);
-    if (n) { n.image = nc; n.needsUpdate = true; } else nReady.set(key, nc);
+    if (n) swapImage(n, nc); else nReady.set(key, nc);
     for (const fn of listeners) fn(key);
   } else { // normal map of a provided image
-    j.tex.image = canvasOf(normal, w, h);
-    j.tex.needsUpdate = true;
+    swapImage(j.tex, canvasOf(normal, w, h));
     for (const fn of listeners) fn(key);
   }
   if (!pending) { for (const r of idleResolvers) r(); idleResolvers = []; }
 }
+/** The GPU copy was allocated at the preview's size: free it so the next draw uploads the new image whole. */
+function swapImage(tex, canvas) { tex.dispose(); tex.image = canvas; tex.needsUpdate = true; }
 function schedule(key, tex, type, color, seed) {
   const j = { id: nextId++, tex, type, color, seed, size: FULL_SIZE(type) };
   jobs.set(key, j);
