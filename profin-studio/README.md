@@ -79,6 +79,14 @@ Navigation and selection: left drag orbits, right drag pans, the wheel zooms to 
 
 Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · `F` zoom to selection · `V` walk · arrows nudge · `1–6` views · `Shift Z` zoom to fit · `[` / `]` library and inspector panels · `Ctrl K` search · `?` shortcut sheet · `Esc` cancel.
 
+## Versions, history, tour, offline
+
+- **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.
+- **Undo history** (Edit menu): the list of steps; click one to undo back to it.
+- **Scenes** keep a thumbnail of the view when they are saved.
+- **Show me around** (View menu) replays the five-step tour that runs after the first kitchen. `js/ui/tour.js`.
+- **Installable and offline**: `sw.js` caches the app, three.js and the fonts after the first visit (same-origin files are network first, so a deploy shows at once); `manifest.webmanifest` lets browsers install it as an app.
+
 ## Start-up and interaction speed
 
 - **Modules load in parallel.** `index.html` carries a `modulepreload` for every script (regenerate with `python3 tools/preload-list.py` after adding a file), so the browser fetches the whole graph at once; `js/modules/index.js` still evaluates the feature modules one by one, in order.

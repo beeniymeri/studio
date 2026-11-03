@@ -14,6 +14,8 @@ import { rectangleWalls, wallFrame } from './core/room.js';
 import { STYLES, board, FINISHES, setCustomSource, materialName } from './core/materials.js';
 import { installShell, buildToolsMenu, toast as shellToast, refreshShell, savedFlash, syncViewButtons } from './ui/shell.js';
 import { startWalk, stopWalk } from './view/walk.js';
+import { installHistory } from './ui/history.js';
+import { startTour, tourDone } from './ui/tour.js';
 
 const $ = (s) => document.querySelector(s);
 const DEG = Math.PI / 180;
@@ -43,6 +45,8 @@ class App {
     this.bindVCB();
     this.bindRender();
     installShell(this);
+    installHistory(this);
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline support unavailable:', e.message)); // installable, works offline after the first visit
 
     this.model.on((type) => {
       if (type === 'selection') { this.ui.renderOutliner(); this.ui.renderInspector(); this.ui.renderQuickSwap(); this.statusForSelection(); refreshShell(this); return; }
@@ -335,6 +339,7 @@ class App {
     this.viewer.lastView = 'iso';
     setTimeout(() => this.viewer.setView('iso'), 50);
     this.toast(`Kitchen created: ${r.items.length + r.worktops.length} items. Click anything to change it — or press Render.`);
+    if (!tourDone()) setTimeout(() => startTour(this), 900); // first kitchen: a quick look around the interface
   }
   newRoom(w, d, h, t) {
     this.model.op('New room', () => this.model.updateRoom((r) => { r.walls = rectangleWalls(w, d, h, t, undefined); r.openings = []; r.height = h; }));
@@ -474,7 +479,8 @@ class App {
       'wall-flip': () => { const w = M.selectedRoomItem()?.item; if (w) M.op('Flip wall', () => M.updateRoom(() => { [w.a, w.b] = [w.b, w.a]; })); },
       'wall-delete': () => { const w = M.selectedRoomItem()?.item; if (w) M.op('Delete wall', () => M.removeWall(w.id)); },
       'opening-delete': () => { const o = M.selectedRoomItem()?.item; if (o) M.op('Delete opening', () => M.removeOpening(o.id)); },
-      'add-scene': () => { M.op('Save scene', () => M.scenes.push({ name: `Scene ${M.scenes.length + 1}`, ...V.cameraState() })); this.ui.showTab('scenes'); this.toast('View saved as a scene.'); },
+      'add-scene': () => { let thumb = ''; try { thumb = V.thumbnail(); } catch { /* no thumbnail */ } M.op('Save scene', () => M.scenes.push({ name: `Scene ${M.scenes.length + 1}`, ...V.cameraState(), thumb })); this.ui.showTab('scenes'); this.toast('View saved as a scene.'); },
+      tour: () => startTour(this),
       render: () => this.startRender(),
       'render-exit': () => { this.studio.stop(); this.status('Ready.'); },
       'render-save': async () => this.downloadURL(`profin-render-${Date.now()}.png`, await this.studio.snapshot()),

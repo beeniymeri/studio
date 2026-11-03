@@ -238,7 +238,7 @@ export class UI {
   }
   renderScenes() {
     const el = $('#scenes');
-    el.innerHTML = this.model.scenes.map((s, i) => `<div class="item out-item" data-scene="${i}"><div><div class="t1">${esc(s.name)}</div><div class="t2">${s.ortho ? 'Parallel' : 'Perspective'} view</div></div>
+    el.innerHTML = this.model.scenes.map((s, i) => `<div class="item scene-item" data-scene="${i}"><div class="thumb scene-thumb">${s.thumb ? `<img src="${s.thumb}" alt=""/>` : '<svg viewBox="0 0 24 24"><use href="#i-scenes"/></svg>'}</div><div><div class="t1">${esc(s.name)}</div><div class="t2">${s.ortho ? 'Parallel' : 'Perspective'} view</div></div>
       <div class="row-actions"><button class="icon-btn" data-act="render" title="Render this view">✨</button><button class="icon-btn" data-act="rename" title="Rename">✎</button><button class="icon-btn" data-act="del" title="Delete">✕</button></div></div>`).join('') || '<div class="empty">No scenes yet.</div>';
     el.onclick = (e) => {
       const row = e.target.closest('[data-scene]');
