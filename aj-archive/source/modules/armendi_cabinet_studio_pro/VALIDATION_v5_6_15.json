@@ -1,0 +1,20 @@
+{
+  "version": "5.6.15",
+  "feature": "CNC_FRONT_GENERATOR_PRO",
+  "models": 24,
+  "unique_model_codes": 24,
+  "preview_catalog": true,
+  "multi_front_selection": true,
+  "apply_selected_fronts_only": true,
+  "remove_generated_cnc_geometry": true,
+  "non_destructive_front_overlay": true,
+  "representative_size_fit_cases": 120,
+  "representative_size_fit_errors": 0,
+  "ruby_files_checked": 26,
+  "ruby_syntax_errors": 0,
+  "json_files_checked": 8101,
+  "json_parse_errors": 0,
+  "cnc_editor_inline_javascript_errors": 0,
+  "runtime_sketchup_tested": false,
+  "note": "SketchUp runtime is not available in this environment; static validation does not replace a real SketchUp test."
+}

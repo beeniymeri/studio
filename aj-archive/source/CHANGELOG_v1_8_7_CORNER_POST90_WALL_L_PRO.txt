@@ -1,0 +1,9 @@
+AJ STUDIO PRO v1.8.7 — CORNER POST 90° + WALL L PRO
+
+- Corner Editor: optional second CornerPost90 attached at 90° to the existing CornerPost.
+- Parameters: ON/OFF, arm length, thickness, offset.
+- Partial POST apply keeps BLIND lock and does not rebuild the carcass.
+- CornerPost90 is a real production part (Cut List / Nesting / CNC metadata).
+- Component Finder: AJ-KËND MURI — L PRO with 600/650/700/800 mm, left/right.
+- Wall corner families open as installation=wall automatically.
+- Existing base-corner blind lock and top-traverse behavior preserved.

@@ -1,0 +1,36 @@
+{
+  "build": "1.6.7",
+  "title": "AJ CNC TrunCAD-style Minifix Mouse Placement + Reference Postprocessor Lab",
+  "checks": {
+    "version_1_6_7": true,
+    "mouse_backend": true,
+    "mouse_ui_single": true,
+    "mouse_ui_multi": true,
+    "mouse_ghost_preview": true,
+    "linked_face_edge_visual": true,
+    "snap_mouse": true,
+    "preset_save_backend": true,
+    "preset_save_ui": true,
+    "linked_three_ops": true,
+    "edge_horizontal_operation": true,
+    "post_reference_folder_backend": true,
+    "post_reference_folder_ui": true,
+    "post_allowed_only": true,
+    "post_no_execute_note": true,
+    "preserve_active_part_refresh": true,
+    "original_minifix_cad_move_preserved": true,
+    "production_control_preserved": true,
+    "live_sim_preserved": true
+  },
+  "passed": 19,
+  "total": 19,
+  "ruby_files_checked": 57,
+  "ruby_syntax": "PASS",
+  "javascript_index": "PASS",
+  "javascript_machine_hub": "PASS",
+  "notes": [
+    "Static/syntax validation performed in container; SketchUp runtime not available here.",
+    "Native machine programs are not claimed verified until CAM import and machine dry-run/test are completed.",
+    "TrunCAD proprietary application/postprocessor code was not copied; the new importer ingests user-selected output/reference files only."
+  ]
+}

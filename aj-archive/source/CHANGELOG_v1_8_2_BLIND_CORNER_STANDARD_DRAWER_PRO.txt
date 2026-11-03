@@ -1,0 +1,40 @@
+AJ STUDIO PRO v1.8.2 — BLIND CORNER + STANDARD DRAWER EDITOR PRO
+
+BAZA
+- Vazhdon direkt mbi v1.8.1 CNC ICON REAL INTEGRATED.
+- CNC/Minifix/toolbar dhe funksionet ekzistuese ruhen.
+
+COMPONENT FINDER — MODELE TË REJA
+- 8 modele STANDARD Blind Corner PRO:
+  * majtas/djathtas
+  * 1 derë
+  * 1 sirtar + derë
+  * 2 sirtarë + derë
+  * 3 sirtarë
+- 8 modele GOLA Blind Corner PRO me të njëjtat konfigurime.
+- Modelet janë shtuar në catalog_index.json / gola_index.json dhe kanë template JSON real.
+
+CORNER CABINET EDITOR PRO
+- Front width, post/lajsnë, blind panel me AUTO width.
+- Blind offset dhe front setback.
+- Return panel ON/OFF me width, height, thickness, offset dhe angle metadata.
+- Return panel është pjesë reale: Cut List / Nesting / Edge / CNC.
+- Preview teknik Blind Corner majtas/djathtas.
+- Buton DRAWER EDITOR që hap editorin STANDARD ose GOLA sipas korpusit.
+- Gjeometria front/post/blind rindërtohet realisht; nuk ndryshohen vetëm dimensionet e Cut List.
+
+STANDARD DRAWER EDITOR PRO
+- Editor i ri i dedikuar për korpuse STANDARD.
+- Add/remove Sirtar dhe Derë.
+- Lartësi individuale dhe një rresht AUTO.
+- Presets: 1 derë; 1 sirtar+derë; 2 sirtarë+derë; 3 sirtarë.
+- Barazim i sirtarëve.
+- Front gap, top reveal, bottom reveal.
+- Zgjedhje mekanizmi drawer.
+- Auto / wood box / metal-bottom-only.
+- Side height/thickness, bottom thickness, nominal depth, width/depth deductions, front inset, bottom offset.
+- Frontet rindërtohen realisht dhe lidhen me drawer box + hardware.
+- Buton i ri në AJ Cabinet home: Edito sirtarët STANDARD.
+
+REFERENCA
+- Modeli SKP i ngarkuar nga përdoruesi u ruajt brenda paketës si reference_models/BLIND_CORNER_USER_REFERENCE.skp për zhvillimin e modulit blind-corner.

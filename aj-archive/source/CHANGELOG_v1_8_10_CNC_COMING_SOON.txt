@@ -1,0 +1,7 @@
+AJ STUDIO PRO v1.8.10 — CNC COMING SOON
+
+- Replaced the missing/default green CNC toolbar icon with an AJ gold icon matching the AJ CNC MACHINING STUDIO PRO header.
+- Added themed toolbar assets: cab_cnc_machining_24/32/48.png.
+- CNC Machining is temporarily gated. Toolbar, Launcher and menu entry now show only an informational message.
+- CNC engine files remain inside the plugin untouched for future activation.
+- Message: Ky opsion është në proces të zhvillimit dhe do të jetë aktiv në versionet e ardhshme.

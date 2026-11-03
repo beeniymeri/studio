@@ -1,0 +1,79 @@
+AJ CABINET PRODUCTION SYSTEM — GOLA TECHNICAL RESEARCH v1.6.0
+================================================================
+
+QËLLIMI
+Ky version ndalon përdorimin e një gjeometrie universale/box për çdo profil GOLA.
+GOLA trajtohet sipas familjes teknike të profilit: upper/undertop, central/drawer,
+vertical side/tall, dhe flat variants.
+
+PËRFUNDIMET KRYESORE TË HULUMTIMIT
+1) SCILM 8006 — Undertop Gola
+   - Profili: 56.5 x 27.2 mm.
+   - Përpunimi i anësores në vizatimin e aplikimit: 57.5 x 26 mm, R5.
+   - Gjatësi stock: 4100 mm.
+   - Profili futet në përpunimin e skajit të përparmë të anësores; nuk vendoset si
+     një shirit i lirë përpara korpusit.
+
+2) SCILM 8007 — Gola për sirtarë/cestoni
+   - Profili: 73 x 26 mm.
+   - Përpunimi i anësores: 73 x 26 mm, R5.
+   - Gjatësi stock: 4100 mm.
+   - Vendoset ndërmjet fronteve dhe kërkon prerjen/përpunimin përkatës në anësore.
+
+3) SCILM 8021 / 8022 — Flat Gola family
+   - 8021 undertop: përpunim 57.5 x 26 mm, R5; family flat.
+   - 8022 central: përpunim rreth 72.5 x 26 mm, R5; family flat.
+   - Në plugin është familje e veçantë dhe nuk përzihet me 8006/8007.
+
+4) SCILM 8029 — GOLA vertikale për kolonë/furrë
+   - Për anësore 16/18 mm.
+   - Projekcion teknik 30 mm; envelope 37 mm sipas datasheet-it.
+   - Gjatësi stock: 4500 mm.
+
+5) SCILM 8101 — GOLA vertikale anësore, panel 18 mm
+   - Profil anësor vertikal për panel 18 mm.
+   - Projekcion 30 mm; dimensione katalogu për familjen rreth 48.3 / 36.5 mm.
+   - Gjatësi stock: 4500 mm.
+
+6) Fiksimi vertikal
+   - Dokumentacioni SCILM rekomandon vida vetëfiletuese Ø4.2 x 25 mm për fiksimin
+     e profileve vertikale të familjeve përkatëse.
+
+KORRIGJIM I RËNDËSISHËM
+Vlerat 37/40 mm NUK përdoren më nga plugin-i si "lartësi universale e hapjes së
+frontit". Geometria dhe prerja e anësores merren nga datasheet-i i profilit të
+zgjedhur. Për 8006/8007 përdoren 57.5x26 R5 dhe 73x26 R5.
+
+SJELLJA NË SKETCHUP v1.6.0
+- GOLA krijohet si NJË nested component për korpusin, jo si WEB/LIP që përdoruesi
+  duhet t'i menaxhojë veçmas.
+- Seksioni prodhohet si thin-wall profile me harkime/hook-e dhe extrudohet në
+  gjatësinë reale të korpusit.
+- Anësoret marrin notch të rrumbullakosur R5 me dimensionet e familjes së zgjedhur.
+- Profilet horizontalë futen brenda machining/notch-it të anësoreve.
+- Te frigoriferi/kolona profili vertikal është familje tjetër dhe mund të vendoset
+  majtas/djathtas sipas konfigurimit; nuk përdoret profili horizontal i sirtarëve.
+- GOLA përjashtohet nga sheet nesting dhe optimizohet si profil linear sipas kodit,
+  finish-it dhe stock length.
+- Cut List/CNC ruan manufacturer, profile code, notch H/D/R dhe pozicionin Z.
+
+FAMILJET NË DROP-LIST
+- SCILM 8006 Upper + 8007 Central + 8101 Vertical
+- SCILM Flat 8021 Upper + 8022 Central + 8101 Vertical
+- AJ Reference 57x26 / 73x26
+- AJ Reference C 60x24.3
+
+SKEDARËT DWG TË PËRDORUESIT
+Folderi technical_profiles/user_dwg përmban 7 DWG-të e dërguara nga përdoruesi.
+Në këtë ambient nuk ka kernel DWG/ODA për konvertim të saktë të konturit DWG në
+SketchUp, prandaj nuk pretendohet konvertim 1:1 i spline/arc nga DWG. Runtime geometry
+është ndërtuar nga dimensionet e verifikuara të datasheet-eve dhe pamjet teknike.
+DWG-të mbeten të paketuara si reference engineering për import/verifikim në CAD/SketchUp.
+
+BURIME ZYRTARE TË HULUMTIMIT
+- SCILM General Catalogue 04/2025 — Gola Profiles
+- SCILM 8006 Undertop Gola profile data sheet
+- SCILM 8007 Drawer/deep-drawer Gola profile data sheet
+- SCILM 8029 Vertical Gola profile data sheet
+- SCILM 8101 Panelling side vertical Gola product/data sheet
+- SCILM technical fixing specification for Gola profiles with machined side panels

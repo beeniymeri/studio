@@ -1,0 +1,30 @@
+{
+  "version": "5.5.4",
+  "features": [
+    "Material Editor: physical role structure body/front/back/plinth/filler",
+    "Project-persistent role material profile reset on New Project",
+    "Project-persistent visual texture per role for newly inserted cabinets",
+    "Cut List/Nesting role classification uses role material profile for catalog, GOLA and Component Finder",
+    "Apply physical materials to selected cabinet or all cabinets in current project",
+    "Additional sheet presets including 2800x1220"
+  ],
+  "sheet_presets": [
+    "2800x2070",
+    "2800x1220",
+    "2750x1830",
+    "2440x1220",
+    "2500x1250",
+    "2620x2070",
+    "2650x2070",
+    "2800x1300",
+    "3050x1220",
+    "3050x1300",
+    "3050x1850",
+    "3660x1830",
+    "4100x2070",
+    "custom"
+  ],
+  "ruby_files": 26,
+  "html_files": 10,
+  "json_files": 8084
+}

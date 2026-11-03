@@ -1,0 +1,13 @@
+{
+  "version": "5.6.14",
+  "fix": "STRUCTURE_EDITOR_PARENT_BOUNDS_PHYSICAL_ENGINE",
+  "static_validation": {
+    "ruby_files": 26,
+    "ruby_syntax_errors": 0,
+    "json_files": 8100,
+    "json_parse_errors": 0,
+    "javascript_blocks": 10,
+    "javascript_syntax_errors": 0
+  },
+  "runtime_note": "SketchUp runtime is not available in this environment; live geometry behavior must be verified inside SketchUp."
+}

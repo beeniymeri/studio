@@ -1,0 +1,10 @@
+{
+  "version": "5.1.2",
+  "build": "GLOBAL_MATERIAL_SYNC_HOTFIX",
+  "fixes": {
+    "material_editor_array_shape": true,
+    "global_library_visible_in_editor": true,
+    "linked_folder_array_shape": true,
+    "editor_material_apply_lookup": true
+  }
+}

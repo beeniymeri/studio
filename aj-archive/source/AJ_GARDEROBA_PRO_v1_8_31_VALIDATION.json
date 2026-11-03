@@ -1,0 +1,9 @@
+{
+  "version": "1.8.31",
+  "changes": ["popup-safe HTML report download", "CAD W/H/D labels for shelves/dividers/drawers", "drawer box width clearance for side panels"],
+  "ruby_syntax": "passed",
+  "javascript_syntax": "checked (see runtime limitation)",
+  "archive_integrity": "passed",
+  "sketchup_runtime_tested": false,
+  "cut_list_nesting_cnc_end_to_end_tested": false
+}

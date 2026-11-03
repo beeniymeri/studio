@@ -1,0 +1,54 @@
+{
+  "version": "1.8.4",
+  "total_gola_json": 2500,
+  "horizontal": 1646,
+  "central_profiles": 1221,
+  "upper_profiles": 1646,
+  "front_top_gap_failures": 0,
+  "profile_direction": "negative_x_toward_front",
+  "upper_x_range_mm": [
+    -57.0,
+    -1.0
+  ],
+  "central_x_range_mm": [
+    -24.3,
+    -1.0
+  ],
+  "examples": [
+    {
+      "code": "G25-IW-400-1200-LIFT-BLACK",
+      "old_top_front_end": 1140.4,
+      "new_top_front_end": 1170.0,
+      "old_gap": 59.6,
+      "new_gap": 30.0
+    },
+    {
+      "code": "G25-IB-600-780-1DR+1D-ANOD",
+      "old_top_front_end": 720.4,
+      "new_top_front_end": 750.0,
+      "old_gap": 59.6,
+      "new_gap": 30.0
+    },
+    {
+      "code": "G25-IB-250-780-1DR+1D-CHAMP",
+      "old_top_front_end": 720.4,
+      "new_top_front_end": 750.0,
+      "old_gap": 59.6,
+      "new_gap": 30.0
+    },
+    {
+      "code": "G25-IB-600-680-2DR-ANOD",
+      "old_top_front_end": 620.4,
+      "new_top_front_end": 650.0,
+      "old_gap": 59.6,
+      "new_gap": 30.0
+    },
+    {
+      "code": "G25-BZ-450-2D-CHAMP",
+      "old_top_front_end": 660.4,
+      "new_top_front_end": 690.0,
+      "old_gap": 59.6,
+      "new_gap": 30.0
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": "5.0.0",
+  "build": "MATERIAL_EDITOR_PRO_ACTION_ICONS",
+  "ruby_files": 26,
+  "html_files": 10,
+  "json_files": 8046,
+  "ruby_syntax_failures": 0,
+  "html_js_syntax_failures": 0,
+  "json_parse_failures": 0,
+  "features": [
+    "Dedicated Material Editor opens directly from modular editor",
+    "Import one material and complete folders",
+    "Lazy base64 thumbnail previews",
+    "Role-based material apply: body/front/back/plinth/filler/gola",
+    "Horizontal/Vertical, Stretch/Real Scale, 25-300 percent scale",
+    "Action-specific toolbar icons including hinges/drawers/mechanisms"
+  ]
+}

@@ -1,0 +1,12 @@
+AJ STUDIO PRO v1.7.2 — CNC MINIFIX 3/3 + FRONT FACE PRO
+
+FIXES
+- Entity-safe CNC rows: identical codes/dimensions no longer collapse into one physical panel.
+- Mouse Minifix writes to the exact host/mate entity_pid.
+- Connection IDs include physical entity identity.
+- AUTO Minifix now creates complete CAM_HOUSING + EDGE_BORE + MATE_PILOT connectors from real panel contact.
+- Old isolated AUTO CAM/DOWEL generation removed.
+- Front CNC is entity-safe and supports AUTO/FRONT/BACK machining face.
+- Front toolpaths persist to the physical front and are read-back verified before commit.
+- Machine-profile inability to process a FRONT toolpath is retained as a design warning; invalid geometry still blocks apply.
+- Generic apply/delete/clear/move/validate/focus requests now carry entity_pid.

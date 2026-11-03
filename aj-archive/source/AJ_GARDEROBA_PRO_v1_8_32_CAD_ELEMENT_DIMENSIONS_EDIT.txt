@@ -1,0 +1,6 @@
+AJ STUDIO PRO v1.8.32 — CAD element dimensions and editing
+
+- Improved readability of shelf/divider dimension labels with bold text and white halo.
+- Each shelf, divider, and drawer block displays a stable element ID with W/H/D in mm.
+- Click the element body in the CAD SVG to open the existing quick editor for X, Z, W, H, D, and panel thickness; save in CAD or apply to SketchUp.
+- This is source/static validation only; real SketchUp interaction and production outputs still require runtime testing.

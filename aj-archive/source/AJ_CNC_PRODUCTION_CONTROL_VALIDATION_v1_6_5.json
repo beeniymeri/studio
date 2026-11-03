@@ -1,0 +1,130 @@
+{
+  "build": "1.6.5",
+  "timestamp_utc": "2026-09-13T15:18:17.485946+00:00",
+  "ruby": {
+    "files": 57,
+    "pass": true,
+    "errors": []
+  },
+  "cnc_ui_javascript": {
+    "scripts": 1,
+    "pass": true,
+    "errors": []
+  },
+  "logic_tests": {
+    "build": "1.6.5",
+    "group_count": 11,
+    "profile_schema": "AJ-CNC-PRODUCTION-PROFILE/1.0",
+    "layer_parser": {
+      "ABF-Z11-D8": {
+        "layer": "ABF-Z11-D8",
+        "recognized": true,
+        "source": "ABF_COMPAT",
+        "depth_mm": 11.0,
+        "diameter_mm": 8.0,
+        "process": "FACE_DRILLING"
+      },
+      "ABF-DSIDE-Z8": {
+        "layer": "ABF-DSIDE-Z8",
+        "recognized": true,
+        "source": "ABF_COMPAT",
+        "depth_mm": 8.0,
+        "process": "SIDE_DRILLING"
+      },
+      "ABF_GROOVE-Z7": {
+        "layer": "ABF_GROOVE-Z7",
+        "recognized": true,
+        "source": "ABF_COMPAT",
+        "depth_mm": 7.0,
+        "process": "SLOT_MILLING"
+      },
+      "POCKET_PROFILE-Z5": {
+        "layer": "POCKET_PROFILE-Z5",
+        "recognized": true,
+        "source": "ABF_COMPAT",
+        "depth_mm": 5.0,
+        "process": "POCKET_MILLING"
+      },
+      "ABF_Profile_On-Z18": {
+        "layer": "ABF_Profile_On-Z18",
+        "recognized": true,
+        "source": "ABF_COMPAT",
+        "depth_mm": 18.0,
+        "process": "PROFILE_ON"
+      },
+      "AJCNC-DRILL-Z12-D5": {
+        "layer": "AJCNC-DRILL-Z12-D5",
+        "recognized": true,
+        "source": "AJCNC",
+        "depth_mm": 12.0,
+        "diameter_mm": 5.0,
+        "process": "FACE_DRILLING"
+      }
+    },
+    "layer_parser_pass": true,
+    "groups": {
+      "OP_DRILL": "FACE_DRILLING_TOP",
+      "OP_EDGE": "SIDE_DRILLING",
+      "OP_HINGE": "FACE_DRILLING_TOP",
+      "OP_GROOVE": "SLOT_MILLING_TOP",
+      "OP_CONTOUR": "EXTERNAL_CUTTING"
+    },
+    "units": {
+      "OP_DRILL": "FIXED_DRILL_HEAD",
+      "OP_EDGE": "FIXED_HORIZONTAL_HEAD",
+      "OP_HINGE": "ATC_HINGE",
+      "OP_GROOVE": "ATC_ROUTER",
+      "OP_CONTOUR": "ATC_ROUTER"
+    },
+    "unit_routing_pass": true,
+    "filter_pass": true,
+    "manual_tool_pass": true,
+    "first_group": "EXTERNAL_CUTTING",
+    "order_pass": true,
+    "coordinate_xy": [
+      -620.0,
+      510.0
+    ],
+    "coordinate_pass": true,
+    "package_files": {
+      "AJ_CNC_MACHINE_PROCESS_PROFILE.json": true,
+      "AJ_CNC_PREFLIGHT.csv": true,
+      "AJ_CNC_PROCESS_QUEUE.csv": true,
+      "AJ_CNC_LAYER_AUDIT.csv": true,
+      "AJ_CNC_PART_ATTRIBUTES.csv": true
+    },
+    "package_pass": true,
+    "pass": true
+  },
+  "static_checks": {
+    "cnc_build_marker": true,
+    "root_version_marker": true,
+    "production_controls": {
+      "PRODUCTION CONTROL": true,
+      "DATA CONTROL": true,
+      "MACHINE PROCESS": true,
+      "PROCESS QUEUE": true,
+      "LAYER / PROCESS MAP": true,
+      "AJ_CNC_PREFLIGHT.csv": true,
+      "AJ_CNC_PROCESS_QUEUE.csv": true,
+      "AJ_CNC_LAYER_AUDIT.csv": true,
+      "AJ_CNC_PART_ATTRIBUTES.csv": true,
+      "AJ_CNC_MACHINE_PROCESS_PROFILE.json": true
+    },
+    "callbacks": {
+      "cnc_production_control_get": true,
+      "cnc_production_profile_save": true
+    },
+    "native_format_guard_preserved": true,
+    "woodsoft_runtime_code_copied": false
+  },
+  "woodsoft_visible_inspection": {
+    "encrypted_rbe_modules": 144,
+    "html_files": 6,
+    "js_files": 101,
+    "css_files": 26,
+    "manual_inspected": true,
+    "proprietary_rbe_decompiled": false
+  },
+  "overall_pass": true
+}

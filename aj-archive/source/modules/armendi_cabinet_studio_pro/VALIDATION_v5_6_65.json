@@ -1,0 +1,18 @@
+{
+  "version": "5.6.65",
+  "build_date": "2026-09-06",
+  "ruby_syntax": "PASS",
+  "hinge_opening_sides": ["left", "right", "top", "bottom"],
+  "hinge_opening_source": "hardware_config + front opening_side",
+  "code128_pattern_count": 107,
+  "code128_patterns_cross_checked": "ReportLab Code128 table: 107/107 patterns matched",
+  "labels": "Code128 + unique per-copy BARCODE_ID",
+  "machine_exports": {
+    "generic_csv": "BARCODE_PREFIX added",
+    "cut_list_csv": "BarkodPrefix added",
+    "cnc_json": "barcode_prefix + piece_barcodes added",
+    "machine_package": "BARCODE_MAP.csv generated",
+    "adaptive_sample_mapping": "barcode/barcode_id/barkod aliases supported"
+  },
+  "native_controller_note": "Direct scanner-to-controller behavior requires machine/vendor software support and installation-specific mapping."
+}

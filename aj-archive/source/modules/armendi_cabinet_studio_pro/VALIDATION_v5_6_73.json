@@ -1,0 +1,18 @@
+{
+  "version": "5.6.73",
+  "build_date": "2026-09-07",
+  "ruby_files_checked": 30,
+  "ruby_syntax_failures": 0,
+  "drawer_gola_editor_js": "OK",
+  "index_js": "OK",
+  "drawer_gola_layout_test": {
+    "fronts": 3,
+    "requested_profiles": 2,
+    "result_profiles": 2,
+    "top_front": "drawer",
+    "middle_front": "drawer_no_gola_above",
+    "bottom_front": "door_auto_height",
+    "status": "OK"
+  },
+  "runtime_note": "SketchUp API behavior must be verified in the user's installed SketchUp build."
+}

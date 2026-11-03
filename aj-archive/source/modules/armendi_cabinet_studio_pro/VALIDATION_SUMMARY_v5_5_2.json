@@ -1,0 +1,23 @@
+{
+  "version": "5.5.2",
+  "focus": "critical nesting physical-material grouping fix",
+  "regression": {
+    "same_solid_color_different_internal_material_names_group_together": true,
+    "different_texture_files_stay_separate": true,
+    "six_test_parts_2800x2070": {
+      "sheets": 1,
+      "items_per_sheet": [
+        6
+      ],
+      "overflow": 0,
+      "optimizer_candidates": 128
+    }
+  },
+  "group_identity": [
+    "substrate",
+    "texture_path_if_any_else_rgb_color",
+    "thickness_mm"
+  ],
+  "ruby_syntax": "OK",
+  "javascript_syntax": "OK"
+}

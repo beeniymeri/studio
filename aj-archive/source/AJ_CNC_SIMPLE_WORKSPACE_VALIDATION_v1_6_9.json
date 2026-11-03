@@ -1,0 +1,21 @@
+{
+  "version": "1.6.9",
+  "checks": {
+    "build_1_6_9": true,
+    "default_simple_mode": true,
+    "workflow_5_steps": true,
+    "advanced_toggle": true,
+    "common_process_buttons": true,
+    "auto_cabinet_button": true,
+    "machine_output_visible": true,
+    "cam_hidden_simple": true,
+    "minifix_simple_helper": true,
+    "system32_simple_helper": true,
+    "hinge_simple_helper": true,
+    "front_simple_helper": true,
+    "expert_features_preserved": true
+  },
+  "passed": 13,
+  "total": 13,
+  "all_pass": true
+}

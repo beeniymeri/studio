@@ -1,0 +1,21 @@
+{
+  "version": "1.9.3",
+  "generated_at": "2026-08-10T22:02:51.893174",
+  "catalog_standard": 3479,
+  "catalog_gola": 4500,
+  "handle_models": 50,
+  "gola_profile_models": 5,
+  "callbacks_declared": 80,
+  "ui_callbacks_used": 56,
+  "missing_callbacks": [],
+  "features": {
+    "handle_left_right_fix": true,
+    "auto_linear_double_click": true,
+    "floating_hover_preview": true,
+    "maxrects_guillotine": true,
+    "assembly_report_v0173_logic": true,
+    "packing_report_v0173_logic": true,
+    "nesting_report_cut_order": true
+  },
+  "reference_source": "AJ_CABINET_PRODUCTION_SYSTEM_v0_17_3_PART_DIMENSION_EDIT_REALTIME_SAVE.zip — docs/NESTING_I_PROJEKTIT.md, RAPORTET_E_MONTIMIT_V0110.md, RAPORTET_E_PAKETIMIT_V0100.md"
+}

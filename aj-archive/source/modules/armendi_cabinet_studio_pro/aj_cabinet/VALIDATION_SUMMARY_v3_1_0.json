@@ -1,0 +1,25 @@
+{
+  "version": "3.1.0",
+  "catalog_count": 3486,
+  "gola_count": 4500,
+  "total_models": 7986,
+  "json_files_checked": 7986,
+  "json_errors": [],
+  "callbacks_declared": 92,
+  "callbacks_called_from_ui": 85,
+  "missing_callbacks": [],
+  "gola_l_systems": [
+    "AJ_L_CLASSIC",
+    "AJ_L_SLIM",
+    "AJ_L_DEEP"
+  ],
+  "layout_fixes": [
+    "Unsaved SketchUp model is saved before creating the LayOut-linked SKP.",
+    "save_copy ArgumentError fallback saves current model then copies the saved SKP.",
+    "Last Production Set path persists in model attributes and SketchUp preferences.",
+    "Open Last Production Set can recover the newest .layout from the production-set folder.",
+    "Added project index and ABS/edge summary pages."
+  ],
+  "ruby_syntax": "OK",
+  "javascript_syntax": "OK"
+}

@@ -1,0 +1,19 @@
+{
+  "version": "1.9.1",
+  "standard_models": 3479,
+  "gola_models": 4500,
+  "total_models": 7979,
+  "new_gola_models": 2000,
+  "handle_models": 50,
+  "gola_reference_sha256": "8b00dd3d6579ed7cfe160f416275c3aa1eca82bd8d9c246a2764744b75c08e1c",
+  "critical_fixes": [
+    "Normal catalog axes unified: X width, Y depth, Z height for legs/plinth/fillers",
+    "Plinth runs across X width and recesses along Y depth",
+    "Handle fallback geometry guarantees visible handle when enabled",
+    "GOLA upper cross-section corrected to 57.6H x 24.5D and extruded along Y width",
+    "GOLA central cross-section corrected to 73H x 26D",
+    "Upper GOLA Z anchor follows source/reference WEB elevation",
+    "Existing 2500 GOLA + 2000 new finish variants = 4500"
+  ],
+  "runtime_note": "SketchUp runtime visual test required on user Windows machine."
+}

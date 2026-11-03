@@ -1,0 +1,21 @@
+{
+  "plugin": "ARMENDI CABINET STUDIO PRO",
+  "source_version": "5.5.4",
+  "final_version": "5.5.5",
+  "source_sha256": "2ee4fc161b2b9e72397db794fc3815829bedbdf2e1056ce55680f16dfaf688b0",
+  "changes": [
+    "per-material/per-thickness nesting sheet profiles",
+    "16/18/19/22/custom structural panel thickness on insert and edit",
+    "GOLA structural thickness support",
+    "multi-select edge banding editor",
+    "cut-list-only print report and enhanced nesting sheet metrics",
+    "nesting/UI cache and reduced refresh work"
+  ],
+  "static_validation": {
+    "ruby_syntax": "ok",
+    "javascript_syntax": "ok",
+    "archive_integrity": "ok (verified after packaging)",
+    "json_parse": "ok"
+  },
+  "generated_utc": "2026-08-26T13:43:13.251201+00:00"
+}

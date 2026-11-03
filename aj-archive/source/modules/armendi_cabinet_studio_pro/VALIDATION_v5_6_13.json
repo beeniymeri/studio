@@ -1,0 +1,29 @@
+{
+  "version": "5.6.13",
+  "feature": "SIMPLE_STRUCTURE_EDITOR_ONE_PANEL_AT_A_TIME",
+  "rules": [
+    "Side panels are reference-only and are never modified by the dedicated structure editor",
+    "Top apply changes only selected top panel",
+    "Bottom apply changes only selected bottom panel",
+    "Traverse apply changes only selected traverse panel",
+    "No full-cabinet scale",
+    "Physical width target is checked after resize"
+  ],
+  "math_regression": {
+    "cases": 6,
+    "failures": 0
+  },
+  "ruby": {
+    "files": 26,
+    "errors": 0
+  },
+  "json": {
+    "files": 8099,
+    "errors": 0
+  },
+  "javascript": {
+    "blocks": 10,
+    "errors": 0
+  },
+  "runtime_sketchup_tested": false
+}

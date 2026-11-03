@@ -1,0 +1,8 @@
+AJ STUDIO PRO v1.8.1 — CNC TOOLBAR ICON REAL INTEGRATION
+
+- CNC Machining command moved directly next to HOME in the unified toolbar.
+- CNC toolbar icon is packaged as PNG 24/32 plus SVG fallback.
+- Same icon is duplicated into AJ Cabinet icons as aj_cnc_24/32 for hard fallback.
+- Dedicated cnc_toolbar_command uses explicit file paths; no generic icon ambiguity.
+- Removed the later duplicate CNC toolbar button.
+- CNC action still opens the existing AJ CNC Machining Studio and keeps all v1.8.0 functions.

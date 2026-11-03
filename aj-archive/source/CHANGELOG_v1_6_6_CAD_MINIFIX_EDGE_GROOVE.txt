@@ -1,0 +1,8 @@
+AJ STUDIO PRO v1.6.6
+- BACK_GROOVE AUTO now follows the long panel side.
+- Added LONG_EDGE_1 / LONG_EDGE_2, rear offset, end clearance.
+- Added 2D CAD MOVE handles for CNC operations.
+- Linked SMART MINIFIX drag keeps CAM + horizontal EDGE bore + mate pilot synchronized.
+- Minifix edge operation is labeled explicitly as horizontal EDGE drilling.
+- 3D simulator displays edge bores more clearly.
+- Root and CNC Studio version updated to 1.6.6.

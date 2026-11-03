@@ -1,0 +1,53 @@
+{
+  "build": "1.5.9",
+  "generated_date": "2026-09-13",
+  "catalog_counts": {
+    "machines": 96,
+    "cam_programs": 16,
+    "tools": 42,
+    "operation_types": 39
+  },
+  "static_checks": {
+    "build_constant_1_5_9": true,
+    "real_sketchup_mesh_polygons": true,
+    "cabinet_3d_orbit": true,
+    "cabinet_3d_pan": true,
+    "cabinet_3d_zoom": true,
+    "cabinet_3d_pick": true,
+    "smart_system32_two_sides": true,
+    "system32_world_interior_face": true,
+    "system32_pitch_math": true,
+    "live_drill_per_hole": true,
+    "sim_speed": true,
+    "auto_tool": true,
+    "per_face_dxf": true,
+    "safe_native_block": true
+  },
+  "system32_math_test": {
+    "panel_mm": [
+      720.0,
+      560.0,
+      18.0
+    ],
+    "edge_offset_mm": 37.0,
+    "pitch_mm": 32.0,
+    "start_mm": 64.0,
+    "end_mm": 64.0,
+    "holes_per_row": 19,
+    "rows_per_side": 2,
+    "sides": 2,
+    "total_holes": 76,
+    "last_x_mm": 640.0
+  },
+  "syntax": {
+    "ruby_files_checked": 57,
+    "ruby": "PASS",
+    "cnc_ui_javascript": "PASS",
+    "machine_hub_javascript": "PASS"
+  },
+  "not_verified_here": [
+    "SketchUp runtime rendering against the user model",
+    "physical CNC execution",
+    "proprietary/native postprocessors without machine/CAM samples"
+  ]
+}

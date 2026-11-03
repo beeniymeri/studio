@@ -1,0 +1,13 @@
+{
+  "version": "5.6.61",
+  "feature": "Manual Nesting mouse move / cross-sheet drag-drop / 90deg rotate",
+  "base": "5.6.60",
+  "safety": [
+    "same material group only",
+    "sheet bounds",
+    "trim",
+    "kerf collision",
+    "grain lock"
+  ],
+  "ui": "AJ Cabinet Nesting Industrial PRO"
+}

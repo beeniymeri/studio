@@ -1,0 +1,27 @@
+{
+  "libraries": [
+
+  ],
+  "material_libraries": [
+
+  ],
+  "material_libraries_initialized": false,
+  "auto_scan": false,
+  "ui_theme": "midnight",
+  "ui_lang": "sq",
+  "start_mode": "components",
+  "library_update_urls": {
+  },
+  "plugin_update_url": "",
+  "performance_mode": true,
+  "backup_before_update": true,
+  "fast_backup": true,
+  "backup_retention": 3,
+  "turbo_update": true,
+  "turbo_workers": 6,
+  "admin_pin_hash": "",
+  "admin_mode_enabled": false,
+  "license_control_url": "",
+  "license_check_hours": 6,
+  "license_offline_grace_hours": 72
+}

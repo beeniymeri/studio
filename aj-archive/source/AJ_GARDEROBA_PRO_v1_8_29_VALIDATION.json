@@ -1,0 +1,15 @@
+{
+  "package": "AJ_STUDIO_PRO_v1_8_29_GARDEROBA_AUTO_ZONES_FROM_DIVIDERS.rbz",
+  "feature": "Auto-split wardrobe bays into child zones when a vertical divider is placed",
+  "ruby_syntax_all_files": "passed (57 files)",
+  "embedded_javascript_syntax": "passed (node --check)",
+  "static_smoke_tests": {
+    "mouse_divider_calls_auto_split": true,
+    "toolbar_add_divider_calls_auto_split": true,
+    "zone_boundary_rebuilt_from_child_zones": true,
+    "minimum_zone_width_guard": true,
+    "nested_zone_support": true
+  },
+  "live_sketchup_runtime_test": false,
+  "cutlist_nesting_cnc_end_to_end_test": false
+}

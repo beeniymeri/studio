@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "profin-studio",
+  "headers": [
+    {
+      "source": "/library/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+    },
+    {
+      "source": "/library/models/(.*)\\.dae",
+      "headers": [{ "key": "Content-Type", "value": "model/vnd.collada+xml" }]
+    },
+    {
+      "source": "/vendor/oidn/weights/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, immutable" }]
+    }
+  ]
+}

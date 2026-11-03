@@ -1,0 +1,32 @@
+{
+  "version": "5.6.18",
+  "fix": "CNC_FRONT_ENTITIES_EMPTY_AND_ENGRAVED_GROOVE",
+  "models_count": 200,
+  "unique_codes": 200,
+  "model_199": {
+    "code": "199",
+    "name": "Vija CNC Vertikale të Dendura",
+    "family": "Vija CNC",
+    "description": "Kanale vertikale të frezuara si modeli i fotos",
+    "frames": [],
+    "splits": [],
+    "motifs": [
+      [
+        "flutes_v",
+        27,
+        8,
+        1.8,
+        1.2
+      ]
+    ]
+  },
+  "front_496x716_simulation": {
+    "scale": 0.992,
+    "count": 27,
+    "inset_mm": 7.94,
+    "rail_mm": 1.79,
+    "first_x_mm": 25.08,
+    "last_x_mm": 470.92
+  },
+  "runtime_note": "SketchUp runtime unavailable in this environment; static validation only."
+}

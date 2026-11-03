@@ -1,0 +1,9 @@
+AJ STUDIO PRO v1.8.35 — Garderoba PRO Drawer System Apply Fix
+
+Changes:
+- CAD SVG preview now visibly draws both side panels when drawer_mode=side_panels, using the configured panel thickness, height, and depth parameters.
+- Create-from-zero drawer modules in side-panel mode are positioned inside the selected zone; side panels no longer start outside the zone.
+- Switching a drawer element between full_box/fronts_only and side_panels in the quick editor adjusts the opening width and X offset to reserve space for both side panels.
+- Existing SketchUp generation creates the side panels as real panel component instances with metadata; the same APLIKO path generates the edited drawer system into the model.
+
+Validation performed: Ruby syntax checks and RBZ archive integrity. Not runtime-tested inside SketchUp; visually verify component selection, cut-list/nesting classification, and geometry on a copy of a project before production use.

@@ -1,0 +1,15 @@
+{
+  "version": "5.6.67",
+  "build_date": "2026-09-06",
+  "feature": "Shop Drawing A3 real Workplace isometric capture",
+  "changes": [
+    "real cabinet geometry captured from SketchUp workplace",
+    "local-axis orthographic isometric camera",
+    "camera and selection restored after capture",
+    "temporary model copy rolled back with abort_operation",
+    "1800x1400 PNG embedded in A3 report",
+    "SVG fallback retained",
+    "unique report temp folder avoids stale browser image cache"
+  ],
+  "syntax_check": "OK — 29 Ruby files"
+}

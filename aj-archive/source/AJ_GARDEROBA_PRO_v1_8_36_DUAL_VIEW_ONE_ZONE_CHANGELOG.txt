@@ -1,0 +1,10 @@
+AJ STUDIO PRO v1.8.36 — GARDEROBA PRO DUAL VIEW / ONE ZONE
+
+- Added a 1-zone option to Garderoba PRO > Krijo nga zero; it creates no internal vertical dividers.
+- CAD workspace now shows two synchronized elevations: editable interior on the left and exterior/front-door preview on the right.
+- Exterior preview updates with overall cabinet dimensions, selected door system/count, and explicit CAD door elements where present.
+- PDF/HTML report now includes both interior and exterior views plus the zone and element dimension tables.
+- Updated wardrobe designer version to 5.6.86 and extension version to 5.6.113.
+
+Validation performed: Ruby syntax checks, JavaScript syntax check, archive integrity check, and static checks for one-zone and dual-view features.
+Not tested inside a live SketchUp session. The dual elevation preview is 2D; true orbit interaction in a 3D preview is not included in this build.

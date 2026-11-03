@@ -1,0 +1,27 @@
+{
+  "version": "5.6.16",
+  "fix": "CNC_FRONT_CATALOG_BOOT_AND_FRONT_DETECTION",
+  "models": 72,
+  "unique_codes": 72,
+  "families": [
+    "Gjeometrik",
+    "Hark",
+    "Katedrale",
+    "Klasik",
+    "Modern",
+    "Panel",
+    "Premium",
+    "Shaker",
+    "Sirtar",
+    "Vija"
+  ],
+  "changes": [
+    "Ruby pushes payload after HtmlDialog show at two delayed checkpoints",
+    "JavaScript retries boot callback when bridge is late",
+    "Group front local bounds use local_bounds/fallback bounding box instead of Entities#bounds",
+    "Front detector accepts Front role, smart door/front roles and Albanian/English door/front names",
+    "Front selection uses stable key even when part code is empty",
+    "72 CNC models with preview, including shaker, raised/recessed style frames, soft arch, cathedral, multi-panel, geometric and fluted variants",
+    "Motif geometry is created as separate CNCDecoration geometry so cabinet body is not scaled"
+  ]
+}

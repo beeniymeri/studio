@@ -1,0 +1,13 @@
+AJ STUDIO PRO v1.8.37 — Garderoba PRO Interactive 3D Orbit + New Wardrobe
+
+Changes:
+- Added interactive 3D preview in the Garderoba PRO dialog, with mouse drag orbit, Shift+drag pan, mouse wheel zoom, center/reset, and front/left/right/top/interior preset views.
+- 3D preview represents carcass panels, shelves, vertical dividers, drawer blocks/fronts, drawer side panels, rods, and configured door fronts.
+- Added a clear '+ KRIJO DOLLAP TË RI' entry button. It opens the existing create-from-zero wizard for width, height, depth, panel thickness, 1–5 zones, door system/count/gaps, shelves, drawers, and rod options; the model is created only after explicit apply/create.
+- Kept the existing dual 2D elevations and current CAD editor workflow.
+
+Validation:
+- Ruby syntax checks passed for wardrobe_designer_pro.rb and main.rb.
+- Embedded JavaScript syntax check passed with Node.js.
+- RBZ archive integrity check passed.
+- Not tested in a live SketchUp session. The new orbit view is an interactive 3D preview in the HTML dialog; it is not SketchUp's native viewport orbit tool and does not certify production geometry.

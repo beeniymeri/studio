@@ -1,0 +1,14 @@
+AJ STUDIO PRO — Garderoba PRO v1.8.27
+
+Ndryshimet:
+- Shtuar paneli vizual me karta ilustruese për raft individual, seri raftesh, sirtarë, shufër dhe ndarje vertikale.
+- Mënyra “Raft me maus”: lëviz mausin mbi CAD, shfaqet parapamja dhe klikimi vendos raftin në zonën aktive.
+- Mënyra “Seri raftesh”: sasia kontrollohet nga përdoruesi dhe raftet shpërndahen automatikisht proporcionalisht; ofrohen kufijtë e distancës nga fundi/lart dhe hap manual.
+- Vendosje me maus për bllok sirtarësh, shufër dhe ndarje vertikale.
+- Anulim i qartë i mënyrës së vendosjes.
+- Versioni i modulit Garderoba PRO: 5.6.82; versioni i plugin-it: 5.6.108.
+
+Kufizime verifikimi:
+- Kontrolluar sintaksa Ruby për skedarët e ndryshuar dhe sintaksa JavaScript e UI-së.
+- Nuk është testuar brenda sesionit real të SketchUp; para prodhimit duhen verifikuar klikimi/koordinatat në SketchUp, aplikimi në model, Cut List, Nesting dhe CNC.
+- Kartat përdorin ilustrime vektoriale të lehta (jo fotografi reale) që ngarkohen menjëherë dhe nuk varen nga interneti.

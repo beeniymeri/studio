@@ -1,0 +1,60 @@
+{
+  "version": "5.6.24",
+  "ruby_files": 26,
+  "ruby_errors": 0,
+  "json_files": 8110,
+  "json_errors": 0,
+  "html_files": 13,
+  "js_blocks": 11,
+  "js_errors": 0,
+  "cnc_models": 201,
+  "unique_codes": 201,
+  "unique_names": 201,
+  "model_001": {
+    "code": "001",
+    "name": "Klasike Tradicionale 57 mm",
+    "family": "Klasik Industrial",
+    "description": "Klasike tradicionale CNC — kornizë standarde 57.2 mm dhe panel qendror i ulur",
+    "frames": [
+      [
+        30,
+        3.2,
+        1.4
+      ],
+      [
+        43,
+        2.4,
+        1.8
+      ]
+    ],
+    "splits": [],
+    "motifs": [],
+    "panel_pocket": {
+      "shape": "rect",
+      "border_mm": 57.2,
+      "depth_mm": 6.0
+    }
+  },
+  "model_201": {
+    "code": "201",
+    "name": "Klasike 60 mm — Qendër 8 mm",
+    "family": "Klasik Industrial",
+    "description": "Kornizë 60 mm në të katër anët; fusha qendrore frezohet 8 mm poshtë faqes së derës.",
+    "frames": [],
+    "splits": [],
+    "motifs": [],
+    "panel_pocket": {
+      "shape": "rect",
+      "border_mm": 60.0,
+      "depth_mm": 8.0
+    },
+    "industrial_note": "60 mm stile/rail; center pocket 8 mm"
+  },
+  "planner_errors": 0,
+  "planner_examples": [],
+  "targeted_fixes": {
+    "132_chevron_segment_router": true,
+    "025_arch_panel_pocket": true,
+    "187_cathedral_pocket_chevron_floor": true
+  }
+}

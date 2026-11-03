@@ -1,0 +1,5 @@
+AJ STUDIO PRO v1.8.33 — Garderoba PRO print-view fix
+
+Fixes standalone HTML/PDF report SVG styling so the CAD carcass and elements no longer render black when printed. Adds explicit SVG dimensions, namespace, aspect ratio, and print-safe styles for carcass, shelves, dividers, drawers, doors, rods, labels and dimension annotations.
+
+Important: this is a print rendering fix only. True 3D orbit/isometric navigation requires a dedicated 3D viewport and is not claimed as implemented in this patch. SketchUp runtime and end-to-end production flows remain untested.

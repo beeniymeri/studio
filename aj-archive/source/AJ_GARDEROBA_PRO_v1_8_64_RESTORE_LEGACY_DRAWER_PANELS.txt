@@ -1,0 +1,6 @@
+AJ STUDIO PRO v1.8.64 — RESTORE LEGACY DRAWER SIDE PANELS
+- Restored drawer side-panel CAD preview from v1.8.61.
+- Restored 36 mm side-panel layout geometry from v1.8.56.
+- Restored zone-based drawer width calculation (panel widths do not silently change the zone).
+- Kept all other modules and existing feet/plinth/stayback code from the v1.8.63 package unchanged.
+- Ruby syntax checked; SketchUp runtime not tested in this environment.

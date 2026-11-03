@@ -1,0 +1,22 @@
+{
+  "version": "5.6.44",
+  "build_date": "2026-08-31",
+  "fix": "GOLA appliance dimensional parity with STANDARD cabinets",
+  "families_checked": 52,
+  "families": {
+    "microwave_only": 18,
+    "oven_only": 18,
+    "oven_microwave": 16
+  },
+  "mapped_parts": 472,
+  "mapping_failures": 0,
+  "ruby_files_syntax_checked": 26,
+  "json_files_parsed": 8055,
+  "editor_paths": ["AJ Cabinet Dimension Editor -> update_cabinet", "Edito Komponentat -> native AJ GOLA resize -> update_cabinet"],
+  "notes": [
+    "Standard template dv.w/dv.h/dv.d anchors are the geometry source of truth for GOLA oven/microwave cabinets.",
+    "Microwave-only classifier uses real ApplianceVolume boxes, not technical-note text.",
+    "Microwave-only support panels above/below the appliance are full cabinet depth.",
+    "No generic proportional Smart Resize fallback is allowed for native AJ GOLA cabinets."
+  ]
+}

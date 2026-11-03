@@ -1,0 +1,15 @@
+{
+  "package": "AJ_STUDIO_PRO_v1_8_27_GARDEROBA_VISUAL_MOUSE_PLACEMENT.rbz",
+  "ruby_syntax": "passed (57 Ruby files)",
+  "javascript_syntax": "passed (node --check)",
+  "archive_integrity": "passed (unzip -tq)",
+  "sketchup_runtime_test": false,
+  "cut_list_nesting_cnc_end_to_end_test": false,
+  "features": [
+    "visual option cards",
+    "mouse preview and click placement for shelf",
+    "automatic proportional shelf series",
+    "mouse placement for drawer block, rod and vertical divider",
+    "cancel placement mode"
+  ]
+}

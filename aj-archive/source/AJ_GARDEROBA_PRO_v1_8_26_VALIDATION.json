@@ -1,0 +1,18 @@
+{
+  "build": "AJ STUDIO PRO v1.8.26 — GARDEROBA PRO INDUSTRIAL CONSOLIDATED",
+  "date": "2026-10-16",
+  "source": "AJ_STUDIO_PRO_v1_8_24_GARDEROBA_TOOLBAR_CAD_WIZARD_BETA.rbz",
+  "checks": {
+    "all_ruby_files_syntax": "PASS (57 Ruby files)",
+    "embedded_wardrobe_javascript": "PASS (Node.js --check)",
+    "wizard_toolbar_command": "PASS (static source check)",
+    "hinged_door_gap_fields": "PASS (static source check)",
+    "sliding_door_geometry_branch": "PASS (static source check)",
+    "glass_aluminium_frame_geometry_branch": "PASS (static source check)",
+    "custom_filler_dimensions": "PASS (static source check)",
+    "optional_adjustable_feet": "PASS (static source check)",
+    "new_carcass_cad_envelope": "PASS (static source check)",
+    "rbz_integrity": "PASS (unzip -t)"
+  },
+  "not_tested": "Runtime behavior inside SketchUp, exact material rendering, manufacturer-specific sliding hardware fit, Cut List/Nesting end-to-end, CNC postprocessor outputs."
+}

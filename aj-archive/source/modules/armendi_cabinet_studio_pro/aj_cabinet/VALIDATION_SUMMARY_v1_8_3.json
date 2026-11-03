@@ -1,0 +1,11 @@
+{
+  "version": "1.8.3",
+  "fix": "GOLA placement: central 15/30/15 overlap and upper 30 mm grip opening",
+  "gola_models": 2500,
+  "horizontal_models": 1646,
+  "horizontal_fronts_validated": 2970,
+  "profile_zones_validated": 2867,
+  "geometry_formula_errors": 0,
+  "ruby_syntax": "OK",
+  "javascript_syntax": "OK"
+}

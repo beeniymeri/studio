@@ -1,0 +1,23 @@
+{
+  "version": "1.8.2",
+  "catalog_standard_count": 2979,
+  "catalog_gola_count": 2500,
+  "json_errors": 0,
+  "gola_standard_family": "AJ_STANDARD_CLEAN",
+  "upper_profile_mm": [
+    57.0,
+    19.6
+  ],
+  "central_profile_mm": [
+    60.0,
+    24.3
+  ],
+  "horizontal_gola_models": 1646,
+  "horizontal_profile_zones": 2867,
+  "upper_zones": 1646,
+  "central_zones": 1221,
+  "multi_zone_models": 627,
+  "invalid_notch_envelopes": 0,
+  "visible_internal_ribs": false,
+  "legacy_profile_ids_normalized": true
+}

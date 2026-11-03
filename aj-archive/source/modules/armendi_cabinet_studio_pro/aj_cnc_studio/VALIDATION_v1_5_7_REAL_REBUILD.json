@@ -1,0 +1,88 @@
+{
+  "build": "1.5.7",
+  "generated_at": "2026-09-13",
+  "catalog_counts": {
+    "machines": 96,
+    "cams": 16,
+    "tools": 42,
+    "ops": 39,
+    "cam_names": [
+      "TrunCAD",
+      "bSolid",
+      "woodWOP",
+      "Maestro CNC",
+      "Maestro lab",
+      "CAMPUS",
+      "NC-HOPS",
+      "ALPHACAM",
+      "CABINET VISION",
+      "SWOOD CAM",
+      "woodLAB CAM",
+      "Vectric Aspire",
+      "Vectric VCarve Pro",
+      "Vectric VCarve Desktop",
+      "Vectric Cut2D Pro",
+      "Vectric Cut2D Desktop"
+    ]
+  },
+  "expected": {
+    "machines_min": 90,
+    "cams": 16,
+    "tools_min": 40,
+    "operations_min": 35
+  },
+  "es5_scan": [
+    {
+      "file": "index.html",
+      "tokens": []
+    },
+    {
+      "file": "machines.html",
+      "tokens": []
+    }
+  ],
+  "bootstrap": {
+    "studio_static_token": true,
+    "hub_static_token": true,
+    "ruby_set_html_studio": true,
+    "ruby_set_html_hub": true
+  },
+  "runtime_limits": [
+    "SketchUp runtime not available in this validation environment",
+    "No physical CNC machine test",
+    "Proprietary native outputs remain blocked until verified postprocessor/sample"
+  ],
+  "checks": [
+    {
+      "name": "ruby_root_syntax",
+      "pass": true,
+      "stdout": "Syntax OK",
+      "stderr": ""
+    },
+    {
+      "name": "ruby_cabinet_main_syntax",
+      "pass": true,
+      "stdout": "Syntax OK",
+      "stderr": ""
+    },
+    {
+      "name": "ruby_cnc_main_syntax",
+      "pass": true,
+      "stdout": "Syntax OK",
+      "stderr": ""
+    },
+    {
+      "name": "javascript_parse_index.html",
+      "pass": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "javascript_parse_machines.html",
+      "pass": true,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "pass": true
+}

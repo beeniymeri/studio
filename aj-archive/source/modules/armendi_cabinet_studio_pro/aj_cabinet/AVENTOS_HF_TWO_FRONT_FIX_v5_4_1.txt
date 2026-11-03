@@ -1,0 +1,9 @@
+ARMENDI CABINET STUDIO PRO v5.4.1
+AVENTOS HF TOP — TWO FRONT / BI-FOLD FIX
+
+- HF top është korrigjuar si sistem me 2 fronte të lidhura që hapen bashkë.
+- Fronti poshtë + fronti sipër janë pjesë të veçanta në BOM/editor, por kanë opening_group të përbashkët.
+- Mekanizmi i HF nuk raportohet më gabimisht si HK top.
+- Shtuar envelope vizual majtas/djathtas dhe lidhje qendrore e fronteve.
+- Shtuar preset-e HF 450/600/800/900/1000/1200 mm dhe lartësi 720/900 mm (sipas listës së build-it).
+- Dimensionet/artikujt OEM dhe CNC duhet konfirmuar me konfiguratorin Blum.

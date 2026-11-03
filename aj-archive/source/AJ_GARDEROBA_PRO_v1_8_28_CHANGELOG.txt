@@ -1,0 +1,12 @@
+AJ STUDIO PRO v1.8.28 — GARDEROBA PRO QUICK EDIT + CAD DIMENSIONS
+
+Changes:
+- Selecting/clicking an element opens a dedicated quick-edit dialog after a click (a drag still moves the element).
+- Drawer dialog includes count, construction mode, box depth, side/back/bottom thickness, runner clearance, left/right side additions, gap, front inset, box inset, custom front heights, front material, and optional side-panel thickness/depth/height (36 mm default thickness).
+- Quick-edit dialog is available for shelves, vertical dividers, rods, and doors with relevant parameters.
+- CAD preview shows clickable W/H/D dimension labels. Clicking a label prompts for a new internal dimension and scales associated CAD elements/zones proportionally for W/H.
+- Save to CAD and Save + Apply actions are available in the quick-edit dialog.
+- Updated package version to 1.8.28 and wardrobe module version to 5.6.82.
+
+Validation performed: Ruby syntax, JavaScript syntax, package archive integrity, and static feature assertions.
+Not performed: actual SketchUp UI/runtime, production Cut List/Nesting/CNC end-to-end tests.

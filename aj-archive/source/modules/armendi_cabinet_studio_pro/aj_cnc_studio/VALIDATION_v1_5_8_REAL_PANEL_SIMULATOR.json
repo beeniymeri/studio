@@ -1,0 +1,27 @@
+{
+  "build": "1.5.8",
+  "status": "STATIC_AND_HELPER_TESTS_PASS",
+  "catalog": {"machines": 96, "cam_programs": 16, "tools": 42, "operation_types": 39},
+  "checks": {
+    "all_ruby_syntax": "PASS",
+    "cnc_ui_javascript_syntax": "PASS",
+    "machine_hub_javascript_syntax": "PASS",
+    "auto_tool": "PASS",
+    "auto_position": "PASS",
+    "auto_plan_helper": "PASS",
+    "dxf_writer": "PASS",
+    "face_dxf_writer": "PASS",
+    "csv_writer": "PASS",
+    "generic_iso_preview_writer": "PASS",
+    "panel_2d_ui_marker": "PASS",
+    "panel_3d_ui_marker": "PASS",
+    "select_from_sketchup_callback": "PASS",
+    "auto_plan_callback": "PASS",
+    "test_export_callback": "PASS"
+  },
+  "not_claimed": [
+    "SketchUp runtime on user's installation",
+    "native proprietary postprocessor correctness without verified samples",
+    "physical CNC machining test"
+  ]
+}

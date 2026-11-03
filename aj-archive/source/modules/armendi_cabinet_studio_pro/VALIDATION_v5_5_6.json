@@ -1,0 +1,18 @@
+{
+  "version": "5.5.6",
+  "build": "2026-08-26",
+  "status": "STATIC_VALIDATION_OK",
+  "checks": {
+    "ruby_syntax_files": 26,
+    "inline_js_syntax_scripts": 9,
+    "panel_thickness_modular_editor": true,
+    "panel_thickness_backend_geometry": true,
+    "material_sheet_profiles": true,
+    "edge_editor_multiselect": true,
+    "cut_list_pdf": true,
+    "nesting_pdf": true,
+    "visible_build_marker": true,
+    "direct_edge_menu": true
+  },
+  "note": "Static validation only; real SketchUp runtime must be tested in SketchUp."
+}

@@ -1,0 +1,11 @@
+{
+  "version": "1.8.36",
+  "wardrobe_designer_version": "5.6.86",
+  "extension_version": "5.6.113",
+  "ruby_syntax": "passed",
+  "javascript_syntax": "passed",
+  "archive_integrity": "passed",
+  "live_sketchup_test": false,
+  "features": ["one_zone_option", "left_exterior_right_interior_dual_elevation", "pdf_includes_both_views", "editable_interior_cad_preserved"],
+  "limitations": ["not tested in live SketchUp", "dual views are 2D elevations; true 3D orbit preview not included"]
+}

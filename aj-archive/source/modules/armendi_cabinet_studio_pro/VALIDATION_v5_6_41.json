@@ -1,0 +1,12 @@
+{
+  "version": "5.6.41",
+  "build_date": "2026-08-30",
+  "fix": "GOLA Smart Component Editor native parametric resize",
+  "checks": {
+    "gola_generic_resize_disabled": true,
+    "native_update_bridge": true,
+    "oven_microwave_stack_lock": true,
+    "standard_smart_resize_unchanged": true,
+    "aj_manufacturing_values_read_in_editor": true
+  }
+}

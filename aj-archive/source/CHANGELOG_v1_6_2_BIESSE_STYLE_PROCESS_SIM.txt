@@ -1,0 +1,13 @@
+AJ STUDIO PRO v1.6.2 — CNC BIESSE-STYLE PROCESS PLANNER / MULTI-BORE LIVE SIMULATOR
+
+- Added machine simulator capability map.
+- Added SINGLE, BIESSE_BH10, BIESSE_BH17L and GENERIC_5X32 boring-head presets.
+- System32/Shelf Ø5 @ 32 mm can be simulated as 5-hole gang cycles on compatible preset.
+- Persistent boring-head, horizontal-head and ATC-tool scheduling.
+- Hinge tool is picked once for consecutive hinge cups using same tool.
+- Minifix face vs edge operations use separate simulated machining units.
+- BH10 edge drill falls back to ATC/horizontal aggregate simulation if horizontal kit is absent.
+- BH17L-style preset enables horizontal-head simulation.
+- Always-visible PLAY LIVE / PAUSE / STOP plus step and speed controls.
+- 3D simulator visualizes multi-spindle gang drilling and horizontal edge drilling.
+- No native postprocessor or physical-machine status is promoted without verification.

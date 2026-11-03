@@ -1,0 +1,24 @@
+{
+  "version": "1.8.37",
+  "wardrobe_designer_version": "5.6.87",
+  "extension_version": "5.6.114",
+  "ruby_syntax_wardrobe": "passed",
+  "ruby_syntax_main": "passed",
+  "embedded_javascript_node_check": "passed",
+  "archive_integrity": "passed",
+  "live_sketchup_test": false,
+  "features": [
+    "interactive_3d_preview_mouse_orbit",
+    "shift_drag_pan",
+    "mouse_wheel_zoom",
+    "center_reset",
+    "front_left_right_top_interior_presets",
+    "clear_create_new_wardrobe_button",
+    "existing_create_from_zero_wizard_dimensions_zones_doors"
+  ],
+  "limitations": [
+    "3D preview is rendered in the HTML dialog and is not native SketchUp viewport orbit",
+    "not tested in live SketchUp",
+    "Cut List Nesting and CNC end-to-end not tested"
+  ]
+}

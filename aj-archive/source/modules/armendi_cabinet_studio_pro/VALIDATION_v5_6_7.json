@@ -1,0 +1,27 @@
+{
+  "version": "5.6.7",
+  "build": "2026-08-27",
+  "ruby_files_checked": 25,
+  "ruby_syntax_ok": true,
+  "ruby_errors": [],
+  "json_files_checked": 8093,
+  "json_ok": true,
+  "json_errors": [],
+  "cad_editor_js_ok": true,
+  "cad_editor_js_error": "",
+  "features": {
+    "right_door_local_hinge_axis_fix": true,
+    "cad_editor_technical_reports": true,
+    "universal_top_bottom_structure_editor": true,
+    "top_modes": [
+      "between",
+      "outside_above_sides"
+    ],
+    "bottom_modes": [
+      "between",
+      "outside_below_sides"
+    ],
+    "structure_rule_persists_through_smart_resize": true
+  },
+  "runtime_tested_in_sketchup": false
+}

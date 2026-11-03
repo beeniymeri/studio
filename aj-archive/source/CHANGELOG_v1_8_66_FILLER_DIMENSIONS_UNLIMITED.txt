@@ -1,0 +1,5 @@
+AJ STUDIO PRO v1.8.66 — LLAJSNE DIMENSIONE PA KUFI ARTIFICIAL
+- Decorative filler dimensions in the new wardrobe wizard no longer have arbitrary HTML max limits.
+- Side/top filler widths/heights/depths accept positive mm values from 1 upward; 0 remains supported for optional/auto fields.
+- Removed the backend's arbitrary 100000 mm validation cap for decorative filler dimensions.
+- Ruby syntax validated. Not runtime-tested inside SketchUp.

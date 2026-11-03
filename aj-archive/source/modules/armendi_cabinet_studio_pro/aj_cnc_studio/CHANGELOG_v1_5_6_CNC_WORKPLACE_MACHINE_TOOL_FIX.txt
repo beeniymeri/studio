@@ -1,0 +1,14 @@
+AJ CNC MACHINING STUDIO PRO v1.5.6
+2026-09-13
+
+- Workplace resolver now starts from AJ Studio's native model_cabinet_instances resolver, then adds nested/group geometry fallback.
+- CNC Machine Hub expanded to 46 CNC/controller families and no longer depends on the saw Machine Export Hub.
+- Added per-machine output format lists and safe automatic default format.
+- Native/proprietary formats remain blocked until a verified sample/postprocessor exists for the exact machine/controller.
+- Added safe output writers: AJ-CNC-IR JSON, DXF, operation CSV and generic ISO preview for configurable/open controllers.
+- Added machining operations: GOLA notch, back groove, LED slot, dado, rabbet, cutout, engraving, V-groove and chamfer.
+- Added AUTO/MANUAL machining side selection.
+- Added Tool/Drill selection per operation with a reusable tool library.
+- Simulator extended to display the new groove/pocket/notch operation families.
+- Machine Hub pushes its profile payload again after the dialog is visible, fixing the observed 0 CNC empty state.
+- Dialog preference keys moved to V2 to avoid stale HtmlDialog state from the previous build.

@@ -1,0 +1,19 @@
+{
+  "version": "5.6.40",
+  "feature": "FRONT_EDITOR_GENERATOR_PRO",
+  "checks": {
+    "front_ui_file": true,
+    "front_module_kind": true,
+    "apply_selected": true,
+    "apply_all_style": true,
+    "reset_front": true,
+    "geometry_engine": true,
+    "rounded_corners": true,
+    "chamfer_corners": true,
+    "inset_engine": true,
+    "cutlist_sync": true,
+    "main_button": true,
+    "shortcut_20mm": true,
+    "four_corners": true
+  }
+}

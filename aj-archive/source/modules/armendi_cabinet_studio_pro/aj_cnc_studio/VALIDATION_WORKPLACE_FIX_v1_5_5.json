@@ -1,0 +1,23 @@
+{
+  "version": "1.5.5",
+  "build": "AJ_CNC_WORKPLACE_RESOLVER_MACHINE_HUB_V155",
+  "checks": {
+    "workplace_resolver_present": true,
+    "nested_group_support": true,
+    "geometry_fallback": true,
+    "workplace_rows": true,
+    "focus_uses_workplace": true,
+    "machine_hub_present": true,
+    "cnc_callback_uses_machine_hub": true,
+    "cnc_does_not_call_saw_hub": true,
+    "cabinet_metric": true,
+    "cabinet_group_ui": true,
+    "cnc_machine_hub_button": true,
+    "machine_hub_ui_file": true,
+    "machine_hub_cnc_only": true,
+    "version_155": true,
+    "all_static": true
+  },
+  "passed": 15,
+  "total": 15
+}

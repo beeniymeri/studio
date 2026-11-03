@@ -1,0 +1,12 @@
+{
+  "version": "5.6.43",
+  "fix": "GOLA oven+microwave hard absolute height stack and microwave-only full-depth supports",
+  "oven_microwave_gola_variants_checked": 16,
+  "microwave_only_gola_variants_checked": 18,
+  "height_rule": {
+    "fixed": ["lower_front", "oven_zone", "microwave_zone", "appliance_supports"],
+    "delta_height_receivers": ["top_auto_front", "side_panels", "back", "top_position", "vertical_gola_profile"]
+  },
+  "microwave_support_depth_rule": "support depth equals current cabinet depth D",
+  "ruby_syntax": "ok"
+}

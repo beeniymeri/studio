@@ -1,0 +1,44 @@
+{
+  "version": "1.7.1",
+  "catalog_standard_count": 2979,
+  "catalog_gola_count": 2500,
+  "total_models": 5479,
+  "material_library": {
+    "folder_import": true,
+    "recursive_jpg_jpeg_png": true,
+    "default_folder": "Ngjyrat bazë",
+    "default_material_count": 10,
+    "roles": ["body", "front", "back", "plinth", "filler", "gola"]
+  },
+  "plinth": {
+    "editable_thickness_mm": true,
+    "range_mm": [3, 40],
+    "default_mm": 18
+  },
+  "nesting": {
+    "industrial_grouping": "substrate + SketchUp material/color + thickness",
+    "auto_maximum": true,
+    "strategies_tested": ["bssf", "baf", "blsf"],
+    "sheet_orientations_tested": 2,
+    "grain_lock": true,
+    "kerf": true,
+    "trim": true,
+    "auto_material_sheet": true
+  },
+  "automatic_edge": {
+    "project_wide": true,
+    "fronts": "4 sides",
+    "sides_dividers": "front edge",
+    "shelves_top_bottom": "front edge",
+    "back": "none"
+  },
+  "checks": {
+    "ruby_syntax": "OK",
+    "javascript_syntax": "OK",
+    "callbacks_missing": 0,
+    "json_errors": 0,
+    "duplicate_html_ids": 0,
+    "default_material_assets": 10,
+    "nesting_smoke_test": "18 parts -> 2 sheets, 0 overflow"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": "1.8.30",
+  "features": [
+    "Per-zone W/H/D labels in CAD preview",
+    "Active zone W/H/D summary",
+    "Printable PDF report with CAD SVG view and zone/element dimension tables"
+  ],
+  "checks": {
+    "ruby_syntax_wardrobe_designer_pro": "passed",
+    "ruby_syntax_main": "passed",
+    "embedded_javascript_node_check": "passed",
+    "archive_integrity": "passed",
+    "all_ruby_files_syntax": "passed"
+  },
+  "limitations": [
+    "Not runtime-tested inside SketchUp",
+    "PDF is produced via print dialog and Save as PDF, not direct PDF export"
+  ]
+}

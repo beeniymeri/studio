@@ -1,0 +1,17 @@
+{
+  "version": "5.6.66",
+  "build_date": "2026-09-06",
+  "changes": [
+    "Nesting report lambda arity fix",
+    "A3 Shop Drawing panel-by-panel",
+    "One cabinet per A3 page",
+    "Flat panel drawings with dimensions/ABS/barcode",
+    "Clean orthographic/isometric/exploded technical views"
+  ],
+  "preserved": [
+    "4-direction hinge opening",
+    "Code 128 production labels",
+    "BARCODE_MAP.csv",
+    "Machine export barcode fields"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "version": "1.8.34",
+  "ruby_syntax": "passed for wardrobe_designer_pro.rb and main.rb",
+  "archive_integrity": "pending packaging check",
+  "sketchup_runtime_test": "not performed",
+  "pdf_print_test": "not performed in SketchUp",
+  "drawer_geometry_test": "not performed in SketchUp"
+}

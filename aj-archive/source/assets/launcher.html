@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AJ STUDIO PRO</title>
+<style>
+:root{--bg:#080b10;--panel:#141a22;--line:rgba(255,255,255,.075);--text:#f4f6f9;--muted:#99a4b3;--gold:#eab140;--gold2:#ffe29a;--ok:#70db9b;--bad:#ff6975;--cyan:#16d3ee;--teal:#26d2aa}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Segoe UI,Inter,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 18% -10%,#242b36 0,#11161e 35%,#080b10 70%);overflow:hidden}
+body:before{content:"";position:fixed;inset:-70%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 75%,rgba(255,57,117,.035) 78%,rgba(58,204,255,.04) 81%,rgba(234,177,64,.055) 84%,transparent 88%);animation:ambient 15s linear infinite}@keyframes ambient{to{transform:rotate(360deg)}}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto;position:relative;z-index:1}header{padding:15px 20px 12px;border-bottom:1px solid var(--line);background:rgba(8,11,16,.82);backdrop-filter:blur(14px)}
+.top{display:flex;align-items:center;gap:14px}.logo{width:54px;height:54px;filter:drop-shadow(0 8px 18px rgba(234,177,64,.22));transition:.2s}.logo:hover{transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 8px 23px rgba(234,177,64,.42))}.brand{min-width:0}.brand h1{margin:0;font-size:23px;letter-spacing:.09em}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}.pill{margin-left:auto;padding:8px 11px;border:1px solid rgba(234,177,64,.38);border-radius:999px;background:rgba(234,177,64,.07);color:var(--gold2);font-size:11px;font-weight:800;white-space:nowrap}.actionsTop{display:flex;gap:7px;margin-left:8px}.mini{height:34px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:#141a22;color:#dce2ea;cursor:pointer}.mini:hover{border-color:rgba(234,177,64,.38);color:var(--gold2);transform:translateY(-1px)}
+.controls{display:grid;grid-template-columns:minmax(250px,1fr) auto;gap:12px;margin-top:12px}.search{position:relative}.search input{width:100%;height:40px;padding:0 14px 0 38px;border-radius:11px;border:1px solid var(--line);background:#0c1117;color:var(--text);outline:none}.search input:focus{border-color:rgba(234,177,64,.38);box-shadow:0 0 0 3px rgba(234,177,64,.055)}.search:before{content:"⌕";position:absolute;left:13px;top:6px;font-size:23px;color:#7e8997}.count{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:11px;background:#0d1218}
+main{min-height:0;display:grid;grid-template-columns:210px 1fr}.side{min-height:0;border-right:1px solid var(--line);background:rgba(11,15,21,.7);padding:13px 10px;overflow:auto}.sideTitle{padding:0 8px 8px;color:#737e8c;font-size:10px;text-transform:uppercase;letter-spacing:.12em}.filter{width:100%;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px 10px;margin:2px 0;border:1px solid transparent;border-radius:9px;background:transparent;color:#c9d0da;text-align:left;cursor:pointer;font-size:12px}.filter span:last-child{font-size:10px;color:#6e7987}.filter:hover{background:#141a22}.filter.active{background:linear-gradient(90deg,rgba(234,177,64,.12),rgba(234,177,64,.025));border-color:rgba(234,177,64,.22);color:var(--gold2)}
+.content{min-width:0;min-height:0;padding:14px 16px 92px;overflow:auto}.licenseStrip{display:grid;grid-template-columns:1.05fr 1.15fr 1.35fr 1.25fr;gap:1px;margin-bottom:14px;padding:1px;border:1px solid rgba(112,219,155,.15);border-radius:13px;background:rgba(255,255,255,.035);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}.licItem{min-width:0;display:flex;align-items:center;gap:9px;padding:11px 12px;background:linear-gradient(180deg,rgba(20,29,38,.98),rgba(13,20,27,.98));font-size:11px}.licItem .ico{font-size:17px;color:#9fb2c5}.licItem .label{color:#8996a5}.licItem strong{color:#f4f7fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.licState .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 14px rgba(112,219,155,.8);flex:0 0 auto}.licState strong{color:#9ef0bc}.licenseStrip.invalid{border-color:rgba(255,105,117,.22)}.licenseStrip.invalid .licState .dot{background:var(--bad);box-shadow:0 0 14px rgba(255,105,117,.75)}.licenseStrip.invalid .licState strong{color:#ff9ba4}
+.section{margin-bottom:18px}.section h2{display:flex;align-items:center;gap:9px;margin:0 0 9px;font-size:12px;color:#dce2e9;letter-spacing:.035em}.section h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}.grid{display:grid;grid-template-columns:repeat(5,minmax(115px,1fr));gap:9px}.tool{position:relative;min-height:104px;padding:12px 9px 10px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(27,34,44,.98),rgba(15,20,27,.98));color:var(--text);cursor:pointer;text-align:center;overflow:hidden;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,filter .16s ease}.tool:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% -5%,rgba(22,211,238,.14),transparent 45%);opacity:0;transition:.16s}.tool:hover{transform:translateY(-4px) scale(1.035);border-color:rgba(22,211,238,.48);box-shadow:0 14px 28px rgba(0,0,0,.38),0 0 24px rgba(22,211,238,.08);filter:brightness(1.06)}.tool:hover:before{opacity:1}.tool img{position:relative;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(0,0,0,.35));transition:transform .16s,filter .16s}.tool:hover img{transform:scale(1.19) rotate(-1.2deg);filter:drop-shadow(0 8px 15px rgba(22,211,238,.32)) brightness(1.12)}.tool strong{position:relative;display:block;margin-top:6px;font-size:11px;line-height:1.2}.tool small{position:relative;display:block;margin-top:4px;color:#7f8997;font-size:9.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tool:hover strong{color:#b8f7ff}.tool .hint{position:absolute;left:8px;right:8px;bottom:7px;opacity:0;transform:translateY(4px);transition:.16s;color:#b9c2ce;font-size:9px;background:#080b10e8;border:1px solid rgba(22,211,238,.18);border-radius:7px;padding:5px 6px;pointer-events:none}.tool:hover .hint{opacity:1;transform:translateY(0)}
+footer{position:absolute;left:0;right:0;bottom:0;background:rgba(7,10,14,.97);border-top:1px solid rgba(234,177,64,.18);box-shadow:0 -10px 30px rgba(0,0,0,.22)}.progressWrap{padding:8px 14px 7px}.progressLine{height:6px;border-radius:100px;background:#20262f;overflow:hidden;position:relative}.progressFill{height:100%;width:0;position:relative;background:linear-gradient(90deg,#178cff,#16d3ee,#26d2aa,#9fed55,#efb541,#ff8d38,#ec5dc9,#9a6dff);background-size:280% 100%;animation:rgbflow 1.55s linear infinite;transition:width .18s ease;box-shadow:0 0 18px rgba(22,211,238,.34)}@keyframes rgbflow{to{background-position:280% 0}}.progressWrap.error .progressFill{background:linear-gradient(90deg,#a72c3d,#ff6975)}.progressText{display:flex;justify-content:space-between;margin-top:5px;color:#828d9a;font-size:10px}.marquee{height:29px;overflow:hidden;border-top:1px solid rgba(255,255,255,.035);display:flex;align-items:center}.marquee span{display:inline-block;white-space:nowrap;padding-left:100%;animation:marquee 20s linear infinite;color:#c7cfd9;font-size:10px;font-weight:600;letter-spacing:.04em}.marquee b{color:var(--gold2)}@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}.empty{padding:38px;text-align:center;color:#7e8997;border:1px dashed var(--line);border-radius:14px}
+@media(max-width:1150px){.grid{grid-template-columns:repeat(4,minmax(110px,1fr))}.licenseStrip{grid-template-columns:1fr 1fr}}@media(max-width:940px){main{grid-template-columns:170px 1fr}.grid{grid-template-columns:repeat(3,minmax(105px,1fr))}.pill{display:none}}@media(max-width:720px){main{grid-template-columns:1fr}.side{display:none}.grid{grid-template-columns:repeat(2,minmax(120px,1fr))}.actionsTop{display:none}.licenseStrip{grid-template-columns:1fr}}
+</style>
+
+<style id="aj-unified-anthracite-theme-v123">
+:root{
+  --bg:#1f2329 !important;
+  --card:#262b33 !important;
+  --soft:#20252c !important;
+  --panel:#262b33 !important;
+  --text:#f5f7fa !important;
+  --muted:#d5c28a !important;
+  --line:#454b54 !important;
+  --navy:#232830 !important;
+  --navy2:#2a3038 !important;
+  --blue:#c7a54a !important;
+  --teal:#b8932e !important;
+  --danger:#b74b4b !important;
+  --gold:#d4af37 !important;
+  --gold2:#e6c768 !important;
+}
+html,body{background:#1f2329 !important;color:#f5f7fa !important;}
+body,main,section,aside,header,footer,.page,.pad,.content,.side,.sidebar,.main,.mainPanel,.panel,.pane,.window,.dialog,.sheet,.tabcontent,.workspace,.editor,.editorWrap,.card,.stat,.metric,.tile,.tool,.module-card,.box,.group,.section,.preview,.tablewrap,.nestSheetCard,.reqMini,.userMat,.smartPreview,.workflowBanner,.sketchupbox,.empty,.msg,.licItem,.filter,.tab.active,.tabs,.tabbar,.tab-content,.note,.technical{background:#262b33 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+header,footer,.toolbar,.topbar,.titlebar,.brandbar,.statusbar,.controls,.head{background:#232830 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+.tabs,.tabbar,.subtabs{background:#232830 !important;border-color:#454b54 !important;}
+.tab,.filter,.badge,.familyTag,.pill,.count,.chip,.licItem .label,.muted,small,.small,label,.footer,.meta,.sub,.help,.hint,.note,.nestSheetMeta,.progressText,.msg{color:#d5c28a !important;}
+.tab.active,.filter.active,.btn.primary,.btn.navy,.tb,.titlebar h2,.stat b,.metric b,.reqMini b,.groupHead,.nestSheetTitle b,strong,b,.brand .title,.tool strong,.section h2{color:#f5f7fa !important;}
+button,.btn,.tb,.mini,.action,.tool,.filter,.tab{background:#303640 !important;color:#f5f7fa !important;border:1px solid #555c66 !important;}
+button:hover,.btn:hover,.tb:hover,.mini:hover,.action:hover,.tool:hover,.filter:hover,.tab:hover{background:#393f49 !important;border-color:#d4af37 !important;}
+.gold,.btn.success,.btn.primary,.primary,.success,.ok,.accent{background:linear-gradient(180deg,#d6b34d,#b58f2b) !important;color:#171717 !important;border-color:#e7ca75 !important;}
+input,select,textarea{background:#1a1e24 !important;color:#ffffff !important;border:1px solid #5a616b !important;}
+input::placeholder,textarea::placeholder{color:#cdbb86 !important;opacity:1 !important;}
+input:focus,select:focus,textarea:focus{outline:none !important;border-color:#d4af37 !important;box-shadow:0 0 0 1px rgba(212,175,55,.25) !important;}
+table,thead,tbody,tr,td,th{border-color:#4c525c !important;}
+table{background:#262b33 !important;color:#f5f7fa !important;}
+th{background:#232830 !important;color:#ffffff !important;}
+td{background:#262b33 !important;color:#f5f7fa !important;}
+tr:nth-child(even) td{background:#2a2f37 !important;}
+tr:hover td,tr.selected td{background:#343943 !important;}
+svg text{fill:#f5f7fa !important;}
+</style>
+
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="top">
+    <img class="logo" src="icons/launcher_64.png" alt="AJ">
+    <div class="brand"><h1>AJ STUDIO PRO</h1><p>Professional Design & Production Suite</p></div>
+    <div class="pill">v1.1.1 • AJ UNIFIED DESIGN SYSTEM</div>
+    <div class="actionsTop"><button class="mini" onclick="sketchup.status()">Status</button><button class="mini" onclick="sketchup.about()">Rreth</button></div>
+  </div>
+  <div class="controls">
+    <div class="search"><input id="search" placeholder="Kërko funksion, p.sh. GOLA, CNC, Nesting, Mur, Ofertë…" autocomplete="off"></div>
+    <div id="count" class="count">0 funksione</div>
+  </div>
+</header>
+<main>
+  <aside class="side"><div class="sideTitle">Modulet / grupet</div><div id="filters"></div></aside>
+  <section class="content">
+    <div id="licenseStrip" class="licenseStrip">
+      <div class="licItem licState"><span class="dot"></span><div><div class="label">Statusi i plugin-it</div><strong id="licState">Duke kontrolluar…</strong></div></div>
+      <div class="licItem"><span class="ico">🔑</span><div><div class="label">Licenca</div><strong id="licType">—</strong></div></div>
+      <div class="licItem"><span class="ico">◉</span><div><div class="label">Klienti</div><strong id="licCustomer">—</strong></div></div>
+      <div class="licItem"><span class="ico">▣</span><div><div class="label">Data e licensimit</div><strong id="licDate">—</strong></div></div>
+    </div>
+    <div id="sections"></div>
+  </section>
+</main>
+<footer>
+  <div id="progressWrap" class="progressWrap"><div class="progressLine"><div id="progressFill" class="progressFill"></div></div><div class="progressText"><span id="progressLabel">Gati</span><span id="progressPct">0%</span></div></div>
+  <div class="marquee"><span><b>AJ STUDIO PRO v1.1.1</b> &nbsp;•&nbsp; Krijuar nga Armend Jetishi &nbsp;•&nbsp; Ferizaj, Kosovë &nbsp;•&nbsp; +38348222271 &nbsp;•&nbsp; armend.jetishi1@gmail.com &nbsp;•&nbsp; Cabinet Studio • Floor Studio • Wall Decor • Worktop • Component Controller • Lavaman • Architect • Wall Layout • Project & Offer &nbsp;•&nbsp;</span></div>
+</footer>
+</div>
+<script>
+window.AJStudio={
+  actions:[],status:{},license:{},group:'Të gjitha',query:'',
+  bootstrap(actions,status,license){this.actions=actions||[];this.status=status||{};this.license=license||{};this.renderLicense();this.buildFilters();this.render()},
+  renderLicense(){const l=this.license||{},ok=!!l.valid,box=document.getElementById('licenseStrip');box.classList.toggle('invalid',!ok);document.getElementById('licState').textContent=ok?'Aktiv':'Jo aktiv';document.getElementById('licType').textContent=l.type_label||'—';document.getElementById('licCustomer').textContent=l.customer||'—';document.getElementById('licDate').textContent=l.activated_at||'—';if(l.error)box.title=l.error},
+  buildFilters(){const groups=['Të gjitha',...new Set(this.actions.map(a=>a.group))];const box=document.getElementById('filters');box.innerHTML='';groups.forEach(g=>{const b=document.createElement('button');b.className='filter'+(g===this.group?' active':'');const n=g==='Të gjitha'?this.actions.length:this.actions.filter(a=>a.group===g).length;b.innerHTML=`<span>${g}</span><span>${n}</span>`;b.onclick=()=>{this.group=g;this.buildFilters();this.render()};box.appendChild(b)})},
+  render(){const q=this.query.trim().toLowerCase();const filtered=this.actions.filter(a=>(this.group==='Të gjitha'||a.group===this.group)&&(!q||(a.title+' '+a.desc+' '+a.group).toLowerCase().includes(q)));document.getElementById('count').textContent=filtered.length+' funksione';const host=document.getElementById('sections');host.innerHTML='';if(!filtered.length){host.innerHTML='<div class="empty">Nuk u gjet asnjë funksion me këtë kërkim.</div>';return}const groups=[...new Set(filtered.map(a=>a.group))];groups.forEach(g=>{const items=filtered.filter(a=>a.group===g);const sec=document.createElement('div');sec.className='section';sec.innerHTML=`<h2>${g} <span style="color:#6f7a88;font-weight:400">(${items.length})</span></h2><div class="grid"></div>`;const grid=sec.querySelector('.grid');items.forEach(a=>{const b=document.createElement('button');b.className='tool';b.title=a.title+' — '+a.desc;b.onclick=()=>{this.progress({text:'Duke nisur '+a.title+'…',percent:10,error:false});sketchup.runAction(a.key)};b.innerHTML=`<img src="themed_icons/${a.key}_48.png" onerror="this.src='${a.icon}'"><strong>${a.title}</strong><small>${a.desc}</small><span class="hint">${a.desc}</span>`;grid.appendChild(b)});host.appendChild(sec)})},
+  progress(s){const wrap=document.getElementById('progressWrap');wrap.classList.toggle('error',!!s.error);const p=Math.max(0,Math.min(100,Number(s.percent)||0));document.getElementById('progressFill').style.width=p+'%';document.getElementById('progressLabel').textContent=s.text||'';document.getElementById('progressPct').textContent=p+'%'}
+};
+document.getElementById('search').addEventListener('input',e=>{AJStudio.query=e.target.value;AJStudio.render()});document.addEventListener('DOMContentLoaded',()=>sketchup.ready());
+</script>
+</body>
+</html>

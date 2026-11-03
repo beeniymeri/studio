@@ -1,0 +1,12 @@
+{
+  "version": "3.1.1",
+  "ruby_syntax": "OK",
+  "fix": "GOLA L cross-section rotated 180 degrees; upper arm down and door-side return moved to opposite side",
+  "profiles": [
+    "AJ L Classic",
+    "AJ L Slim",
+    "AJ L Deep"
+  ],
+  "preview_updated": true,
+  "other_systems_untouched": true
+}

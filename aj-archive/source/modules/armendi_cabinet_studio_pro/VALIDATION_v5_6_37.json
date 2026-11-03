@@ -1,0 +1,16 @@
+{
+  "version": "5.6.37",
+  "feature": "UNIFIED_EDITOR_PARITY_STANDARD_GOLA",
+  "gola_items_checked": 4500,
+  "missing_source_code_mappings": 0,
+  "gola_variants_with_canonical_appliance_zones": 72,
+  "target_G25_OM_560_WHITE": {
+    "source_code": "OM-560",
+    "oven_mm": 585,
+    "microwave_mm": 380,
+    "lower_front_mm": 645,
+    "top_front_mm": 467
+  },
+  "ui_source_specific_branches_removed_from_module_editor": true,
+  "runtime_sketchup_tested": false
+}

@@ -1,0 +1,16 @@
+{
+  "product": "AJ STUDIO PRO / GARDEROBA PRO",
+  "version": "1.8.41",
+  "feature": "layout_clear_gap_dimensions_editable",
+  "ruby_syntax": "passed",
+  "embedded_javascript_syntax": "passed",
+  "rbz_integrity": "passed",
+  "live_sketchup_runtime": "not_tested",
+  "features": [
+    "clear distance from bay bottom to first shelf",
+    "clear distance between consecutive shelves",
+    "clear distance from last shelf to bay top",
+    "click-to-edit gap dimensions in millimeters",
+    "prevent negative gap and shelf overlap"
+  ]
+}

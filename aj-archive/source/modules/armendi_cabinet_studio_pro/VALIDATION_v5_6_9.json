@@ -1,0 +1,16 @@
+{
+  "version": "5.6.9",
+  "feature": "DEDICATED_TOP_BOTTOM_STRUCTURE_EDITOR_SAFE",
+  "changes": [
+    "Dedicated Tavan/Fund HtmlDialog separate from CAD Editor",
+    "Manual selection of left side, right side, top and bottom panels",
+    "Root made unique before child resolution",
+    "No full-cabinet scale",
+    "Between/outside rules keep the stored external structural envelope",
+    "Top/bottom depth and thickness preserved",
+    "Side height changes only by top/bottom thickness when outside mode is selected",
+    "Quick Editor, Extensions menu, context menu and toolbar entry added"
+  ],
+  "runtime_sketchup_tested": false,
+  "note": "Static validation only; test real SketchUp transforms on a project copy."
+}

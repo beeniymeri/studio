@@ -1,0 +1,23 @@
+{
+  "version": "5.6.28",
+  "fix": "STRUCTURE_ONE_EDGE_ONE_ACTION",
+  "video_reviewed": "23333333.webm",
+  "rules": [
+    "bottom apply does not require or transform top",
+    "top apply does not require or transform bottom",
+    "bottom preserves both side upper edges",
+    "top preserves both side lower edges",
+    "traverse remains width-only",
+    "door/back are not transformed"
+  ],
+  "math_regression": {
+    "scenarios": 4,
+    "errors": 0,
+    "sequence": [
+      "bottom between preserves top",
+      "top between preserves bottom",
+      "bottom outside preserves top",
+      "top outside preserves bottom"
+    ]
+  }
+}

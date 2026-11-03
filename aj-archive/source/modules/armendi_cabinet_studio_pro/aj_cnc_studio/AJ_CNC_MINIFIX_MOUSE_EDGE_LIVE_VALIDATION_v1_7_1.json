@@ -1,0 +1,24 @@
+{
+  "version": "1.7.1",
+  "build": "AJ CNC Minifix Mouse Edge Live Fix",
+  "timestamp_utc": "2026-09-18T11:34:49.111450+00:00",
+  "checks": {
+    "ruby_files": 57,
+    "ruby_syntax_failures": 0,
+    "javascript_syntax": "PASS",
+    "duplicate_html_ids": 0,
+    "physical_row_entity_resolver": "PASS",
+    "entity_pid_payload_and_selection": "PASS",
+    "repeated_code_panel_selection": "PASS",
+    "registry_unique_key_and_legacy_migration": "PASS",
+    "minifix_three_role_persistence_check": "PASS",
+    "mouse_result_immediate_ui_merge": "PASS",
+    "edge_detail_2d": "PASS",
+    "horizontal_edge_bore_live_3d": "PASS"
+  },
+  "runtime_not_verified": [
+    "SketchUp UI::HtmlDialog runtime",
+    "real cabinet save/reload",
+    "physical CNC postprocessor output"
+  ]
+}

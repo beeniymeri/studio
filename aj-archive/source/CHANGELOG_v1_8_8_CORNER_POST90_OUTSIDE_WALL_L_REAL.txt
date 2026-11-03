@@ -1,0 +1,5 @@
+AJ STUDIO PRO v1.8.8
+- CornerPost90 moved OUTSIDE the carcass, joined to the existing corner post at 90 degrees.
+- Rebuilt all 8 AJ-KËND MURI — L PRO templates as real wall L cabinets.
+- Wall L arm panel depth = 330 mm; footprints 600/650/700/800, left/right.
+- Wall models contain real Side/Bottom/Top/Shelf/Back/2 Front parts and are indexed in Component Finder.

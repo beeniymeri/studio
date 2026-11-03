@@ -1,0 +1,135 @@
+{
+  "version": "5.6.3",
+  "feature": "COLUMN_STACK_LINK_SAFE",
+  "templates_tested": 12,
+  "scenarios_tested": 36,
+  "failed": 0,
+  "invariants": [
+    "lower front delta == appliance stack delta",
+    "bottom oven support moves with stack",
+    "top front compensates 1:1 from its bottom edge",
+    "cabinet total height/top edge unchanged"
+  ],
+  "sample_cases": [
+    {
+      "template": "OV-TALL-600.json",
+      "delta_mm": 70.0,
+      "ok": true,
+      "base_before": 650.0,
+      "base_after": 720.0,
+      "lower_front_before": 645.0,
+      "lower_front_after": 715.0,
+      "top_front_before": 850.0,
+      "top_front_after": 780.0,
+      "support_count": 2
+    },
+    {
+      "template": "OV-TALL-600.json",
+      "delta_mm": 30.0,
+      "ok": true,
+      "base_before": 650.0,
+      "base_after": 680.0,
+      "lower_front_before": 645.0,
+      "lower_front_after": 675.0,
+      "top_front_before": 850.0,
+      "top_front_after": 820.0,
+      "support_count": 2
+    },
+    {
+      "template": "OV-TALL-600.json",
+      "delta_mm": -40.0,
+      "ok": true,
+      "base_before": 650.0,
+      "base_after": 610.0,
+      "lower_front_before": 645.0,
+      "lower_front_after": 605.0,
+      "top_front_before": 850.0,
+      "top_front_after": 890.0,
+      "support_count": 2
+    },
+    {
+      "template": "MW-45-TALL-600.json",
+      "delta_mm": 70.0,
+      "ok": true,
+      "base_before": 1000.0,
+      "base_after": 1070.0,
+      "lower_front_before": 995.0,
+      "lower_front_after": 1065.0,
+      "top_front_before": 640.0,
+      "top_front_after": 570.0,
+      "support_count": 2
+    },
+    {
+      "template": "MW-45-TALL-600.json",
+      "delta_mm": 30.0,
+      "ok": true,
+      "base_before": 1000.0,
+      "base_after": 1030.0,
+      "lower_front_before": 995.0,
+      "lower_front_after": 1025.0,
+      "top_front_before": 640.0,
+      "top_front_after": 610.0,
+      "support_count": 2
+    },
+    {
+      "template": "MW-45-TALL-600.json",
+      "delta_mm": -40.0,
+      "ok": true,
+      "base_before": 1000.0,
+      "base_after": 960.0,
+      "lower_front_before": 995.0,
+      "lower_front_after": 955.0,
+      "top_front_before": 640.0,
+      "top_front_after": 680.0,
+      "support_count": 2
+    },
+    {
+      "template": "MW-38-TALL-600.json",
+      "delta_mm": 70.0,
+      "ok": true,
+      "base_before": 1100.0,
+      "base_after": 1170.0,
+      "lower_front_before": 1095.0,
+      "lower_front_after": 1165.0,
+      "top_front_before": 615.0,
+      "top_front_after": 545.0,
+      "support_count": 2
+    },
+    {
+      "template": "MW-38-TALL-600.json",
+      "delta_mm": 30.0,
+      "ok": true,
+      "base_before": 1100.0,
+      "base_after": 1130.0,
+      "lower_front_before": 1095.0,
+      "lower_front_after": 1125.0,
+      "top_front_before": 615.0,
+      "top_front_after": 585.0,
+      "support_count": 2
+    },
+    {
+      "template": "MW-38-TALL-600.json",
+      "delta_mm": -40.0,
+      "ok": true,
+      "base_before": 1100.0,
+      "base_after": 1060.0,
+      "lower_front_before": 1095.0,
+      "lower_front_after": 1055.0,
+      "top_front_before": 615.0,
+      "top_front_after": 655.0,
+      "support_count": 2
+    },
+    {
+      "template": "OM-650.json",
+      "delta_mm": 70.0,
+      "ok": true,
+      "base_before": 650.0,
+      "base_after": 720.0,
+      "lower_front_before": 645.0,
+      "lower_front_after": 715.0,
+      "top_front_before": 467.0,
+      "top_front_after": 397.0,
+      "support_count": 3
+    }
+  ]
+}

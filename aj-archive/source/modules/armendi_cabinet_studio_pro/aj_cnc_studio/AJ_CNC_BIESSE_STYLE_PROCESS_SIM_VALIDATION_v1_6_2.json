@@ -1,0 +1,56 @@
+{
+  "build": "1.6.2",
+  "scope": "CNC process planner + Biesse-style multi-bore live simulator",
+  "ruby_syntax": {
+    "files_checked": 57,
+    "pass": 57,
+    "fail": 0
+  },
+  "javascript_syntax": {
+    "blocks_checked": 1,
+    "pass": 1,
+    "fail": 0
+  },
+  "required_markers": {
+    "checked": 9,
+    "pass": 9
+  },
+  "simulation_logic_test": {
+    "exit_code": 0,
+    "output": [
+      "PASS 12 shelf holes become 3 cycles (5+5+2)",
+      "PASS gang counts are 5,5,2",
+      "PASS System32/shelf uses boring head on Biesse preset",
+      "PASS two hinge cups use one ATC tool group",
+      "PASS Minifix face holes use boring head",
+      "PASS BH10 without horizontal kit uses ATC/horizontal aggregate for edge holes",
+      "PASS optimized plan has four head/tool groups",
+      "PASS BH17L preset uses horizontal boring head for edge Minifix",
+      "PLAN [",
+      "  { op: 2, src: 'BORING_HEAD', tool: 'DRILL_15', n: 1 },",
+      "  { op: 2, src: 'BORING_HEAD', tool: 'DRILL_15', n: 1 },",
+      "  { op: 0, src: 'BORING_HEAD', tool: 'DRILL_5', n: 5 },",
+      "  { op: 0, src: 'BORING_HEAD', tool: 'DRILL_5', n: 5 },",
+      "  { op: 0, src: 'BORING_HEAD', tool: 'DRILL_5', n: 2 },",
+      "  { op: 1, src: 'ATC', tool: 'HINGE_35', n: 1 },",
+      "  { op: 1, src: 'ATC', tool: 'HINGE_35', n: 1 },",
+      "  { op: 3, src: 'HORIZONTAL_HEAD', tool: 'H_DRILL_8', n: 1 },",
+      "  { op: 3, src: 'HORIZONTAL_HEAD', tool: 'H_DRILL_8', n: 1 }",
+      "]"
+    ]
+  },
+  "verified_behaviors": [
+    "12 System32/shelf holes are planned as 5+5+2 cycles on Biesse BH10-style preset",
+    "same boring-head selection persists across compatible shelf-hole cycles",
+    "two hinge cups share one HINGE_35 ATC tool group",
+    "Minifix face holes are separated from Minifix edge holes",
+    "BH10 preset without horizontal kit routes edge drilling to ATC/horizontal aggregate simulation",
+    "BH17L-style preset routes edge drilling to horizontal head simulation",
+    "PLAY LIVE / PAUSE / STOP controls are present in the 3D simulator dock"
+  ],
+  "not_claimed": [
+    "physical CNC machine test",
+    "collision-certified digital twin",
+    "native controller postprocessor safety without machine/CAM verification"
+  ]
+}

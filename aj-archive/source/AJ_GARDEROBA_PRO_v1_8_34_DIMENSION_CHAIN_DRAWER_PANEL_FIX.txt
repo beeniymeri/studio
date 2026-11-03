@@ -1,0 +1,12 @@
+AJ STUDIO PRO v1.8.34 — Garderoba PRO dimension chain + drawer side panel correction
+
+Changes:
+- CAD front elevation draws dimension-chain annotations for top-level vertical bays and stacked horizontal zones.
+- Existing per-element labels retain editable ID and W/H/D dimension values; shelf/divider selection continues to open the quick editor.
+- PDF/print stylesheet explicitly forces a white carcass and visible technical linework/text for printing.
+- Drawer side-panel mode no longer subtracts panel thickness a second time from the inner drawer box width during model generation; module panels remain outside the drawer opening.
+
+Validation:
+- Ruby syntax checked for wardrobe_designer_pro.rb and main.rb.
+- RBZ archive integrity checked after packaging.
+- Not runtime-tested in SketchUp; verify CAD, PDF print preview and drawer model geometry in a duplicate project before production.

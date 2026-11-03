@@ -1,0 +1,23 @@
+AJ CNC MACHINING STUDIO PRO v1.6.1
+
+1. LIVE SIMULATOR CONTROLS
+- Added a large always-visible floating control dock in PANEL 3D: PLAY LIVE / PAUSE / STOP / STEP / speed.
+- Dock state shows current simulator stage and active tool.
+- PLAY continues to simulate ATC magazine -> tool pickup -> head move -> machining -> retract -> tool return -> HOME.
+
+2. POSTPROCESSOR LEARNING LAB
+- New third tab in CNC Machine Hub: POSTPROCESSOR LEARNING LAB.
+- Machine-specific sample library stored under the user's AJ_STUDIO_PRO data folder.
+- Import one real sample at a time from the machine or CAM software.
+- Samples are copied byte-for-byte and SHA256 hashed; they are never executed.
+- User labels each sample: vertical drill, horizontal drill, hinge, groove, pocket, contour, tool change, second setup, empty part, or postprocessor/config file.
+- Optional known values (X/Y/depth/diameter/tool/thickness) are searched in the sample to expose candidate lines.
+- Re-Learn compares 2+ comparable text samples and classifies line positions as STATIC or VARIABLE.
+- Coverage matrix reports required/covered/missing sample categories for the selected machine profile.
+- Validation statuses: DRAFT -> SAMPLE_PARSED -> STRUCTURE_VERIFIED -> CAM_VERIFIED -> MACHINE_TESTED.
+- CAM_VERIFIED and MACHINE_TESTED require operator confirmation and complete required coverage.
+- Native proprietary generation remains blocked until a real verified generator adapter exists. Samples alone do not create a safe native postprocessor.
+- Test Package button reuses the safe AJ CNC test-piece exporter for the selected machine/format.
+
+3. WORKFLOW
+SketchUp Workplace -> machining IR -> simulator -> Machine Profile -> Postprocessor Lab -> sample learning -> CAM verification -> physical test -> production adapter.

@@ -1,0 +1,38 @@
+{
+  "version": "5.6.20",
+  "feature": "CNC_SMART_UV_REAL_FRONT_FACE",
+  "ruby_files": 26,
+  "ruby_syntax_errors": 0,
+  "json_files": 8106,
+  "json_parse_errors": 0,
+  "inline_js_blocks": 11,
+  "javascript_syntax_errors": 0,
+  "cnc_models": 200,
+  "unique_model_codes": 200,
+  "model_199": {
+    "code": "199",
+    "name": "Vija CNC Vertikale të Dendura",
+    "family": "Vija CNC",
+    "description": "Kanale vertikale të frezuara si modeli i fotos",
+    "frames": [],
+    "splits": [],
+    "motifs": [
+      [
+        "flutes_v",
+        27,
+        8,
+        1.8,
+        1.2
+      ]
+    ]
+  },
+  "engine_checks": [
+    "real face UV basis instead of assumed local XYZ",
+    "nested group/component face traversal",
+    "frontmost broad face selection in cabinet coordinates",
+    "groove points lie exactly on detected face plane",
+    "pushpull direction derived from detected outward normal",
+    "no blind pushpull if groove face is not created"
+  ],
+  "runtime_note": "SketchUp runtime unavailable in this environment; final physical pushpull requires in-SketchUp test."
+}

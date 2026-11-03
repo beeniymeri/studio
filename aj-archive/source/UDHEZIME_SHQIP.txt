@@ -1,0 +1,15 @@
+AJ CLICK CHANGE 2 SHQIP – v1.1
+
+- Ikonat e panelit jane ikonat origjinale, te lidhura me kategorite perkatese.
+- Vetem 1 toolbar i kesaj shtese; kategorite e tjera jane te Extensions > AJ Click Change 2 – Shqip.
+- Nderrimi i komponentit te selektuar ndodh direkt, pa pyetje Po/Jo.
+- Klikimet e perseritura te se njejtes komande zgjedhin variantin pasues.
+
+SHUME E RENDESISHME PER DY PANELAT:
+1. SketchUp > Extensions > Extension Manager.
+2. Çaktivizo Click-Change 2 origjinal (TNT_ClickChange2), nese e ke ende aktiv.
+3. Mbaj te aktiv vetem AJ Click Change 2 – Shqip.
+4. Mbyll SketchUp dhe hape perseri.
+5. Nese shfaqet edhe toolbar i vjeter AJ nga versioni i kaluar, çaktivizoje nga View > Toolbars (Windows).
+
+Kujdes: nuk eshte testuar brenda SketchUp. Perdor Undo nese duhet te kthesh nje zevendesim.

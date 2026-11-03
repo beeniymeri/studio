@@ -1,0 +1,11 @@
+AJ STUDIO PRO v1.8.9 — WALL L FOLDING / COMPONENT FINDER REAL FAMILY
+
+- Added a real Component Finder category: AJ-KËND MURI — L PALOSËS.
+- 8 new parametric wall-corner folding cabinets:
+  600, 650, 700, 800 mm × left/right.
+- Same two-leaf / 180° folding-door concept as the lower CORNER-RLINE family.
+- Wall cabinet height 720 mm and real arm depth 330 mm.
+- Explicit AJ-CORNER-BIFOLD-180 hardware retained in each model.
+- Added all 8 models to Corner Editor PRO as WALL/FOLD presets.
+- Corrected metadata on the previous WALL-CORNER-L family (arm depth and handedness).
+- No user SKP reference file embedded.

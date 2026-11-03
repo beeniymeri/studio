@@ -1,0 +1,19 @@
+{
+  "version": "5.6.60",
+  "feature": "Physical Material Nesting Merge Fix",
+  "rules": [
+    "same canonical SketchUp material + same finish/texture + same thickness => one nesting group",
+    "role suffixes Bottom/Top/Shelf/Divider/Front/Back/Side do not split sheets",
+    "different real material families/names remain separate",
+    "different thickness remains separate"
+  ],
+  "synthetic_examples": {
+    "AJ_Iverpllak melamin_Bardhë W1000_Bottom": "iverpllak melamin bardhë w1000",
+    "AJ_Iverpllak melamin_Bardhë W1000_Shelf": "iverpllak melamin bardhë w1000",
+    "AJ_MDF_Bardhë mat_Front": "mdf bardhë mat",
+    "AJ_HDF_Bardhë_Back": "hdf bardhë"
+  },
+  "ruby_files_syntax_checked": 27,
+  "inline_javascript_syntax_checked": true,
+  "quick_editor_changed": false
+}

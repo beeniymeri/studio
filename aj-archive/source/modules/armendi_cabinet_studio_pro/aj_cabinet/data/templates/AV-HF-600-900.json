@@ -1,0 +1,2008 @@
+{
+  "code": "AV-HF-600-900",
+  "category": "AVENTOS — HF top / 2 fronte",
+  "name": "Korpus muri 600 × 900 — AVENTOS HF top / 2 fronte",
+  "description": "Korpus muri me Blum AVENTOS HF top: dy fronte bi-fold të lidhura që palosen dhe hapen bashkë. Fronti i poshtëm dhe i sipërm mbeten pjesë të veçanta në BOM/editor.",
+  "cabinet_type": "Korpus muri AVENTOS HF — dy fronte",
+  "spec": {
+    "cabinet_type": "Korpus muri AVENTOS HF — dy fronte",
+    "name": "Korpus muri 600 × 900 — AVENTOS HF top / 2 fronte",
+    "width_mm": 600.0,
+    "height_mm": 900.0,
+    "depth_mm": 320.0,
+    "material_thickness_mm": 18.0,
+    "front_thickness_mm": 18.0,
+    "back_thickness_mm": 4.0,
+    "shelf_count": 1,
+    "shelf_clearance_mm": 1.0,
+    "divider_count": 0,
+    "bottom_mode": "Ndërmjet anëve",
+    "top_mode": "Tavan i plotë",
+    "top_placement": "Ndërmjet anëve",
+    "stretcher_depth_mm": 100.0,
+    "stretcher_count": 2,
+    "back_mode": "E jashtme",
+    "back_inset_mm": 10.0,
+    "groove_depth_mm": 8.0,
+    "groove_offset_mm": 10.0,
+    "leg_height_mm": 0.0,
+    "plinth_height_mm": 0.0,
+    "material": "Pllakë melamine",
+    "decor": "Bardhë W1000",
+    "grain": "Sipas gjatësisë",
+    "front_material": "MDF i veshur",
+    "front_decor": "Bardhë mat",
+    "front_grain": "Sipas gjatësisë",
+    "back_material": "HDF / material shpine",
+    "back_decor": "Bardhë",
+    "back_grain": "Sipas gjatësisë",
+    "body_edge": {
+      "front": "1 mm",
+      "back": "Pa bordurë",
+      "left": "0.4 mm",
+      "right": "0.4 mm"
+    },
+    "front_edge": {
+      "front": "1 mm",
+      "back": "1 mm",
+      "left": "1 mm",
+      "right": "1 mm"
+    },
+    "front_layout": {
+      "door_count": 1,
+      "horizontal_gap_mm": 3.0,
+      "vertical_gap_mm": 4.0,
+      "side_gap_mm": 2.0,
+      "top_gap_mm": 2.0,
+      "bottom_gap_mm": 2.0,
+      "overlay": true,
+      "opening": "AVENTOS HF — dy fronte hapen bashkë",
+      "zones": [
+        {
+          "kind": "Front HF poshtë",
+          "height_mm": 446.0,
+          "width_ratio": 1.0,
+          "locked": true,
+          "linked_group": "AVENTOS_HF_PAIR_1",
+          "pair_index": 1
+        },
+        {
+          "kind": "Front HF sipër",
+          "height_mm": 446.0,
+          "width_ratio": 1.0,
+          "locked": true,
+          "linked_group": "AVENTOS_HF_PAIR_1",
+          "pair_index": 2
+        }
+      ]
+    },
+    "gola": {
+      "enabled": false,
+      "profile_code": "GOLA-L-57",
+      "profile_name": "GOLA L horizontal",
+      "orientation": "Horizontal",
+      "technical_gap_mm": 57.0,
+      "profile_cut_deduction_mm": 4.0,
+      "color": "Alumin natyral"
+    },
+    "hinge": {
+      "enabled": false,
+      "cnc_enabled": false,
+      "preset_code": "AJ-CUSTOM",
+      "manufacturer": "Custom",
+      "model": "Menteshë e personalizuar",
+      "opening_angle_deg": 110.0,
+      "hinge_side": "Majtas",
+      "cup_diameter_mm": 35.0,
+      "cup_depth_mm": 0.0,
+      "cup_edge_distance_mm": 5.0,
+      "screw_spacing_mm": 0.0,
+      "screw_row_offset_mm": 0.0,
+      "screw_hole_diameter_mm": 0.0,
+      "screw_hole_depth_mm": 0.0,
+      "top_offset_mm": 100.0,
+      "bottom_offset_mm": 100.0,
+      "hinge_count": 0,
+      "custom_positions_mm": [],
+      "source_url": "",
+      "verified_source": false,
+      "note": "Pozicionet duhet të konfirmohen para eksportit CNC."
+    },
+    "drawer_system": {
+      "enabled": false,
+      "preset_code": "AJ-WOOD-BOX",
+      "manufacturer": "Custom",
+      "model": "Kuti druri me shina të zgjedhshme",
+      "construction": "Kuti druri",
+      "nominal_length_mm": 0.0,
+      "min_installed_depth_mm": 0.0,
+      "side_height_mm": 120.0,
+      "load_kg": 0.0,
+      "side_clearance_total_mm": 42.0,
+      "panel_thickness_mm": 16.0,
+      "bottom_thickness_mm": 4.0,
+      "depth_deduction_mm": 20.0,
+      "width_deduction_mm": 20.0,
+      "opening_system": "Soft-close",
+      "source_url": "",
+      "verified_source": false,
+      "verified_dimensions": false,
+      "note": "Dimensionet e kutisë duhet të konfirmohen me artikullin real."
+    },
+    "mechanisms": [
+      {
+        "preset_code": "BLUM-AVENTOS-HF",
+        "category": "Ngritës fronti",
+        "manufacturer": "Blum",
+        "model": "AVENTOS HF top",
+        "quantity": 1.0,
+        "unit": "set",
+        "application": "Dy fronte bi-fold të lidhura",
+        "min_width_mm": 0.0,
+        "max_width_mm": 1800.0,
+        "min_height_mm": 480.0,
+        "max_height_mm": 1200.0,
+        "min_depth_mm": 0.0,
+        "load_kg": 0.0,
+        "opening_type": "Dy fronte palosen dhe ngrihen bashkë",
+        "source_url": "https://www.blum.com/gb/en/products/liftsystems/aventos-hf-top/programme/",
+        "verified_source": true,
+        "verified_dimensions": false,
+        "note": "Konfirmo lift mechanism, telescopic arm dhe fixing positions sipas peshës/dimensioneve me konfiguratorin Blum."
+      }
+    ],
+    "glass": {
+      "style": "Xham me kornizë",
+      "material": "Xham transparent",
+      "decor": "Transparent",
+      "thickness_mm": 4.0,
+      "frame_width_mm": 60.0,
+      "pane_overlap_mm": 8.0,
+      "pane_clearance_mm": 2.0,
+      "frame_material": "",
+      "frame_decor": "",
+      "safety_note": "Konfirmo llojin, temperimin dhe përpunimin e skajeve me furnitorin e xhamit."
+    },
+    "corner": {
+      "layout": "Standard drejtkëndor",
+      "handedness": "Djathtas",
+      "arm_depth_mm": 520.0,
+      "access_width_mm": 450.0,
+      "corner_post_width_mm": 70.0,
+      "front_leaf_a_mm": 0.0,
+      "front_leaf_b_mm": 0.0,
+      "source_url": "",
+      "verified_source": false,
+      "technical_note": ""
+    },
+    "appliances": [],
+    "filler_left_mm": 0.0,
+    "filler_right_mm": 0.0,
+    "end_panel_left": false,
+    "end_panel_right": false,
+    "end_panel_thickness_mm": 18.0,
+    "part_overrides": {},
+    "notes": "",
+    "aventos": {
+      "family": "HF",
+      "model": "AVENTOS HF top",
+      "front_mode": "BI_FOLD_TWO_PART",
+      "linked_fronts": 2,
+      "open_together": true,
+      "pair_gap_mm": 4.0,
+      "pair_group": "AVENTOS_HF_PAIR_1",
+      "behavior": "Dy fronte të vendosura vertikalisht palosen në nyjen qendrore dhe ngrihen si një sistem i vetëm."
+    }
+  },
+  "base_dims": [
+    600.0,
+    720.0,
+    320.0
+  ],
+  "boxes": [
+    {
+      "code": "P001-SIDE-L",
+      "label": "Ana majtas",
+      "role": "SideLeft",
+      "color": "#BFD7EA",
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "v": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          18.0,
+          0.0,
+          0.0
+        ],
+        [
+          18.0,
+          320.0,
+          0.0
+        ],
+        [
+          0.0,
+          320.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          720.0
+        ],
+        [
+          18.0,
+          0.0,
+          720.0
+        ],
+        [
+          18.0,
+          320.0,
+          720.0
+        ],
+        [
+          0.0,
+          320.0,
+          720.0
+        ]
+      ],
+      "dv": {
+        "w": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "h": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "d": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "code": "P001-SIDE-R",
+      "label": "Ana djathtas",
+      "role": "SideRight",
+      "color": "#A9C7DF",
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "v": [
+        [
+          582.0,
+          0.0,
+          0.0
+        ],
+        [
+          600.0,
+          0.0,
+          0.0
+        ],
+        [
+          600.0,
+          320.0,
+          0.0
+        ],
+        [
+          582.0,
+          320.0,
+          0.0
+        ],
+        [
+          582.0,
+          0.0,
+          720.0
+        ],
+        [
+          600.0,
+          0.0,
+          720.0
+        ],
+        [
+          600.0,
+          320.0,
+          720.0
+        ],
+        [
+          582.0,
+          320.0,
+          720.0
+        ]
+      ],
+      "dv": {
+        "w": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "h": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "d": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "code": "P001-BOTTOM",
+      "label": "Fundi",
+      "role": "Bottom",
+      "color": "#D8E6F3",
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "v": [
+        [
+          18.0,
+          0.0,
+          0.0
+        ],
+        [
+          582.0,
+          0.0,
+          0.0
+        ],
+        [
+          582.0,
+          320.0,
+          0.0
+        ],
+        [
+          18.0,
+          320.0,
+          0.0
+        ],
+        [
+          18.0,
+          0.0,
+          18.0
+        ],
+        [
+          582.0,
+          0.0,
+          18.0
+        ],
+        [
+          582.0,
+          320.0,
+          18.0
+        ],
+        [
+          18.0,
+          320.0,
+          18.0
+        ]
+      ],
+      "dv": {
+        "w": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "h": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "d": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "code": "P001-TOP",
+      "label": "Tavani",
+      "role": "Top",
+      "color": "#DCEAF5",
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "v": [
+        [
+          18.0,
+          0.0,
+          702.0
+        ],
+        [
+          582.0,
+          0.0,
+          702.0
+        ],
+        [
+          582.0,
+          320.0,
+          702.0
+        ],
+        [
+          18.0,
+          320.0,
+          702.0
+        ],
+        [
+          18.0,
+          0.0,
+          720.0
+        ],
+        [
+          582.0,
+          0.0,
+          720.0
+        ],
+        [
+          582.0,
+          320.0,
+          720.0
+        ],
+        [
+          18.0,
+          320.0,
+          720.0
+        ]
+      ],
+      "dv": {
+        "w": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "h": [
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "d": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "code": "P001-BACK",
+      "label": "Shpina",
+      "role": "Back",
+      "color": "#E7EBEF",
+      "material": "HDF / material shpine",
+      "decor": "Bardhë",
+      "grain": "Sipas gjatësisë",
+      "v": [
+        [
+          0.0,
+          320.0,
+          0.0
+        ],
+        [
+          600.0,
+          320.0,
+          0.0
+        ],
+        [
+          600.0,
+          324.0,
+          0.0
+        ],
+        [
+          0.0,
+          324.0,
+          0.0
+        ],
+        [
+          0.0,
+          320.0,
+          720.0
+        ],
+        [
+          600.0,
+          320.0,
+          720.0
+        ],
+        [
+          600.0,
+          324.0,
+          720.0
+        ],
+        [
+          0.0,
+          324.0,
+          720.0
+        ]
+      ],
+      "dv": {
+        "w": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "h": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "d": [
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "code": "P001-SHELF-1",
+      "label": "Rafti 1",
+      "role": "Shelf",
+      "color": "#C9DCEB",
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "v": [
+        [
+          18.5,
+          0.0,
+          360.0
+        ],
+        [
+          581.5,
+          0.0,
+          360.0
+        ],
+        [
+          581.5,
+          310.0,
+          360.0
+        ],
+        [
+          18.5,
+          310.0,
+          360.0
+        ],
+        [
+          18.5,
+          0.0,
+          378.0
+        ],
+        [
+          581.5,
+          0.0,
+          378.0
+        ],
+        [
+          581.5,
+          310.0,
+          378.0
+        ],
+        [
+          18.5,
+          310.0,
+          378.0
+        ]
+      ],
+      "dv": {
+        "w": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "h": [
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ]
+        ],
+        "d": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "code": "P001-FRONT-01-01-A",
+      "label": "Front HF poshtë — hapet bashkë",
+      "role": "Front",
+      "color": "#E8C98B",
+      "material": "MDF i veshur",
+      "decor": "Bardhë mat",
+      "grain": "Sipas gjatësisë",
+      "v": [
+        [
+          2.0,
+          -20.0,
+          2.0
+        ],
+        [
+          598.0,
+          -20.0,
+          2.0
+        ],
+        [
+          598.0,
+          -2.0,
+          2.0
+        ],
+        [
+          2.0,
+          -2.0,
+          2.0
+        ],
+        [
+          2.0,
+          -20.0,
+          359.0
+        ],
+        [
+          598.0,
+          -20.0,
+          359.0
+        ],
+        [
+          598.0,
+          -2.0,
+          359.0
+        ],
+        [
+          2.0,
+          -2.0,
+          359.0
+        ]
+      ],
+      "dv": {
+        "w": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "h": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ]
+        ],
+        "d": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "opening_group": "AVENTOS_HF_PAIR_1",
+      "pair_index": 1,
+      "pair_count": 2,
+      "open_together": true
+    },
+    {
+      "code": "P001-FRONT-01-01-B",
+      "label": "Front HF sipër — hapet bashkë",
+      "role": "Front",
+      "color": "#E8C98B",
+      "material": "MDF i veshur",
+      "decor": "Bardhë mat",
+      "grain": "Sipas gjatësisë",
+      "v": [
+        [
+          2.0,
+          -20.0,
+          361.0
+        ],
+        [
+          598.0,
+          -20.0,
+          361.0
+        ],
+        [
+          598.0,
+          -2.0,
+          361.0
+        ],
+        [
+          2.0,
+          -2.0,
+          361.0
+        ],
+        [
+          2.0,
+          -20.0,
+          718.0
+        ],
+        [
+          598.0,
+          -20.0,
+          718.0
+        ],
+        [
+          598.0,
+          -2.0,
+          718.0
+        ],
+        [
+          2.0,
+          -2.0,
+          718.0
+        ]
+      ],
+      "dv": {
+        "w": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "h": [
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "d": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "opening_group": "AVENTOS_HF_PAIR_1",
+      "pair_index": 2,
+      "pair_count": 2,
+      "open_together": true
+    }
+  ],
+  "parts": [
+    {
+      "code": "P001-SIDE-L",
+      "name": "Ana majtas",
+      "role": "SideLeft",
+      "length": 720.0,
+      "width": 320.0,
+      "thickness": 18.0,
+      "quantity": 1,
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "edge": {
+        "front": "1 mm",
+        "back": "Pa bordurë",
+        "left": "0.4 mm",
+        "right": "0.4 mm"
+      },
+      "category": "Panel",
+      "notes": "",
+      "ops": [],
+      "d": {
+        "w": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "d": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "code": "P001-SIDE-R",
+      "name": "Ana djathtas",
+      "role": "SideRight",
+      "length": 720.0,
+      "width": 320.0,
+      "thickness": 18.0,
+      "quantity": 1,
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "edge": {
+        "front": "1 mm",
+        "back": "Pa bordurë",
+        "left": "0.4 mm",
+        "right": "0.4 mm"
+      },
+      "category": "Panel",
+      "notes": "",
+      "ops": [],
+      "d": {
+        "w": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "d": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "code": "P001-BOTTOM",
+      "name": "Fundi",
+      "role": "Bottom",
+      "length": 564.0,
+      "width": 320.0,
+      "thickness": 18.0,
+      "quantity": 1,
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "edge": {
+        "front": "1 mm",
+        "back": "Pa bordurë",
+        "left": "0.4 mm",
+        "right": "0.4 mm"
+      },
+      "category": "Panel",
+      "notes": "",
+      "ops": [],
+      "d": {
+        "w": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "h": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "code": "P001-TOP",
+      "name": "Tavani",
+      "role": "Top",
+      "length": 564.0,
+      "width": 320.0,
+      "thickness": 18.0,
+      "quantity": 1,
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "edge": {
+        "front": "1 mm",
+        "back": "Pa bordurë",
+        "left": "0.4 mm",
+        "right": "0.4 mm"
+      },
+      "category": "Panel",
+      "notes": "",
+      "ops": [],
+      "d": {
+        "w": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "h": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "code": "P001-SHELF",
+      "name": "Rafti",
+      "role": "Shelf",
+      "length": 563.0,
+      "width": 310.0,
+      "thickness": 18.0,
+      "quantity": 1,
+      "material": "Pllakë melamine",
+      "decor": "Bardhë W1000",
+      "grain": "Sipas gjatësisë",
+      "edge": {
+        "front": "1 mm",
+        "back": "Pa bordurë",
+        "left": "Pa bordurë",
+        "right": "Pa bordurë"
+      },
+      "category": "Panel",
+      "notes": "",
+      "ops": [],
+      "d": {
+        "w": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "h": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "code": "P001-BACK",
+      "name": "Shpina",
+      "role": "Back",
+      "length": 720.0,
+      "width": 600.0,
+      "thickness": 4.0,
+      "quantity": 1,
+      "material": "HDF / material shpine",
+      "decor": "Bardhë",
+      "grain": "Sipas gjatësisë",
+      "edge": {
+        "front": "Pa bordurë",
+        "back": "Pa bordurë",
+        "left": "Pa bordurë",
+        "right": "Pa bordurë"
+      },
+      "category": "Panel",
+      "notes": "Montim: E jashtme",
+      "ops": [],
+      "d": {
+        "w": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "h": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "d": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "code": "P001-FRONT-01-01-A",
+      "name": "Front HF poshtë",
+      "role": "Front",
+      "length": 357.0,
+      "width": 596.0,
+      "thickness": 18.0,
+      "quantity": 1,
+      "material": "MDF i veshur",
+      "decor": "Bardhë mat",
+      "grain": "Sipas gjatësisë",
+      "edge": {
+        "front": "1 mm",
+        "back": "1 mm",
+        "left": "1 mm",
+        "right": "1 mm"
+      },
+      "category": "Front",
+      "notes": "AVENTOS HF top • çift bi-fold • hapet bashkë me frontin tjetër",
+      "ops": [],
+      "d": {
+        "w": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "h": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "d": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "opening_group": "AVENTOS_HF_PAIR_1",
+      "pair_index": 1,
+      "pair_count": 2,
+      "open_together": true
+    },
+    {
+      "code": "P001-FRONT-01-01-B",
+      "name": "Front HF sipër",
+      "role": "Front",
+      "length": 357.0,
+      "width": 596.0,
+      "thickness": 18.0,
+      "quantity": 1,
+      "material": "MDF i veshur",
+      "decor": "Bardhë mat",
+      "grain": "Sipas gjatësisë",
+      "edge": {
+        "front": "1 mm",
+        "back": "1 mm",
+        "left": "1 mm",
+        "right": "1 mm"
+      },
+      "category": "Front",
+      "notes": "AVENTOS HF top • çift bi-fold • hapet bashkë me frontin tjetër",
+      "ops": [],
+      "d": {
+        "w": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "h": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "d": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "opening_group": "AVENTOS_HF_PAIR_1",
+      "pair_index": 2,
+      "pair_count": 2,
+      "open_together": true
+    }
+  ],
+  "hardware": [
+    {
+      "code": "AVHF-FRONT-LINK",
+      "name": "Lidhja qendrore e dy fronteve HF",
+      "quantity": 1.0,
+      "unit": "set",
+      "manufacturer": "Sipas konfigurimit HF top",
+      "note": "Lidhje funksionale mes frontit të poshtëm dhe të sipërm; mos përdor dimensione CNC pa fletën e artikullit real."
+    },
+    {
+      "code": "BLUM-AVENTOS-HF",
+      "name": "AVENTOS HF top — set bi-fold",
+      "quantity": 1.0,
+      "unit": "set",
+      "manufacturer": "Blum",
+      "note": "Dy fronte të lidhura që hapen bashkë; artikulli final sipas konfiguratorit Blum."
+    },
+    {
+      "code": "AVHF-FRONT-LINK",
+      "name": "Lidhja qendrore e dy fronteve HF",
+      "quantity": 1.0,
+      "unit": "set",
+      "manufacturer": "Sipas konfigurimit HF top",
+      "note": "Lidhje funksionale mes frontit të poshtëm dhe të sipërm; mos përdor dimensione CNC pa fletën e artikullit real."
+    }
+  ],
+  "warnings": [
+    "AVENTOS HF top është sistem bi-fold me 2 fronte të lidhura që hapen bashkë.",
+    "Gjeometria e mekanizmit në SketchUp është envelope vizuale; vrimat dhe artikujt OEM duhen konfirmuar me konfiguratorin/fletën teknike Blum."
+  ],
+  "hardware_config": {
+    "hinges": {},
+    "drawer": {},
+    "mechanisms": [
+      {
+        "preset_code": "BLUM-AVENTOS-HF",
+        "quantity": 1
+      }
+    ]
+  },
+  "aventos": {
+    "family": "HF",
+    "model": "AVENTOS HF top",
+    "front_mode": "BI_FOLD_TWO_PART",
+    "linked_fronts": 2,
+    "open_together": true,
+    "pair_gap_mm": 4.0,
+    "pair_group": "AVENTOS_HF_PAIR_1",
+    "behavior": "Dy fronte të vendosura vertikalisht palosen në nyjen qendrore dhe ngrihen si një sistem i vetëm."
+  }
+}

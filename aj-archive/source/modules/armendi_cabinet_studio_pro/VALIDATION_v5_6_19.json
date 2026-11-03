@@ -1,0 +1,16 @@
+{
+  "version": "5.6.19",
+  "feature": "CNC_SMART_FRONT_FACE_PHYSICAL_ENGRAVE",
+  "ruby_files": 26,
+  "ruby_syntax_errors": 0,
+  "json_files": 8105,
+  "json_parse_errors": 0,
+  "inline_javascript_blocks": 11,
+  "javascript_syntax_errors": 0,
+  "cnc_models": 200,
+  "front_face_detection": "largest outward direct face in cabinet coordinates; front direction -Y",
+  "engraving_mode": "physical recessed groove via face subdivision + guarded pushpull",
+  "backup_restore": true,
+  "full_front_pushpull_guard": true,
+  "runtime_sketchup_tested": false
+}

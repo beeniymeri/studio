@@ -1,0 +1,10 @@
+AJ STUDIO PRO — CNC v1.6.3
+- Added per-machine Fixed Drill Bank / Boring Head editor.
+- Added per-machine ATC magazine slot editor.
+- Persistent machine setup via SketchUp preferences.
+- System32 gang drilling now follows configured spindle offsets and diameters.
+- Shelf drilling uses fixed head when matching fixed Ø spindle exists.
+- Minifix face/edge use fixed vertical/horizontal spindles when configured.
+- Hinge cup uses ATC slot and keeps the tool loaded across matching hinge operations.
+- Live 3D simulator shows fixed drill bank + ATC magazine separately.
+- Fixed-head processes no longer animate unnecessary magazine tool pickup.

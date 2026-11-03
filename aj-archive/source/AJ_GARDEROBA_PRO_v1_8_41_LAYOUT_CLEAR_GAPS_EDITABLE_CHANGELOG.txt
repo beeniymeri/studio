@@ -1,0 +1,16 @@
+AJ STUDIO PRO — GARDEROBA PRO v1.8.41
+LAYOUT CLEAR-GAP DIMENSIONS — EDITABLE
+
+Changes:
+- Adds an external vertical dimension chain for each bay containing shelves.
+- Displays clear distance from the bay bottom to the first shelf, between consecutive shelves, and from the last shelf to the bay top.
+- Clicking a clear-gap dimension opens a millimeter input and repositions the corresponding shelf.
+- Validates non-negative distances and prevents shelf overlap or exceeding the bay height.
+- Keeps the overall cabinet W/H/D dimensions and existing shelf/divider dimension editing.
+
+Validation performed:
+- Ruby syntax check passed for wardrobe_designer_pro.rb.
+- JavaScript syntax check passed for the embedded CAD script.
+- RBZ archive integrity checked after packaging.
+
+Not yet validated inside a live SketchUp session. Review the layout visually before production.

@@ -1,0 +1,125 @@
+// Start screen, kitchen wizard and new-room dialogs.
+
+import { LAYOUTS } from '../core/wizard.js';
+import { STYLES } from '../core/materials.js';
+import { BRAND } from '../config.js';
+import { layoutIcon, swatchCSS } from './thumbs.js';
+import { REGISTRY } from '../core/registry.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export function showStart(app) {
+  const body = app.modal('', `<div class="start"><h2>Welcome to ${esc(BRAND.product)}</h2><p>Plan kitchens and furniture in 3D, then render them photo-realistically.</p>
+    <div class="cards">
+      <button class="card primary" data-go="wizard"><span class="ic">🍳</span><b>New kitchen</b><span>Answer a few questions and get a complete kitchen in seconds.</span></button>
+      <button class="card" data-go="room"><span class="ic">🧱</span><b>Empty room</b><span>Start from a rectangular room and add units yourself.</span></button>
+      <button class="card" data-go="blank"><span class="ic">🪑</span><b>Furniture</b><span>Blank workspace for wardrobes, TV units, desks and custom pieces.</span></button>
+      <button class="card" data-go="open"><span class="ic">📂</span><b>Open project</b><span>Load a saved .json project file.</span></button>
+      ${app.hasSaved ? '<button class="card" data-go="continue"><span class="ic">↩️</span><b>Continue</b><span>Back to your last project in this browser.</span></button>' : ''}
+    </div></div>`, { narrow: true });
+  body.onclick = (e) => {
+    const go = e.target.closest('[data-go]')?.dataset.go;
+    if (!go) return;
+    app.closeModal();
+    if (go === 'wizard') showWizard(app);
+    if (go === 'room') showNewRoom(app);
+    if (go === 'blank') app.cmd('new');
+    if (go === 'open') app.cmd('open');
+  };
+}
+
+export function showWizard(app) {
+  const o = { layout: 'Lisland', width: 4200, depth: 3800, height: 2600, talls: true, wallUnits: true, wallH: 720, style: 'sage', ...app.lastWizard };
+  const field = (k, label, extra = '') => `<label class="f"><span>${label}</span><input type="number" data-o="${k}" value="${o[k]}" ${extra}/></label>`;
+  const body = app.modal('Kitchen wizard', `
+    <div class="wiz-section">1 · Layout</div>
+    <div class="layouts">${Object.entries(LAYOUTS).map(([k, l]) => `<button class="layout-card ${o.layout === k ? 'on' : ''}" data-layout="${k}">${layoutIcon(k)}<div>${esc(l.label)}</div></button>`).join('')}</div>
+    <div class="wiz-section">2 · Room</div>
+    <div class="wiz-fields">${field('width', 'Back wall length (mm)', 'step="100" min="1800"')}${field('depth', 'Side wall length (mm)', 'step="100" min="1800"')}${field('height', 'Ceiling height (mm)', 'step="50"')}
+      <label class="f"><span>Wall units</span><select data-o="wallH"><option value="0">None</option><option value="720" ${o.wallUnits && o.wallH === 720 ? 'selected' : ''}>720 mm high</option><option value="900" ${o.wallUnits && o.wallH === 900 ? 'selected' : ''}>900 mm high</option></select></label>
+      <label class="f"><span>Tall units</span><select data-o="talls"><option value="1" ${o.talls ? 'selected' : ''}>Fridge + oven tower</option><option value="0" ${o.talls ? '' : 'selected'}>None</option></select></label>
+      ${REGISTRY.commands.staging ? `<label class="f"><span>Add styling</span><select data-o="staging">${[[0, 'None'], [2, 'Lived-in'], [1, 'Minimal'], [3, 'Showroom']].map(([v, l]) => `<option value="${v}" ${(o.staging || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}</div>
+    <div class="wiz-section">3 · Style</div>
+    <div class="wiz-styles">${STYLES.map((s) => `<button class="style-card ${o.style === s.id ? 'on' : ''}" data-style="${s.id}"><div class="sw">${[s.front, s.worktop, s.body, s.floor].map((k) => `<span style="background:${swatchCSS(k)}"></span>`).join('')}</div><b>${esc(s.name)}</b></button>`).join('')}</div>
+    <div class="wiz-foot"><button class="btn" data-close>Cancel</button><button class="btn primary" data-generate>Create kitchen</button></div>`, { narrow: true });
+  body.onclick = (e) => {
+    const l = e.target.closest('[data-layout]'), s = e.target.closest('[data-style]');
+    if (l) { o.layout = l.dataset.layout; body.querySelectorAll('[data-layout]').forEach((b) => b.classList.toggle('on', b === l)); }
+    if (s) { o.style = s.dataset.style; body.querySelectorAll('[data-style]').forEach((b) => b.classList.toggle('on', b === s)); }
+    if (e.target.closest('[data-generate]')) {
+      body.querySelectorAll('[data-o]').forEach((i) => { o[i.dataset.o] = Number(i.value); });
+      o.wallUnits = o.wallH > 0;
+      o.wallH = o.wallH || 720;
+      o.talls = !!o.talls;
+      o.width = Math.max(1800, o.width); o.depth = Math.max(1800, o.depth);
+      app.lastWizard = o;
+      app.closeModal();
+      app.generate(o);
+    }
+  };
+}
+
+export function showNewRoom(app) {
+  const body = app.modal('New room', `<div class="wiz-fields" style="margin-top:14px">
+      <label class="f"><span>Width (mm)</span><input type="number" data-r="w" value="4000" step="100"/></label>
+      <label class="f"><span>Depth (mm)</span><input type="number" data-r="d" value="3500" step="100"/></label>
+      <label class="f"><span>Height (mm)</span><input type="number" data-r="h" value="2600" step="50"/></label>
+      <label class="f"><span>Wall thickness</span><input type="number" data-r="t" value="100" step="10"/></label></div>
+    <p class="hint">Use the <b>Walls</b> tool to draw any other shape: click points on the floor, type a length in Measurements, double-click to finish.</p>
+    <div class="wiz-foot"><button class="btn" data-close>Cancel</button><button class="btn primary" data-create>Create room</button></div>`, { narrow: true });
+  body.onclick = (e) => {
+    if (!e.target.closest('[data-create]')) return;
+    const v = Object.fromEntries([...body.querySelectorAll('[data-r]')].map((i) => [i.dataset.r, Number(i.value)]));
+    app.closeModal();
+    app.newRoom(v.w, v.d, v.h, v.t);
+  };
+}
+
+/**
+ * Import a photo as a material. Opens the swatch dialog (js/modules/swatch.js: crop, real size, kind, finish,
+ * seamless tiling, relief maps, picture in the project asset store); the plain import below is the fallback when
+ * that module is unavailable.
+ */
+export function showImportTexture(app, file, extra = {}) {
+  import('../modules/swatch.js').then((m) => m.openSwatch(app, file, { extra })).catch((e) => { console.warn('Swatch dialog unavailable, plain import used.', e); showPlainImport(app, file, extra); });
+}
+
+/** Plain photo import: downscaled to ≤1024 px, average colour computed, saved in the project. */
+export function showPlainImport(app, file, extra = {}) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const px = g.getImageData(0, 0, c.width, c.height).data;
+      let r = 0, gg = 0, b = 0, n = 0;
+      for (let i = 0; i < px.length; i += 4 * 37) { r += px[i]; gg += px[i + 1]; b += px[i + 2]; n++; }
+      const hex = '#' + [r, gg, b].map((v) => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+      const image = c.toDataURL('image/jpeg', 0.85);
+      const base = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+      const body = app.modal('Import texture', `<div style="display:grid;grid-template-columns:200px 1fr;gap:16px;margin-top:14px;align-items:start">
+          <img src="${image}" style="width:200px;height:200px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"/>
+          <div class="wiz-fields">
+            <label class="f"><span>Name</span><input data-t="name" value="${esc(base)}"/></label>
+            <label class="f"><span>Use as</span><select data-t="group"><option>Fronts</option><option>Carcass</option><option>Worktops</option><option>Walls</option><option>Floors</option></select></label>
+            <label class="f"><span>The photo shows (mm across)</span><input type="number" data-t="mm" value="600" step="50"/></label>
+            <label class="f"><span>Surface</span><select data-t="roughness"><option value="0.75">Matt</option><option value="0.45" selected>Satin</option><option value="0.12">Gloss</option></select></label>
+            <label class="f"><span>Board thickness (mm)</span><input type="number" data-t="t" value="18"/></label>
+          </div></div>
+        <p class="hint">Tip: photograph a flat sample square-on in even daylight. "mm across" sets the real-world scale of the texture.</p>
+        <div class="wiz-foot"><button class="btn" data-close>Cancel</button><button class="btn primary" data-save>Add material</button></div>`, { narrow: true });
+      body.onclick = (e) => {
+        if (!e.target.closest('[data-save]')) return;
+        const v = Object.fromEntries([...body.querySelectorAll('[data-t]')].map((i) => [i.dataset.t, i.value]));
+        app.closeModal();
+        app.addMaterial({ code: `U-${Date.now().toString(36)}`, name: v.name || base, group: v.group, mm: Number(v.mm) || 600, roughness: Number(v.roughness), t: Number(v.t) || 18, color: hex, image, ...extra });
+      };
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}

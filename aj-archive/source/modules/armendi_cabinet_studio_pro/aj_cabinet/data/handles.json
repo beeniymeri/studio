@@ -1,0 +1,506 @@
+{
+  "version": 1,
+  "count": 50,
+  "items": [
+    {
+      "code": "H01",
+      "name": "Lineare tubolare 96 mm",
+      "style": "bar_round",
+      "length_mm": 96,
+      "spacing_mm": 64,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H02",
+      "name": "Lineare tubolare 128 mm",
+      "style": "bar_round",
+      "length_mm": 128,
+      "spacing_mm": 96,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H03",
+      "name": "Lineare tubolare 160 mm",
+      "style": "bar_round",
+      "length_mm": 160,
+      "spacing_mm": 128,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H04",
+      "name": "Lineare tubolare 192 mm",
+      "style": "bar_round",
+      "length_mm": 192,
+      "spacing_mm": 160,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H05",
+      "name": "Lineare tubolare 224 mm",
+      "style": "bar_round",
+      "length_mm": 224,
+      "spacing_mm": 192,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H06",
+      "name": "Lineare tubolare 256 mm",
+      "style": "bar_round",
+      "length_mm": 256,
+      "spacing_mm": 224,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H07",
+      "name": "Lineare tubolare 320 mm",
+      "style": "bar_round",
+      "length_mm": 320,
+      "spacing_mm": 288,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H08",
+      "name": "Lineare tubolare 384 mm",
+      "style": "bar_round",
+      "length_mm": 384,
+      "spacing_mm": 352,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H09",
+      "name": "Lineare tubolare 448 mm",
+      "style": "bar_round",
+      "length_mm": 448,
+      "spacing_mm": 416,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H10",
+      "name": "Lineare tubolare 512 mm",
+      "style": "bar_round",
+      "length_mm": 512,
+      "spacing_mm": 480,
+      "projection_mm": 30,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H11",
+      "name": "Lineare katrore 96 mm",
+      "style": "bar_square",
+      "length_mm": 96,
+      "spacing_mm": 64,
+      "projection_mm": 28,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H12",
+      "name": "Lineare katrore 128 mm",
+      "style": "bar_square",
+      "length_mm": 128,
+      "spacing_mm": 96,
+      "projection_mm": 28,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H13",
+      "name": "Lineare katrore 160 mm",
+      "style": "bar_square",
+      "length_mm": 160,
+      "spacing_mm": 128,
+      "projection_mm": 28,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H14",
+      "name": "Lineare katrore 192 mm",
+      "style": "bar_square",
+      "length_mm": 192,
+      "spacing_mm": 160,
+      "projection_mm": 28,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H15",
+      "name": "Lineare katrore 224 mm",
+      "style": "bar_square",
+      "length_mm": 224,
+      "spacing_mm": 192,
+      "projection_mm": 28,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H16",
+      "name": "Lineare katrore 256 mm",
+      "style": "bar_square",
+      "length_mm": 256,
+      "spacing_mm": 224,
+      "projection_mm": 28,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H17",
+      "name": "Lineare katrore 288 mm",
+      "style": "bar_square",
+      "length_mm": 288,
+      "spacing_mm": 256,
+      "projection_mm": 28,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H18",
+      "name": "Lineare katrore 320 mm",
+      "style": "bar_square",
+      "length_mm": 320,
+      "spacing_mm": 288,
+      "projection_mm": 28,
+      "diameter_mm": 10,
+      "orientation": "auto"
+    },
+    {
+      "code": "H19",
+      "name": "T-Bar 64 mm",
+      "style": "t_bar",
+      "length_mm": 64,
+      "spacing_mm": 40,
+      "projection_mm": 30,
+      "diameter_mm": 9,
+      "orientation": "auto"
+    },
+    {
+      "code": "H20",
+      "name": "T-Bar 96 mm",
+      "style": "t_bar",
+      "length_mm": 96,
+      "spacing_mm": 72,
+      "projection_mm": 30,
+      "diameter_mm": 9,
+      "orientation": "auto"
+    },
+    {
+      "code": "H21",
+      "name": "T-Bar 128 mm",
+      "style": "t_bar",
+      "length_mm": 128,
+      "spacing_mm": 104,
+      "projection_mm": 30,
+      "diameter_mm": 9,
+      "orientation": "auto"
+    },
+    {
+      "code": "H22",
+      "name": "T-Bar 160 mm",
+      "style": "t_bar",
+      "length_mm": 160,
+      "spacing_mm": 136,
+      "projection_mm": 30,
+      "diameter_mm": 9,
+      "orientation": "auto"
+    },
+    {
+      "code": "H23",
+      "name": "T-Bar 192 mm",
+      "style": "t_bar",
+      "length_mm": 192,
+      "spacing_mm": 168,
+      "projection_mm": 30,
+      "diameter_mm": 9,
+      "orientation": "auto"
+    },
+    {
+      "code": "H24",
+      "name": "T-Bar 256 mm",
+      "style": "t_bar",
+      "length_mm": 256,
+      "spacing_mm": 232,
+      "projection_mm": 30,
+      "diameter_mm": 9,
+      "orientation": "auto"
+    },
+    {
+      "code": "H25",
+      "name": "Knob rrethore Ø20 mm",
+      "style": "knob_round",
+      "length_mm": 20,
+      "spacing_mm": 0,
+      "projection_mm": 28,
+      "diameter_mm": 20,
+      "orientation": "auto"
+    },
+    {
+      "code": "H26",
+      "name": "Knob rrethore Ø24 mm",
+      "style": "knob_round",
+      "length_mm": 24,
+      "spacing_mm": 0,
+      "projection_mm": 28,
+      "diameter_mm": 24,
+      "orientation": "auto"
+    },
+    {
+      "code": "H27",
+      "name": "Knob rrethore Ø28 mm",
+      "style": "knob_round",
+      "length_mm": 28,
+      "spacing_mm": 4,
+      "projection_mm": 28,
+      "diameter_mm": 28,
+      "orientation": "auto"
+    },
+    {
+      "code": "H28",
+      "name": "Knob rrethore Ø32 mm",
+      "style": "knob_round",
+      "length_mm": 32,
+      "spacing_mm": 8,
+      "projection_mm": 28,
+      "diameter_mm": 32,
+      "orientation": "auto"
+    },
+    {
+      "code": "H29",
+      "name": "Knob rrethore Ø36 mm",
+      "style": "knob_round",
+      "length_mm": 36,
+      "spacing_mm": 12,
+      "projection_mm": 28,
+      "diameter_mm": 36,
+      "orientation": "auto"
+    },
+    {
+      "code": "H30",
+      "name": "Knob rrethore Ø40 mm",
+      "style": "knob_round",
+      "length_mm": 40,
+      "spacing_mm": 16,
+      "projection_mm": 28,
+      "diameter_mm": 40,
+      "orientation": "auto"
+    },
+    {
+      "code": "H31",
+      "name": "Knob katrore 20 mm",
+      "style": "knob_square",
+      "length_mm": 20,
+      "spacing_mm": 0,
+      "projection_mm": 27,
+      "diameter_mm": 20,
+      "orientation": "auto"
+    },
+    {
+      "code": "H32",
+      "name": "Knob katrore 25 mm",
+      "style": "knob_square",
+      "length_mm": 25,
+      "spacing_mm": 1,
+      "projection_mm": 27,
+      "diameter_mm": 25,
+      "orientation": "auto"
+    },
+    {
+      "code": "H33",
+      "name": "Knob katrore 30 mm",
+      "style": "knob_square",
+      "length_mm": 30,
+      "spacing_mm": 6,
+      "projection_mm": 27,
+      "diameter_mm": 30,
+      "orientation": "auto"
+    },
+    {
+      "code": "H34",
+      "name": "Knob katrore 35 mm",
+      "style": "knob_square",
+      "length_mm": 35,
+      "spacing_mm": 11,
+      "projection_mm": 27,
+      "diameter_mm": 35,
+      "orientation": "auto"
+    },
+    {
+      "code": "H35",
+      "name": "Cup / guaskë 64 mm",
+      "style": "cup",
+      "length_mm": 64,
+      "spacing_mm": 40,
+      "projection_mm": 24,
+      "diameter_mm": 8,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H36",
+      "name": "Cup / guaskë 96 mm",
+      "style": "cup",
+      "length_mm": 96,
+      "spacing_mm": 72,
+      "projection_mm": 24,
+      "diameter_mm": 8,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H37",
+      "name": "Cup / guaskë 128 mm",
+      "style": "cup",
+      "length_mm": 128,
+      "spacing_mm": 104,
+      "projection_mm": 24,
+      "diameter_mm": 8,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H38",
+      "name": "Cup / guaskë 160 mm",
+      "style": "cup",
+      "length_mm": 160,
+      "spacing_mm": 136,
+      "projection_mm": 24,
+      "diameter_mm": 8,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H39",
+      "name": "Cup / guaskë 192 mm",
+      "style": "cup",
+      "length_mm": 192,
+      "spacing_mm": 168,
+      "projection_mm": 24,
+      "diameter_mm": 8,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H40",
+      "name": "Edge Pull 100 mm",
+      "style": "edge_pull",
+      "length_mm": 100,
+      "spacing_mm": 80,
+      "projection_mm": 18,
+      "diameter_mm": 6,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H41",
+      "name": "Edge Pull 150 mm",
+      "style": "edge_pull",
+      "length_mm": 150,
+      "spacing_mm": 130,
+      "projection_mm": 18,
+      "diameter_mm": 6,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H42",
+      "name": "Edge Pull 200 mm",
+      "style": "edge_pull",
+      "length_mm": 200,
+      "spacing_mm": 180,
+      "projection_mm": 18,
+      "diameter_mm": 6,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H43",
+      "name": "Edge Pull 300 mm",
+      "style": "edge_pull",
+      "length_mm": 300,
+      "spacing_mm": 280,
+      "projection_mm": 18,
+      "diameter_mm": 6,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H44",
+      "name": "Edge Pull 450 mm",
+      "style": "edge_pull",
+      "length_mm": 450,
+      "spacing_mm": 430,
+      "projection_mm": 18,
+      "diameter_mm": 6,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H45",
+      "name": "Hark klasik 96 mm",
+      "style": "arch",
+      "length_mm": 96,
+      "spacing_mm": 68,
+      "projection_mm": 32,
+      "diameter_mm": 9,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H46",
+      "name": "Hark klasik 128 mm",
+      "style": "arch",
+      "length_mm": 128,
+      "spacing_mm": 100,
+      "projection_mm": 32,
+      "diameter_mm": 9,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H47",
+      "name": "Hark klasik 160 mm",
+      "style": "arch",
+      "length_mm": 160,
+      "spacing_mm": 132,
+      "projection_mm": 32,
+      "diameter_mm": 9,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H48",
+      "name": "Recessed 96 mm",
+      "style": "recessed",
+      "length_mm": 96,
+      "spacing_mm": 76,
+      "projection_mm": 12,
+      "diameter_mm": 6,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H49",
+      "name": "Tab minimal 40 mm",
+      "style": "tab",
+      "length_mm": 40,
+      "spacing_mm": 32,
+      "projection_mm": 16,
+      "diameter_mm": 5,
+      "orientation": "horizontal"
+    },
+    {
+      "code": "H50",
+      "name": "Tab minimal 80 mm",
+      "style": "tab",
+      "length_mm": 80,
+      "spacing_mm": 64,
+      "projection_mm": 16,
+      "diameter_mm": 5,
+      "orientation": "horizontal"
+    }
+  ]
+}

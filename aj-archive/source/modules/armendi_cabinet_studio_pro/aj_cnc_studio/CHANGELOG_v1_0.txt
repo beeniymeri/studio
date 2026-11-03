@@ -1,0 +1,17 @@
+AJ CNC MACHINING STUDIO PRO v1.0
+Integrated in AJ STUDIO PRO v1.5.4
+
+- Added dedicated CNC Machining Studio HtmlDialog.
+- Added persistent AJ-CNC-IR metadata on real SketchUp part entities.
+- Added Part ID + existing AJ Code128 barcode resolver integration.
+- Added per-copy barcode mapping to CNC files.
+- Added operation editor: drill, shelf line, Minifix cam/dowel, hinge cup/plate, groove, pocket, contour.
+- Added operation validation for panel bounds, diameter, depth, face reachability, machine-profile capabilities.
+- Added selectable CNC machine profiles for universal and major manufacturer families.
+- Added CAM bridge selector for bSolid, woodWOP, Maestro, CAMPUS, NC-HOPS, ALPHACAM, CABINET VISION, SWOOD CAM, woodLAB CAM and Vectric families.
+- Added 2D AJ-CNC-IR process simulator with timeline/playback and edge-operation listing.
+- Added CNC package exporter: AJ-CNC-IR JSON, neutral DXF, BARCODE_CNC_MAP.csv, SETUP_SHEET.html, manifest + SHA256.
+- Added Cut List merge so stored CNC operations follow the same part identity into reports/labels.
+- Added Launcher, Production menu, toolbar and context-menu entry.
+- Hardware-specific default recipes are marked DEMO/UNVERIFIED unless replaced with dimensions from the real hardware article/catalog.
+- Native controller formats are intentionally not fabricated without an exact verified postprocessor/sample.

@@ -1,0 +1,45 @@
+{
+  "version": "5.6.27",
+  "feature": "MACHINE_AUTO_CONVERTER",
+  "machine_profiles": 31,
+  "profile_ids_unique": true,
+  "converter_families": [
+    "HOMAG Cut Rite/CADmatic CSV",
+    "SCM Maestro Optiwise CSV",
+    "BIESSE bOpti CSV",
+    "HOLZ-HER OPTI CSV",
+    "FORMAT4/FELDER Ardis CSV",
+    "Universal mapping-ready CSV"
+  ],
+  "sample_learning": {
+    "extensions": [
+      ".csv",
+      ".txt",
+      ".tsv"
+    ],
+    "delimiter_detection": [
+      "semicolon",
+      "comma",
+      "tab",
+      "pipe"
+    ],
+    "preserves_header_order": true,
+    "maps_known_columns": true,
+    "preserves_constant_unknown_columns": true,
+    "profile_persistence": true
+  },
+  "safety": {
+    "fabricate_homag_saw": false,
+    "fabricate_scm_ptx": false,
+    "native_proprietary_requires_vendor_spec_or_sample": true
+  },
+  "static_validation": {
+    "ruby_files": 26,
+    "ruby_syntax_errors": 0,
+    "json_files": 8114,
+    "json_parse_errors": 0,
+    "javascript_blocks": 12,
+    "javascript_syntax_errors": 0
+  },
+  "runtime_note": "SketchUp and physical saw controller runtime are not available in the build environment; first machine import must be verified on the target installation."
+}

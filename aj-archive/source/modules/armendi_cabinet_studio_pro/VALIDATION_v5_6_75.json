@@ -1,0 +1,11 @@
+{
+  "version": "5.6.75",
+  "base": "5.6.74 / GOLA standard frozen to v5.6.71",
+  "changes": [
+    "Vertical GOLA appliance side-panel front recess: opt-in, default 18 mm",
+    "Vertical GOLA profile depth inset: opt-in, default 18 mm",
+    "Editable GOLA side left/right/auto in GOLA editor",
+    "Quick Editor card for Edito sirtaret GOLA on horizontal GOLA cabinets"
+  ],
+  "safety": "STANDARD/OFF preserves v5.6.71 GOLA geometry; no automatic activation"
+}

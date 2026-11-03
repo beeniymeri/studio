@@ -1,0 +1,35 @@
+{
+  "build": "1.6.1",
+  "ruby_syntax": {
+    "files_checked": 32,
+    "status": "PASS"
+  },
+  "javascript_syntax": {
+    "index_html": "PASS",
+    "machines_html": "PASS"
+  },
+  "catalog": {
+    "cnc_profiles": 96,
+    "cam_programs": 16,
+    "tools": 42,
+    "operation_types": 39
+  },
+  "new_checks": {
+    "floating_play_pause_stop_controls": "PASS",
+    "postprocessor_lab_tab": "PASS",
+    "sample_import_callback": "PASS",
+    "sha256_sample_evidence": "PASS",
+    "known_value_candidate_scan": "PASS",
+    "static_variable_learning": "PASS",
+    "coverage_matrix": "PASS",
+    "cam_verified_gate": "PASS",
+    "machine_tested_gate": "PASS",
+    "native_generator_not_falsely_enabled": "PASS",
+    "postprocessor_core_unit_test": "PASS"
+  },
+  "runtime_claims": {
+    "sketchup_runtime_tested": false,
+    "physical_cnc_tested": false,
+    "native_proprietary_postprocessor_generated": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": "5.6.63",
+  "build_date": "2026-09-03",
+  "feature": "Machine Export Hub V2 / HOMAG Cut Rite PTX V1.16",
+  "checks": {
+    "root_loader_present": true,
+    "ruby_syntax": "29/29 OK",
+    "machine_export_javascript": "OK",
+    "homag_default_converter": "PTX Parts & Boards",
+    "ptx_records": ["HEADER", "JOBS", "PARTS_REQ", "BOARDS", "MATERIALS"],
+    "biesse_xml_bridge_preserved": true,
+    "holzher_csv_profile_preserved": true,
+    "adaptive_china_oem_profiles": true
+  },
+  "safety": "Vendor controller formats are not fabricated without exact public spec or user sample."
+}

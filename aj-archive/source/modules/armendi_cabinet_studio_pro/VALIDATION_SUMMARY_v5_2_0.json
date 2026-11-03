@@ -1,0 +1,27 @@
+{
+  "version": "5.2.0",
+  "feature": "Component folders + Technical Exploded Report",
+  "ruby_files_checked": 26,
+  "json_files_checked": 8049,
+  "html_js_files_checked": 10,
+  "component_folder_features": [
+    "add persistent SKP folder",
+    "remove external folder without touching AJ virtual cabinets",
+    "recursive rescan",
+    "root chips with SKP counts",
+    "AJ catalog remains merged"
+  ],
+  "technical_report": [
+    "one cabinet per report section",
+    "real exploded SketchUp capture attempt",
+    "SVG exploded fallback",
+    "dimensions",
+    "part list",
+    "ABS T/B/L/R",
+    "material/decor",
+    "operations",
+    "hardware",
+    "assembly order"
+  ],
+  "static_validation": "OK"
+}

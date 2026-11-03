@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="sq"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Segoe UI,Arial,sans-serif;background:#080b10;color:#f6f7f9}body{display:grid;place-items:center;background:radial-gradient(circle at 50% 0,#2a3039 0,#12171e 42%,#080b10 74%)}
+.card{width:92%;height:82%;border:1px solid rgba(255,255,255,.08);border-radius:22px;background:linear-gradient(145deg,rgba(26,33,42,.98),rgba(11,15,20,.98));box-shadow:0 28px 80px rgba(0,0,0,.48);position:relative;overflow:hidden;padding:24px 26px}.card:before{content:"";position:absolute;inset:-80%;background:conic-gradient(transparent 0 75%,rgba(255,62,120,.12),rgba(65,204,255,.12),rgba(235,177,64,.16),transparent 88%);animation:spin 7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.inner{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:center}.top{display:flex;align-items:center;gap:15px}.logo{width:64px;height:64px;filter:drop-shadow(0 10px 20px rgba(235,177,64,.25))}.title{font-size:28px;font-weight:900;letter-spacing:.09em}.sub{margin-top:5px;color:#a4adba;font-size:12px}.tag{color:#ffe09a}.line{margin-top:28px;height:8px;border-radius:99px;background:#242b34;overflow:hidden;position:relative}.fill{height:100%;width:100%;background:linear-gradient(90deg,#ca7819,#efb644,#ffe69d,#57cbff,#b86dff,#efb644);background-size:260% 100%;animation:flow 1.9s linear infinite, pulse 2.3s ease-in-out infinite;box-shadow:0 0 20px rgba(235,177,64,.3)}@keyframes flow{to{background-position:260% 0}}@keyframes pulse{0%,100%{opacity:.72}50%{opacity:1}}.dots{position:absolute;right:27px;top:27px;display:flex;gap:7px}.dots i{width:7px;height:7px;border-radius:50%;animation:blink 1.4s ease-in-out infinite}.dots i:nth-child(1){background:#ff4f81}.dots i:nth-child(2){background:#56d6ff;animation-delay:.18s}.dots i:nth-child(3){background:#eab140;animation-delay:.36s}@keyframes blink{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2);box-shadow:0 0 12px currentColor}}.foot{margin-top:10px;color:#838d9a;font-size:10px;display:flex;justify-content:space-between}.ticker{position:absolute;left:0;right:0;bottom:0;height:36px;border-top:1px solid rgba(235,177,64,.16);background:rgba(6,9,13,.92);overflow:hidden;display:flex;align-items:center}.ticker span{white-space:nowrap;padding-left:100%;animation:marquee 13s linear infinite;font-size:10px;color:#cbd2db;font-weight:600}.ticker b{color:#ffe09a}@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+</style>
+<style id="aj-unified-anthracite-theme-v123">
+:root{
+  --bg:#1f2329 !important;
+  --card:#262b33 !important;
+  --soft:#20252c !important;
+  --panel:#262b33 !important;
+  --text:#f5f7fa !important;
+  --muted:#d5c28a !important;
+  --line:#454b54 !important;
+  --navy:#232830 !important;
+  --navy2:#2a3038 !important;
+  --blue:#c7a54a !important;
+  --teal:#b8932e !important;
+  --danger:#b74b4b !important;
+  --gold:#d4af37 !important;
+  --gold2:#e6c768 !important;
+}
+html,body{background:#1f2329 !important;color:#f5f7fa !important;}
+body,main,section,aside,header,footer,.page,.pad,.content,.side,.sidebar,.main,.mainPanel,.panel,.pane,.window,.dialog,.sheet,.tabcontent,.workspace,.editor,.editorWrap,.card,.stat,.metric,.tile,.tool,.module-card,.box,.group,.section,.preview,.tablewrap,.nestSheetCard,.reqMini,.userMat,.smartPreview,.workflowBanner,.sketchupbox,.empty,.msg,.licItem,.filter,.tab.active,.tabs,.tabbar,.tab-content,.note,.technical{background:#262b33 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+header,footer,.toolbar,.topbar,.titlebar,.brandbar,.statusbar,.controls,.head{background:#232830 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+.tabs,.tabbar,.subtabs{background:#232830 !important;border-color:#454b54 !important;}
+.tab,.filter,.badge,.familyTag,.pill,.count,.chip,.licItem .label,.muted,small,.small,label,.footer,.meta,.sub,.help,.hint,.note,.nestSheetMeta,.progressText,.msg{color:#d5c28a !important;}
+.tab.active,.filter.active,.btn.primary,.btn.navy,.tb,.titlebar h2,.stat b,.metric b,.reqMini b,.groupHead,.nestSheetTitle b,strong,b,.brand .title,.tool strong,.section h2{color:#f5f7fa !important;}
+button,.btn,.tb,.mini,.action,.tool,.filter,.tab{background:#303640 !important;color:#f5f7fa !important;border:1px solid #555c66 !important;}
+button:hover,.btn:hover,.tb:hover,.mini:hover,.action:hover,.tool:hover,.filter:hover,.tab:hover{background:#393f49 !important;border-color:#d4af37 !important;}
+.gold,.btn.success,.btn.primary,.primary,.success,.ok,.accent{background:linear-gradient(180deg,#d6b34d,#b58f2b) !important;color:#171717 !important;border-color:#e7ca75 !important;}
+input,select,textarea{background:#1a1e24 !important;color:#ffffff !important;border:1px solid #5a616b !important;}
+input::placeholder,textarea::placeholder{color:#cdbb86 !important;opacity:1 !important;}
+input:focus,select:focus,textarea:focus{outline:none !important;border-color:#d4af37 !important;box-shadow:0 0 0 1px rgba(212,175,55,.25) !important;}
+table,thead,tbody,tr,td,th{border-color:#4c525c !important;}
+table{background:#262b33 !important;color:#f5f7fa !important;}
+th{background:#232830 !important;color:#ffffff !important;}
+td{background:#262b33 !important;color:#f5f7fa !important;}
+tr:nth-child(even) td{background:#2a2f37 !important;}
+tr:hover td,tr.selected td{background:#343943 !important;}
+svg text{fill:#f5f7fa !important;}
+</style>
+
+</head><body><div class="card"><div class="dots"><i></i><i></i><i></i></div><div class="inner"><div class="top"><img class="logo" src="icons/launcher_64.png"><div><div class="title">AJ STUDIO PRO</div><div class="sub"><span class="tag">v1.1.1</span> • Unified Design System • Single Toolbar • RGB Activity</div></div></div><div class="line"><div class="fill"></div></div><div class="foot"><span>Duke inicializuar sistemin…</span><span>AJ Studio Pro</span></div></div><div class="ticker"><span><b>Krijuar nga Armend Jetishi</b> &nbsp;•&nbsp; Ferizaj, Kosovë &nbsp;•&nbsp; +38348222271 &nbsp;•&nbsp; armend.jetishi1@gmail.com &nbsp;•&nbsp;</span></div></div></body></html>

@@ -1,0 +1,8 @@
+{
+  "version": "5.6.74",
+  "purpose": "GOLA safe rollback to v5.6.71 default geometry",
+  "default_gola_source": "v5.6.71",
+  "drawer_gola_editor": "explicit_opt_in_only",
+  "gola_catalog_assets_modified": false,
+  "deleted_group_safety_guard": true
+}

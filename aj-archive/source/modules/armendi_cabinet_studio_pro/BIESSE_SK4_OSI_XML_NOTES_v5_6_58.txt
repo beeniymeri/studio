@@ -1,0 +1,10 @@
+BIESSE SELCO SK4 / OSI XML — SHËNIME TEKNIKE
+
+1. OSI mbështet import nga Optimiser në formate që përfshijnë XML.
+2. OptiPlanning mund të eksportojë XML dhe ka opsion Xml (NC Osi).
+3. Në disa instalime Biesse duhet të aktivizojë opsionin XML import / XML Link.
+4. Tag-e të dokumentuara në integrime Biesse OSI përfshijnë IDesc, PartNo, Desc1, Desc2, DrillCode, MatEdgeUp, MatEdgeLo, MatEdgeL, MatEdgeR, EdgingCode, CabCode etj.
+5. XML direkt ekzekutues i OSI me <Job Type='PROGRAM'> / <Program> / <Cut> kërkon një atribut Chk në prerjen finale. Algoritmi i Chk nuk është publik; ky plugin nuk fabrikon një checksum të pasigurt.
+6. Eksporti v5.6.58 është CutList/optimizer-input bridge. Për postprocessor 1:1 me instalimin tënd, përdor një XML real nga SK4/OSI/OptiPlanning si sample.
+
+Gjithmonë verifiko job-in e parë në simulim / material prove para prodhimit.

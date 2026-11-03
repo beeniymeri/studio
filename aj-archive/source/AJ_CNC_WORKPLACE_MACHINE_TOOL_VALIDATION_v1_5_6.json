@@ -1,0 +1,29 @@
+{
+  "build": "AJ CNC Machining Studio PRO v1.5.6",
+  "date": "2026-09-13",
+  "ruby_syntax": "PASS",
+  "javascript_index": "PASS",
+  "javascript_machine_hub": "PASS",
+  "static_checks": "15/15 PASS",
+  "machine_profiles": 46,
+  "operation_types": 18,
+  "features": {
+    "native_aj_workplace_resolver_first": true,
+    "nested_geometry_fallback": true,
+    "machine_hub_payload_after_visible": true,
+    "tool_per_operation": true,
+    "auto_manual_side": true,
+    "gola_notch": true,
+    "safe_output_formats": [
+      "AJIR",
+      "DXF",
+      "CSV",
+      "generic ISO preview"
+    ],
+    "native_proprietary_formats_blocked_until_verified": true
+  },
+  "runtime_limitations": [
+    "SketchUp Ruby API runtime not available in build container",
+    "Exact proprietary postprocessor output must be verified with real machine/controller samples"
+  ]
+}

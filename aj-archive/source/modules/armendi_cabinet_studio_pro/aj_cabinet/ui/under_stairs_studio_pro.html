@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AJ UNDER STAIRS STUDIO PRO</title>
+<style>
+:root{--bg:#111315;--panel:#181b1f;--panel2:#20242a;--line:#343a42;--text:#f2f4f6;--muted:#aeb4bc;--gold:#d4af37;--gold2:#b89321;--danger:#e26b6b;--ok:#86c78a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Segoe UI,Arial,sans-serif;overflow:auto}.wrap{padding:18px;max-width:1180px;margin:auto}.head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}.brand{display:flex;gap:14px;align-items:center}.mark{width:58px;height:58px;border-radius:14px;border:1px solid #4b4125;background:linear-gradient(145deg,#15171a,#22262b);display:grid;place-items:center;box-shadow:0 8px 24px #0008}.mark svg{width:42px;height:42px}.title h1{margin:0;font-size:22px;letter-spacing:.6px}.title p{margin:3px 0 0;color:var(--muted)}.badge{border:1px solid #66562b;color:#ead47e;background:#221f14;padding:6px 10px;border-radius:999px;font-weight:700}.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.card{background:linear-gradient(180deg,var(--panel),#15181c);border:1px solid #2d3239;border-radius:14px;padding:15px;box-shadow:0 10px 30px #0004}.card h2{font-size:13px;letter-spacing:.9px;color:#f0d77b;margin:0 0 12px;text-transform:uppercase}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:10px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input,.field select{width:100%;background:#0f1114;color:var(--text);border:1px solid #3a4048;border-radius:9px;padding:10px 11px;outline:none}.field input:focus,.field select:focus{border-color:var(--gold)}button{border:1px solid #494f58;border-radius:9px;background:#24282e;color:var(--text);padding:10px 12px;cursor:pointer;font-weight:700}button:hover{border-color:#77682f;background:#292e35}.gold{background:linear-gradient(180deg,#d8b849,#b58e20);color:#121212;border-color:#e5c95f}.gold:hover{background:linear-gradient(180deg,#e1c65e,#c69e2d)}.danger{border-color:#6f3b3b;color:#ffc7c7}.actions{display:flex;flex-wrap:wrap;gap:8px}.full{width:100%}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.metric{background:#101216;border:1px solid #2c3137;border-radius:10px;padding:10px}.metric b{display:block;font-size:16px}.metric span{color:var(--muted);font-size:11px}.slopeBox{height:210px;background:#0d0f12;border:1px solid #30353c;border-radius:12px;position:relative;overflow:hidden;margin-top:10px}.floor{position:absolute;left:6%;right:6%;bottom:18%;height:2px;background:#59616b}.cab{position:absolute;left:14%;right:14%;bottom:18%;height:54%;border:2px solid #707984;border-top:none;background:linear-gradient(180deg,#242930aa,#15191daa)}.slope{position:absolute;height:4px;background:var(--gold);transform-origin:left center;box-shadow:0 0 12px #d4af3770}.p{position:absolute;width:10px;height:10px;border-radius:50%;background:#f7f7f7;border:2px solid var(--gold);transform:translate(-50%,-50%)}.angle{position:absolute;color:#ffe88a;font-weight:800;background:#15130dcc;border:1px solid #5d502b;border-radius:8px;padding:4px 7px}.msg{margin-top:12px;padding:10px 12px;border-radius:9px;background:#101216;border:1px solid #2c3137;color:var(--muted);min-height:42px}.msg.ok{border-color:#365d39;color:#bce8bf}.msg.err{border-color:#713f3f;color:#ffc7c7}.parts{margin-top:12px;border-top:1px solid #2d3239;padding-top:12px}.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.check input{accent-color:var(--gold)}.footer{margin-top:14px;color:#777f88;font-size:11px;text-align:center}@media(max-width:900px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<style id="aj-dark-complete-v113">
+/* AJ Studio Pro v1.1.3 — Dark Comfort Complete. VISUAL ONLY. */
+:root{
+  --ajc-bg:#090d11!important;
+  --ajc-bg2:#0d1318!important;
+  --ajc-surface:#111920!important;
+  --ajc-surface2:#172129!important;
+  --ajc-surface3:#1c2831!important;
+  --ajc-line:#30414c!important;
+  --ajc-line2:#3b4d58!important;
+  --ajc-text:#e8edf0!important;
+  --ajc-text2:#c8d1d6!important;
+  --ajc-muted:#97a6af!important;
+  --ajc-gold:#d6a84a!important;
+  --ajc-gold2:#efc86c!important;
+  --ajc-cyan:#63cbd3!important;
+  --bg:#090d11!important;--card:#111920!important;--panel:#111920!important;
+  --soft:#172129!important;--text:#e8edf0!important;--muted:#97a6af!important;--line:#30414c!important;
+}
+html,body{background:var(--ajc-bg)!important;color:var(--ajc-text)!important;color-scheme:dark!important}
+body{background-image:linear-gradient(145deg,#090d11,#0c1217 55%,#090e12)!important}
+
+/* Full-page / workspace surfaces. */
+main,.app,.workspace,.center,.content,.content-area,.contentArea,.main-content,.mainContent,
+.page,.page.active,.pad,.reportsPage,#page-project,#page-reports,#page-catalog,#page-materials,
+.sidebar,.side,.preview,.preview-pane,.preview-lab,.footer,.tabs,.tabbar,
+.materialBrowserBody,.materialBrowserSide,.materialModalFilters,.materialModalFoot,
+.editorMaterialBody,.editorMaterialSide,.catalog-layout,.split,.nesting-area,.reportsBody,.reportBody,
+.panel-body,.dialog-body,.quick-wrap,.wrap{
+  background:var(--ajc-bg)!important;color:var(--ajc-text)!important;border-color:var(--ajc-line)!important;
+}
+
+/* Calm graphite surfaces — explicitly catches the bright areas from the screenshots. */
+.card,.panel,.box,.section,.stat,.tile,.group,.editor,.linked,.library-hint,.empty,.current,
+.reqMini,.nestSheetCard,.nestLegendItem,.nestKpi,.technical,.smartPreview,.workflowBanner,
+.summary>div,.stats>div,.metrics>div,.metric,.kpi,.kpi-card,.info-card,.infoBox,.info-box,
+.info,.dims,.dim,.module,.zone,.rolebtn,.hw-card,.hw-current,.edge-list,.edge-row,.edge-footer,
+.status,.warn,.okbox,.smartSnapControls,.manualNestHint,.sheetProfileBox,.industrialDefaults,
+.reportTile,.reportsTop,.reportsTopBadge,.reportDatabase,.reportFormat,.reportIcon,
+.materialModal,.edgeEditorModal,.editorMaterialIntegrated,.editorMaterialToolbar,.editorMaterialSide,
+.materialBrowserSide,.materialModalFoot,.materialModalFilters,.smartPreview .opts,.smartPreview .canvas,
+.preview-box,.preview-placeholder,.structure,.project-save,.pmeta>div,.card-body,.more-card,.mini-add,
+.folder span:last-child,.linked,.library-hint,.role,.mat-card,.userMat,.edgeEditorSide,.edgeEditorFilters,
+[class*="Stat"],[class*="stat"],[class*="Metric"],[class*="metric"],[class*="Kpi"],[class*="kpi"]{
+  background:linear-gradient(160deg,var(--ajc-surface2),var(--ajc-surface))!important;
+  color:var(--ajc-text)!important;border-color:var(--ajc-line)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.16)!important;
+}
+
+/* Project screen — remove the large white empty canvas. */
+#page-project,#page-project>.pad,#page-project .tablewrap,#page-project table,
+#page-project tbody,#page-project thead{background:var(--ajc-bg)!important}
+
+/* Reports / CNC — all document tiles and database bar dark. */
+.reportsPage,.reportsPage .pad{background:var(--ajc-bg)!important}
+.reportsTop{background:linear-gradient(180deg,#17232c,#111920)!important}
+.reportsTopBadge{background:#162029!important;color:var(--ajc-text2)!important;border-color:var(--ajc-line2)!important}
+.reportGroupHead{color:var(--ajc-text2)!important;background:transparent!important}
+.reportGroupHead:after{background:var(--ajc-line)!important}
+.reportTile{background:linear-gradient(160deg,#172129,#111920)!important}
+.reportTile:hover{background:linear-gradient(160deg,#1b2832,#141e26)!important;border-color:#4b606d!important}
+.reportTile h3{color:var(--ajc-text)!important}
+.reportIcon{background:#1c2932!important;color:var(--ajc-gold2)!important;border:1px solid #384a55!important}
+.reportTile.production .reportIcon,.reportTile.technicalReport .reportIcon,.reportTile.machine .reportIcon,.reportTile.projectReport .reportIcon{
+  background:#1b2831!important;color:var(--ajc-gold2)!important;
+}
+.reportDatabase{background:#111920!important;color:var(--ajc-text)!important}
+.reportDatabaseTitle{color:var(--ajc-text)!important}.reportDatabaseStats{color:var(--ajc-muted)!important}
+
+/* Quick editor dimension strip — no white cards. */
+.info{background:#101820!important}.dims{background:transparent!important}
+.dim{background:#172129!important;border-color:#344752!important;color:var(--ajc-text2)!important}
+.dim span{color:var(--ajc-muted)!important}.dim b{color:var(--ajc-text)!important}
+.module{background:#111920!important}.module b{color:var(--ajc-text)!important}.module small{color:var(--ajc-muted)!important}
+.ico{background:#1a2832!important}
+
+/* Module editor / technical stack. */
+.zone{background:#151f27!important;color:var(--ajc-text2)!important;border-color:#344650!important}
+.zone.lower{background:#14231f!important;border-color:#315047!important}
+.zone.appliance{background:#15222b!important;border-color:#354b5b!important}
+.zone.upper{background:#2a2417!important;border-color:#62512d!important}
+.zone span,.zone b{color:var(--ajc-text)!important}
+.metric{background:#141e26!important}.locktag{background:#162720!important;color:#a9dfc6!important;border:1px solid #315044!important}
+.rolebtn,.hw-card,.edge-row{background:#111920!important;color:var(--ajc-text)!important}
+.rolebtn:hover,.hw-card:hover,.hw-card.sel,.edge-row:hover{background:#19252e!important;border-color:#4a6472!important}
+.edge-row.sel{background:#1b2c36!important;box-shadow:inset 4px 0 var(--ajc-gold)!important}
+.edge-row.saved{background:#14241f!important}.edge-footer{background:#0f171d!important}
+
+/* Material Editor shell: dark UI, but keep true material/texture colors in thumbnails/previews. */
+.toolbar{background:#0f171d!important;border-color:var(--ajc-line)!important}
+.sidebar{background:#0d141a!important}.center{background:#090d11!important}.preview{background:#0d141a!important}
+.folder{color:var(--ajc-text2)!important}.folder:hover{background:#172129!important}.folder.active{background:#1c2a32!important;color:var(--ajc-gold2)!important}
+.role,.mat-card{background:#111920!important}.role:hover,.mat-card:hover{background:#172129!important}
+.role.active,.mat-card.selected{background:#18252d!important;border-color:#a77d2f!important}
+.role-ico{background:#1b2932!important}.role-ico svg{stroke:var(--ajc-gold2)!important}
+.card-body{background:#111920!important}.mat-name,.preview h3,.section-title,.scale-val,.linked-name,.side-title{color:var(--ajc-text)!important}
+.meta,.role small,.preview-sub,.count,.linked-path,.preview-placeholder,.status,.current,.project-save{color:var(--ajc-muted)!important}
+.pmeta>div,.structure,.project-save,.current{background:#141e25!important;border-color:var(--ajc-line)!important}
+.footer{background:#0d141a!important}
+/* preserve actual visual samples */
+.thumb,.thumb img,.materialBigPreview,.materialBigPreview img,.editorMaterialBigPreview,.editorMaterialBigPreview img,
+.preview-box img,.userMat img,.swatch,.swatch img,[class*="swatch"],[class*="Swatch"]{color-scheme:normal!important}
+.thumb{background:#182128!important}.preview-box{background:#151e25!important}.preview-box img{background:#151e25!important}
+
+/* Headers / navigation. */
+header,.top,.topbar,.header,.head,.titlebar,.materialModalHead,.modalHead,.toolbar-top,.preview-head{
+  background:linear-gradient(180deg,#17242d,#101820)!important;color:var(--ajc-text)!important;border-color:var(--ajc-line)!important;
+}
+.tabs,.tabbar{background:#0d141a!important}.tab{background:#0d141a!important;color:#acb9c0!important}
+.tab:hover{background:#172129!important;color:var(--ajc-text)!important}.tab.active{background:#1b2730!important;color:var(--ajc-gold2)!important;border-bottom-color:var(--ajc-gold)!important}
+
+/* Inputs and tables. */
+input,select,textarea,.search,.structure-grid select,.structure-grid input{
+  background:#0d151b!important;color:var(--ajc-text)!important;border-color:#3a4c57!important;
+}
+input[readonly],input:disabled,select:disabled,textarea:disabled{background:#121a20!important;color:#a8b3ba!important;opacity:1!important}
+input::placeholder,textarea::placeholder{color:#75858e!important}option{background:#10181e!important;color:var(--ajc-text)!important}
+label,.field label{color:#c1cbd0!important}
+table,.tablewrap,tbody,thead{background:#0d141a!important;border-color:var(--ajc-line)!important}
+th{background:#17232c!important;color:var(--ajc-gold2)!important;border-color:#394b56!important}
+td{background:#111920!important;color:#dce3e7!important;border-color:#293a44!important}
+tr:nth-child(even) td{background:#131d24!important}tr:hover td{background:#1a2730!important}tr.selected td{background:#20323c!important;color:#fff!important}
+
+/* Buttons — dark with restrained gold accent. */
+button,.btn,.tb,.mini-btn,.apply-card,.more-card,.apply-big,.seg button{
+  background:linear-gradient(180deg,#19252e,#111a21)!important;color:var(--ajc-text)!important;border-color:#3b505c!important;
+}
+button:hover,.btn:hover,.tb:hover,.mini-btn:hover,.apply-card:hover,.more-card:hover,.seg button:hover{
+  background:linear-gradient(180deg,#21313b,#17232b)!important;color:#fff!important;border-color:#607580!important;
+}
+button.active,.btn.active,.btn.primary,.btn.success,.btn.navy,.tb.active,.seg button.active,.apply-card,.apply-big{
+  background:linear-gradient(180deg,#2a271d,#1b1d1b)!important;color:var(--ajc-gold2)!important;border-color:#9b7938!important;
+}
+.btn.danger{background:#2b1a1c!important;color:#ffb1b8!important;border-color:#6c353b!important}
+.btn.white{background:#172129!important;color:var(--ajc-text)!important;border-color:#3b4d58!important}
+
+/* Text hardcoded for old light theme. */
+h1,h2,h3,h4,h5,h6,strong,b,.title,.titlebar h2,.titlebar h3,.groupHead,.nestSheetTitle b,
+.preview-controls,.familyTag,.mat-name,.preview h3,.section-title,.scale-val,.role b,.linked-name,.side-title,
+.smartPreview .head,.reportTile h3,.reportDatabaseTitle,.module b,.dim b{color:var(--ajc-text)!important}
+.muted,.small.muted,.hint,.help,.subtitle,.desc,.description{color:var(--ajc-muted)!important}
+.badge,.pill,.tag,.familyTag{background:#18252d!important;color:#c7e7e9!important;border-color:#33535c!important}
+hr{border-color:var(--ajc-line)!important}
+
+/* Inline light semantic blocks and common hard-coded light classes. */
+.soft,.light,.light-panel,.white-panel,.whiteCard,.white-card{background:#141e25!important;color:var(--ajc-text)!important;border-color:var(--ajc-line)!important}
+
+/* Integrated activity footer stays subtle. */
+#ajds-activity-footer{background:#080d11!important;border-top-color:#283b45!important;box-shadow:0 -2px 9px rgba(0,0,0,.22)!important}
+#ajds-rgb-line{height:2px!important;opacity:.72!important;filter:none!important}
+#ajds-marquee{color:#8f9fa8!important}#ajds-busy-label{color:#dce4e8!important}
+
+::selection{background:#5b4722!important;color:#fff!important}
+::-webkit-scrollbar-track{background:#090d11!important}::-webkit-scrollbar-thumb{background:#283943!important;border-color:#090d11!important}
+::-webkit-scrollbar-thumb:hover{background:#3a4d58!important}
+
+@media print{
+  html,body,.page,.pad,main{background:#fff!important;color:#000!important}
+  table,th,td{background:#fff!important;color:#000!important;border-color:#bbb!important}
+}
+</style>
+
+<style id="aj-unified-anthracite-theme-v123">
+:root{
+  --bg:#1f2329 !important;
+  --card:#262b33 !important;
+  --soft:#20252c !important;
+  --panel:#262b33 !important;
+  --text:#f5f7fa !important;
+  --muted:#d5c28a !important;
+  --line:#454b54 !important;
+  --navy:#232830 !important;
+  --navy2:#2a3038 !important;
+  --blue:#c7a54a !important;
+  --teal:#b8932e !important;
+  --danger:#b74b4b !important;
+  --gold:#d4af37 !important;
+  --gold2:#e6c768 !important;
+}
+html,body{background:#1f2329 !important;color:#f5f7fa !important;}
+body,main,section,aside,header,footer,.page,.pad,.content,.side,.sidebar,.main,.mainPanel,.panel,.pane,.window,.dialog,.sheet,.tabcontent,.workspace,.editor,.editorWrap,.card,.stat,.metric,.tile,.tool,.module-card,.box,.group,.section,.preview,.tablewrap,.nestSheetCard,.reqMini,.userMat,.smartPreview,.workflowBanner,.sketchupbox,.empty,.msg,.licItem,.filter,.tab.active,.tabs,.tabbar,.tab-content,.note,.technical{background:#262b33 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+header,footer,.toolbar,.topbar,.titlebar,.brandbar,.statusbar,.controls,.head{background:#232830 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+.tabs,.tabbar,.subtabs{background:#232830 !important;border-color:#454b54 !important;}
+.tab,.filter,.badge,.familyTag,.pill,.count,.chip,.licItem .label,.muted,small,.small,label,.footer,.meta,.sub,.help,.hint,.note,.nestSheetMeta,.progressText,.msg{color:#d5c28a !important;}
+.tab.active,.filter.active,.btn.primary,.btn.navy,.tb,.titlebar h2,.stat b,.metric b,.reqMini b,.groupHead,.nestSheetTitle b,strong,b,.brand .title,.tool strong,.section h2{color:#f5f7fa !important;}
+button,.btn,.tb,.mini,.action,.tool,.filter,.tab{background:#303640 !important;color:#f5f7fa !important;border:1px solid #555c66 !important;}
+button:hover,.btn:hover,.tb:hover,.mini:hover,.action:hover,.tool:hover,.filter:hover,.tab:hover{background:#393f49 !important;border-color:#d4af37 !important;}
+.gold,.btn.success,.btn.primary,.primary,.success,.ok,.accent{background:linear-gradient(180deg,#d6b34d,#b58f2b) !important;color:#171717 !important;border-color:#e7ca75 !important;}
+input,select,textarea{background:#1a1e24 !important;color:#ffffff !important;border:1px solid #5a616b !important;}
+input::placeholder,textarea::placeholder{color:#cdbb86 !important;opacity:1 !important;}
+input:focus,select:focus,textarea:focus{outline:none !important;border-color:#d4af37 !important;box-shadow:0 0 0 1px rgba(212,175,55,.25) !important;}
+table,thead,tbody,tr,td,th{border-color:#4c525c !important;}
+table{background:#262b33 !important;color:#f5f7fa !important;}
+th{background:#232830 !important;color:#ffffff !important;}
+td{background:#262b33 !important;color:#f5f7fa !important;}
+tr:nth-child(even) td{background:#2a2f37 !important;}
+tr:hover td,tr.selected td{background:#343943 !important;}
+svg text{fill:#f5f7fa !important;}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M8 50h48M11 46V28h30v18M17 28v18M28 28v18M41 28v18" stroke="#d4af37" stroke-width="3" stroke-linecap="round"/>
+          <path d="M8 18h10l8 6h10l8 6h12" stroke="#f0d77b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="title"><h1>AJ UNDER STAIRS STUDIO PRO</h1><p>Prerje parametrike • dyer në pjerrësi • metadata prodhimi • Cut List</p></div>
+    </div>
+    <div class="badge">v1.0.0</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Korpuset e selektuara</h2>
+      <div class="summary">
+        <div class="metric"><b id="count">0</b><span>KORPUSE</span></div>
+        <div class="metric"><b id="width">—</b><span>GJERËSI TOTALE</span></div>
+        <div class="metric"><b id="height">—</b><span>LARTËSI MAX</span></div>
+        <div class="metric"><b id="depth">—</b><span>THELLËSI</span></div>
+      </div>
+      <div class="actions" style="margin-top:10px"><button onclick="refreshSelection()">Rifresko selektimin</button></div>
+      <div class="msg" id="names">Selekto korpuset në SketchUp.</div>
+
+      <div class="parts">
+        <h2>2. Cakto pjerrësinë</h2>
+        <div class="row">
+          <div class="field"><label>Mënyra</label><select id="mode" onchange="render()"><option value="manual">Dimensione H1 / H2</option><option value="picked">2 pika me maus / Edge</option></select></div>
+          <div class="field"><label>Ana e lartë</label><select id="highSide" onchange="render()"><option value="right">E lartë DJATHTAS</option><option value="left">E lartë MAJTAS</option></select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Lartësia e ulët H1 (mm)</label><input id="low" type="number" min="1" step="1" value="500" oninput="render()"></div>
+          <div class="field"><label>Lartësia e lartë H2 (mm)</label><input id="high" type="number" min="1" step="1" value="1900" oninput="render()"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Distanca nga shkalla (mm)</label><input id="clearance" type="number" min="0" max="300" step="1" value="10" oninput="render()"></div>
+          <div class="field"><label>Këndi i llogaritur</label><input id="angleField" type="text" readonly value="—"></div>
+        </div>
+        <div class="actions">
+          <button onclick="pick2()">Cakto 2 pika me maus</button>
+          <button onclick="useEdge()">Përdor Edge të selektuar</button>
+          <button onclick="clearPicked()">Pastro pikat</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Preview i pjerrësisë</h2>
+      <div class="slopeBox" id="preview">
+        <div class="floor"></div><div class="cab"></div><div class="slope" id="slope"></div><div class="p" id="p1"></div><div class="p" id="p2"></div><div class="angle" id="angleLabel">—</div>
+      </div>
+      <div class="msg" id="pickedInfo">Nuk ka pika të zgjedhura me maus.</div>
+
+      <div class="parts">
+        <h2>3. Prodhimi</h2>
+        <div class="check"><input type="checkbox" checked disabled> Ruaj definition-in origjinal për RESET / ri-editim</div>
+        <div class="check"><input type="checkbox" checked disabled> Shkruaj cut_angle_deg + polygon_points_mm</div>
+        <div class="check"><input type="checkbox" checked disabled> Sinkronizo pjesët e transformuara me Cut List / Nesting</div>
+        <div class="check"><input type="checkbox" checked disabled> Përdor gjeometri reale trapezoidale për Front / Back</div>
+        <div class="check"><input type="checkbox" checked disabled> Gjenero raport teknik për prerjet në kënd / bevel</div>
+      </div>
+
+      <div class="actions" style="margin-top:16px">
+        <button class="gold" style="flex:1" onclick="applySlope()">APLIKO NËN SHKALLË</button>
+        <button class="danger" onclick="resetOriginal()">RIKTHE ORIGJINALIN</button>
+        <button onclick="openCutList()">Hap Cut List</button>
+        <button onclick="openAngleReport()">Raport Prerje në Kënd</button>
+      </div>
+      <div class="msg" id="status">Gati.</div>
+    </div>
+  </div>
+  <div class="footer">AJ Studio Pro • Armend Jetishi • Under Stairs Production Engine</div>
+</div>
+<script>
+window.__boot=null;
+const $=id=>document.getElementById(id);
+const n=v=>Number(v||0);
+function mm(v){return isFinite(v)?`${v.toFixed(0)} mm`:'—'}
+function bridge(name,arg){if(window.sketchup&&window.sketchup[name]) window.sketchup[name](arg===undefined?'':arg)}
+function refreshSelection(){bridge('usRefresh')}
+function pick2(){bridge('usPick2')}
+function useEdge(){bridge('usUseSelectedEdge')}
+function clearPicked(){bridge('usClearPicked')}
+function openCutList(){bridge('usOpenCutList')}
+function openAngleReport(){setStatus('Duke gjeneruar raportin teknik të prerjeve në kënd…');bridge('usOpenAngleReport')}
+function req(){return {pids:(window.__boot&&window.__boot.pids)||[],mode:$('mode').value,low_height_mm:n($('low').value),high_height_mm:n($('high').value),high_side:$('highSide').value,clearance_mm:n($('clearance').value)}}
+function applySlope(){setStatus('Duke aplikuar gjeometrinë e pjerrët…');bridge('usApply',JSON.stringify(req()))}
+function resetOriginal(){setStatus('Duke rikthyer definition-in origjinal…');bridge('usReset',JSON.stringify({pids:(window.__boot&&window.__boot.pids)||[]}))}
+function setStatus(t,kind=''){const el=$('status');el.className='msg'+(kind?` ${kind}`:'');el.textContent=t}
+function calcManualAngle(){const b=window.__boot,e=b&&b.envelope;if(!e||e.width<=0)return 0;return Math.atan2(Math.abs(n($('high').value)-n($('low').value)),e.width)*180/Math.PI}
+function render(){const b=window.__boot||{},e=b.envelope||{};let angle=0,side=$('highSide').value;if($('mode').value==='picked'&&b.picked){angle=n(b.picked.angle);side=b.picked.high_side||side;$('pickedInfo').textContent=`P1 → P2 | run ${mm(n(b.picked.run))} | rise ${mm(n(b.picked.rise))} | ${angle.toFixed(2)}°`;$('pickedInfo').className='msg ok'}else{angle=calcManualAngle();$('pickedInfo').textContent=b.picked?'Pikat ekzistojnë. Zgjidh mënyrën “2 pika me maus / Edge” për t’i përdorur.':'Nuk ka pika të zgjedhura me maus.';$('pickedInfo').className='msg'}$('angleField').value=angle?`${angle.toFixed(3)}° ndaj horizontales / ${(90-angle).toFixed(3)}° nga 90°`:'—';
+  const box=$('preview').getBoundingClientRect(),left=box.width*.12,right=box.width*.88,bottom=box.height*.78;let low=n($('low').value),high=n($('high').value),max=Math.max(high,low,1),hL=side==='left'?high:low,hR=side==='left'?low:high;let y1=box.height-(box.height*.18+(hL/max)*box.height*.55),y2=box.height-(box.height*.18+(hR/max)*box.height*.55);if($('mode').value==='picked'&&b.picked){const dz=n(b.picked.rise),sgn=b.picked.high_side==='right'?1:-1;hL=sgn>0?1:1+dz;hR=sgn>0?1+dz:1;max=Math.max(hL,hR);y1=box.height-(box.height*.18+(hL/max)*box.height*.55);y2=box.height-(box.height*.18+(hR/max)*box.height*.55)}const dx=right-left,dy=y2-y1,len=Math.hypot(dx,dy),deg=Math.atan2(dy,dx)*180/Math.PI;$('slope').style.left=`${left}px`;$('slope').style.top=`${y1}px`;$('slope').style.width=`${len}px`;$('slope').style.transform=`rotate(${deg}deg)`;$('p1').style.left=`${left}px`;$('p1').style.top=`${y1}px`;$('p2').style.left=`${right}px`;$('p2').style.top=`${y2}px`;$('angleLabel').style.left=`${box.width*.47}px`;$('angleLabel').style.top=`${Math.min(y1,y2)+18}px`;$('angleLabel').textContent=angle?`${angle.toFixed(2)}°`:'—'}
+window.UnderStairs={boot(data){window.__boot=data||{};const e=data.envelope||{};$('count').textContent=data.count||0;$('width').textContent=e.width?mm(n(e.width)):'—';$('height').textContent=e.height?mm(n(e.height)):'—';$('depth').textContent=e.depth?mm(n(e.depth)):'—';$('names').textContent=(data.names||[]).join(' • ')||'Selekto korpuset në SketchUp.';if(data.defaults){if(!$('low').dataset.user){$('low').value=data.defaults.low_height||500;$('high').value=data.defaults.high_height||1900;$('clearance').value=data.defaults.clearance||10;$('highSide').value=data.defaults.high_side||'right'}}render();setStatus('Gati.','ok')},result(r){if(r.bootstrap)window.UnderStairs.boot(r.bootstrap);let extra='';if(r.warnings&&r.warnings.length)extra=` Paralajmërime: ${r.warnings.length}.`;setStatus((r.message||'Veprimi u krye.')+extra,'ok')},error(msg){setStatus(msg||'Gabim i panjohur.','err')}};
+['low','high','clearance'].forEach(id=>$(id).addEventListener('change',()=>$(id).dataset.user='1'));
+window.addEventListener('resize',render);bridge('usReady');
+</script>
+</body>
+</html>

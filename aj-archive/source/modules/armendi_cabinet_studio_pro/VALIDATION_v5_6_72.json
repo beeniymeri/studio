@@ -1,0 +1,17 @@
+{
+  "version": "5.6.72",
+  "build_date": "2026-09-07",
+  "ruby_files_syntax_ok": 30,
+  "door_editor_js_ok": true,
+  "corner_editor_js_ok": true,
+  "features": {
+    "door_drawer_off_modes": true,
+    "door_free_width_height": true,
+    "user_component_folders": true,
+    "gola_appliance_side_48_3": true,
+    "under_stairs_slope_left_right": true,
+    "under_stairs_step_left_right": true,
+    "shop_drawing_cut_angles": true
+  },
+  "runtime_note": "SketchUp runtime/API behavior requires in-SketchUp test."
+}

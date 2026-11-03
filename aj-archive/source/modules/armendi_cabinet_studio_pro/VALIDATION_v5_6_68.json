@@ -1,0 +1,10 @@
+{
+  "version": "5.6.68",
+  "feature": "Shop Drawing PRO A3/A4 print format",
+  "formats": ["A3 Landscape", "A4 Landscape"],
+  "default": "A3",
+  "real_workplace_isometric": true,
+  "panel_by_panel": true,
+  "barcode": "Code 128",
+  "status": "static validation passed"
+}

@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARMENDI ARCHITECT PRO</title>
+<style>
+  :root{font-family:Segoe UI,Arial,sans-serif;color:#18202a;background:#f4f7fb}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f7fb}
+  header{padding:18px 18px 14px;background:#fff;border-bottom:1px solid #dfe6ef;position:sticky;top:0;z-index:3}
+  h1{font-size:18px;margin:0 0 4px;letter-spacing:.3px} .sub{font-size:12px;color:#687586}
+  main{padding:14px;display:grid;gap:12px}
+  .card{background:#fff;border:1px solid #dfe6ef;border-radius:13px;padding:14px;box-shadow:0 2px 10px rgba(25,45,70,.04)}
+  .title{font-weight:700;font-size:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  label{display:block;font-size:11px;color:#6a7686;margin-bottom:4px}
+  input,select{width:100%;padding:9px 10px;border:1px solid #cfd9e5;border-radius:8px;background:#fff;font-size:13px;outline:none}
+  input[type=checkbox]{width:auto;padding:0;margin:0 7px 0 0}.check{display:flex;align-items:center;font-size:12px;color:#405166;padding:7px 0}
+  input:focus,select:focus{border-color:#6287b5;box-shadow:0 0 0 2px rgba(98,135,181,.12)}
+  button{border:0;border-radius:9px;padding:10px 12px;font-weight:650;cursor:pointer;background:#23364c;color:#fff}
+  button.secondary{background:#e9eef5;color:#26384b}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.buttons button{flex:1;min-width:105px}
+  .hint{font-size:11px;line-height:1.45;color:#6b7787;margin-top:8px}.path{font-size:10px;color:#778596;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+  .badge{font-size:10px;background:#edf2f8;border-radius:999px;padding:4px 7px;color:#4b5e72}
+  .status{font-size:11px;color:#4c647e;margin-top:7px}
+</style>
+
+<style id="aj-design-system-v110">
+:root{
+  --aj-bg:#071018;--aj-bg2:#0a1620;--aj-panel:#0d1822;--aj-panel2:#111f2b;
+  --aj-line:rgba(116,221,239,.20);--aj-cyan:#55e6f2;--aj-cyan2:#1cc7dc;
+  --aj-gold:#eab140;--aj-gold2:#ffd36a;--aj-green:#4fe39a;--aj-red:#ff6b7a;
+  --aj-text:#eef7fb;--aj-muted:#9eb0bd;--aj-shadow:0 10px 28px rgba(0,0,0,.28);
+}
+html,body{background:
+  radial-gradient(circle at 12% -8%,rgba(38,205,226,.10),transparent 34%),
+  radial-gradient(circle at 88% -10%,rgba(234,177,64,.09),transparent 28%),
+  linear-gradient(145deg,var(--aj-bg),#0a121a 58%,#071018)!important;color:var(--aj-text)!important}
+body{padding-bottom:31px!important}
+body,button,input,select,textarea{font-family:Segoe UI,Inter,Arial,sans-serif!important}
+h1,h2,h3,h4,h5,h6,strong,b,.title,.titlebar h2{color:#f6fbfd!important}
+.muted,.small.muted,.hint,.note,.help,.subtitle,.desc,.description{color:var(--aj-muted)!important}
+a{color:var(--aj-cyan)!important}
+.card,.panel,.box,.section,.stat,.tile,.group,.editor,.sidebar,.side,.preview-pane,.preview-lab,
+[class*="Card"],[class*="card"],[class*="Panel"],[class*="panel"],[class*="Box"],[class*="box"]{
+  border-color:var(--aj-line)!important;
+}
+.card,.panel,.stat,.preview-lab,.preview-pane,.materialModal,.edgeEditorModal,.modal,.dialog-card,
+[class*="modal"],[class*="Modal"]{
+  background:linear-gradient(160deg,rgba(17,31,43,.98),rgba(9,20,29,.98))!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.025) inset,var(--aj-shadow)!important;
+}
+.titlebar,.toolbar,.toolbar-top,.topbar,.header,.head,.modalHead,.materialModalHead,.edgeEditorFilters,
+.preview-head,.reportsTop,.reportGroupHead{
+  background:linear-gradient(90deg,rgba(12,27,38,.98),rgba(16,27,36,.95))!important;
+  border-color:var(--aj-line)!important;color:var(--aj-text)!important;
+}
+button,.btn,input[type="button"],input[type="submit"],[role="button"],.mini-btn,.chip-btn,.seg-btn{
+  border:1px solid rgba(85,230,242,.24)!important;border-radius:10px!important;
+  background:linear-gradient(145deg,#132330,#0b1721)!important;color:#edf8fb!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.045) inset,0 4px 12px rgba(0,0,0,.17)!important;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,color .16s ease,filter .16s ease!important;
+}
+button:hover,.btn:hover,input[type="button"]:hover,input[type="submit"]:hover,[role="button"]:hover,.mini-btn:hover,.chip-btn:hover,.seg-btn:hover{
+  transform:translateY(-1px) scale(1.025)!important;border-color:rgba(85,230,242,.72)!important;
+  box-shadow:0 0 0 1px rgba(85,230,242,.14),0 7px 18px rgba(30,199,220,.16)!important;color:#fff!important;
+}
+button:active,.btn:active,[role="button"]:active,.mini-btn:active{transform:translateY(0) scale(.985)!important}
+button.active,.btn.active,.chip-btn.active,.seg-btn.active,.navy,.primary,.success{
+  border-color:rgba(234,177,64,.68)!important;
+  background:linear-gradient(145deg,#172633,#10202b)!important;
+  box-shadow:0 0 0 1px rgba(234,177,64,.11) inset,0 5px 16px rgba(234,177,64,.09)!important;
+  color:var(--aj-gold2)!important;
+}
+input,select,textarea{
+  background:#09141d!important;color:#eef7fb!important;border:1px solid rgba(117,153,173,.36)!important;
+  border-radius:9px!important;box-shadow:0 1px 0 rgba(255,255,255,.025) inset!important;
+}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:rgba(85,230,242,.75)!important;box-shadow:0 0 0 3px rgba(85,230,242,.10)!important}
+input::placeholder,textarea::placeholder{color:#667b89!important}
+option{background:#0b1721!important;color:#eef7fb!important}
+label{color:#b8c9d3!important}
+.tablewrap,table{border-color:var(--aj-line)!important;background:rgba(5,14,21,.48)!important}
+th{background:#0b1822!important;color:var(--aj-gold2)!important;border-color:var(--aj-line)!important}
+td{color:#dce9ef!important;border-color:rgba(126,164,184,.13)!important}
+tr:hover td{background:rgba(85,230,242,.055)!important}
+tr.selected td{background:rgba(85,230,242,.10)!important;color:#fff!important}
+.badge,.pill,.tag,.chip,.familyTag{background:rgba(85,230,242,.075)!important;color:#bff8fc!important;border:1px solid rgba(85,230,242,.18)!important}
+.note,.workflowBanner{background:rgba(85,230,242,.05)!important;border-color:rgba(85,230,242,.28)!important}
+.tabs,.tabbar,.seg-tabs{border-color:var(--aj-line)!important}
+.tab,.nav-item,.navitem{transition:transform .15s ease,color .15s ease,background .15s ease!important}
+.tab:hover,.nav-item:hover,.navitem:hover{transform:translateX(2px)!important;color:var(--aj-cyan)!important}
+button img,.btn img,.mini-btn img,.tool img,[class*="icon"] img,[class*="Icon"] img{transition:transform .17s ease,filter .17s ease!important}
+button:hover img,.btn:hover img,.mini-btn:hover img,.tool:hover img{transform:scale(1.10)!important;filter:drop-shadow(0 0 5px rgba(85,230,242,.34))!important}
+.preview img,.thumb-wrap img,.materialBigPreview img,.userMat img{transition:transform .22s ease,filter .22s ease!important}
+.thumb-wrap:hover img{transform:scale(1.025)!important;filter:contrast(1.04) saturate(1.04)!important}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#071018}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#183646,#75591f);border:2px solid #071018;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#1e5364,#9f792c)}
+
+/* AJ universal activity footer — visual only. */
+#ajds-activity-footer{position:fixed;z-index:2147483000;left:0;right:0;bottom:0;height:29px;background:linear-gradient(90deg,#061018,#0b1720 50%,#071119);border-top:1px solid rgba(85,230,242,.18);box-shadow:0 -5px 20px rgba(0,0,0,.25);overflow:hidden;color:#d8e7ee;font:600 11px/29px Segoe UI,Arial,sans-serif;user-select:none}
+#ajds-rgb-line{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#29a7ff,#31f3e5,#67f15d,#ffe85b,#ff9c46,#ff5fa5,#ad6bff,#29a7ff);background-size:250% 100%;animation:ajds-rgb 4.5s linear infinite;filter:drop-shadow(0 0 4px rgba(74,226,240,.45))}
+#ajds-footer-idle{position:absolute;inset:3px 0 0 0;overflow:hidden;white-space:nowrap}
+#ajds-marquee{display:inline-block;padding-left:100%;animation:ajds-marquee 20s linear infinite;color:#b8cad4;letter-spacing:.02em}
+#ajds-footer-busy{position:absolute;inset:3px 10px 0 10px;display:none;align-items:center;gap:9px;white-space:nowrap}
+#ajds-busy-dot{width:7px;height:7px;border-radius:50%;background:var(--aj-green);box-shadow:0 0 10px rgba(79,227,154,.65);animation:ajds-pulse .8s ease-in-out infinite alternate;flex:0 0 auto}
+#ajds-busy-label{overflow:hidden;text-overflow:ellipsis;color:#edf8fb}
+#ajds-busy-wave{margin-left:auto;width:92px;height:4px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--aj-cyan),var(--aj-gold),transparent);background-size:200% 100%;animation:ajds-wave .9s linear infinite}
+body.ajds-busy #ajds-footer-idle{display:none}body.ajds-busy #ajds-footer-busy{display:flex}
+@keyframes ajds-rgb{to{background-position:250% 0}}@keyframes ajds-marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes ajds-pulse{to{transform:scale(1.45);opacity:.65}}@keyframes ajds-wave{to{background-position:200% 0}}
+@media print{#ajds-activity-footer{display:none!important}body{padding-bottom:0!important;background:#fff!important;color:#000!important}}
+</style>
+
+
+<style id="aj-dark-comfort-v111">
+/* AJ Studio Pro v1.1.1 — Dark Comfort UI. Visual layer only. */
+:root{
+  --aj-bg:#060b10!important;
+  --aj-bg2:#091118!important;
+  --aj-panel:#0d151c!important;
+  --aj-panel2:#111b23!important;
+  --aj-panel3:#16222c!important;
+  --aj-line:rgba(130,161,181,.20)!important;
+  --aj-text:#eef3f6!important;
+  --aj-muted:#9aaab5!important;
+  --aj-cyan:#58dbe7!important;
+  --aj-gold:#e0ad4b!important;
+  --bg:#071016!important;--card:#0d151c!important;--panel:#0d151c!important;
+  --soft:#111b23!important;--text:#eef3f6!important;--muted:#9aaab5!important;--line:#263641!important;
+}
+html,body{background:#060b10!important;color:#eef3f6!important}
+body{color-scheme:dark!important}
+
+/* Large surfaces: remove bright white zones without touching actual material/color previews. */
+main,.app,.page,.page.active,.pad,.content,.content-area,.contentArea,.main-content,.mainContent,
+.workspace,.center,.sidebar,.side,.preview,.preview-pane,.preview-lab,.footer,.toolbar,.tabs,.tabbar,
+.materialBrowserBody,.materialBrowserSide,.materialModalFilters,.materialModalFoot,.editorMaterialBody,.editorMaterialSide,
+.catalog-layout,.split,.nesting-area,.reportsBody,.reportBody,.body,.panel-body,.dialog-body{
+  background:#071016!important;color:#eef3f6!important;border-color:#263641!important;
+}
+.page,.sidebar,.preview,.footer,.toolbar,.tabs{box-shadow:none!important}
+
+/* Navigation and headers. */
+header,.top,.topbar,.header,.head,.titlebar,.materialModalHead,.modalHead,.toolbar-top,.preview-head,.reportGroupHead{
+  background:linear-gradient(180deg,#14212b,#0d171f)!important;color:#f5f8fa!important;border-color:#2b3d49!important;
+}
+.tabs,.toolbar{background:#0b141b!important}
+.tab{background:#0b141b!important;color:#aebbc4!important;border-color:transparent!important}
+.tab:hover{background:#111d26!important;color:#eef7fa!important}
+.tab.active{background:#16232d!important;color:#f6f9fb!important;border-bottom-color:#e0ad4b!important}
+
+/* General cards/boxes/KPIs. */
+.card,.panel,.box,.section,.stat,.tile,.group,.editor,.linked,.library-hint,.empty,.current,
+.reqMini,.nestSheetCard,.nestLegendItem,.nestKpi,.technical,.smartPreview,.workflowBanner,
+.summary>div,.stats>div,.metrics>div,.metric,.kpi,.kpi-card,.info-card,.infoBox,.info-box,
+[class*="Stat"],[class*="stat"],[class*="Metric"],[class*="metric"],[class*="Kpi"],[class*="kpi"]{
+  background:linear-gradient(160deg,#111b23,#0c151c)!important;color:#e9f0f4!important;
+  border-color:#263944!important;box-shadow:0 5px 16px rgba(0,0,0,.16)!important;
+}
+.summary>div b,.stat b,.metric b,.kpi b,.nestKpi b,.reqMini b{color:#f5f8fa!important}
+
+/* Forms. */
+input,select,textarea,.search,.structure-grid select,.structure-grid input{
+  background:#0a131a!important;color:#edf3f6!important;border-color:#344854!important;
+}
+input[readonly],input:disabled,select:disabled,textarea:disabled{background:#0f171e!important;color:#8fa0aa!important;opacity:1!important}
+input::placeholder,textarea::placeholder{color:#6f808b!important}
+option{background:#0b141b!important;color:#edf3f6!important}
+label,.field label{color:#b7c4cc!important}
+
+/* Tables and empty project areas. */
+table,.tablewrap,tbody,thead{background:#0b141b!important;border-color:#263944!important}
+th{background:#13212b!important;color:#f2c96c!important;border-color:#30434f!important}
+td{background:#0d171f!important;color:#dfe8ed!important;border-color:#22333e!important}
+tr:nth-child(even) td{background:#0f1921!important}
+tr:hover td{background:#14232d!important}
+tr.selected td{background:#18303a!important;color:#fff!important}
+
+/* Material Editor: keep actual swatch/texture area untouched; darken UI around it. */
+.role,.mat-card,.card-body,.pmeta div,.seg button,.more-card,.folder span:last-child,.mini-add,
+.preview-box,.preview-placeholder,.structure,.project-save,.linked,.library-hint{
+  background:#101a22!important;color:#e8eff3!important;border-color:#2b3d49!important;
+}
+.role:hover,.mat-card:hover{background:#14212b!important;border-color:#3c6372!important}
+.role.active,.mat-card.selected{background:#152630!important;border-color:#d2a349!important;box-shadow:0 0 0 1px rgba(224,173,75,.14)!important}
+.role-ico{background:#182833!important}
+.role-ico svg{stroke:#69d9e3!important}
+.role b,.mat-name,.preview h3,.section-title,.scale-val,.linked-name,.side-title{color:#f0f5f7!important}
+.role small,.meta,.preview-sub,.count,.linked-path,.status,.current,.project-save,.preview-placeholder{color:#97a8b3!important}
+.folder{color:#c8d3da!important}
+.folder:hover{background:#121f28!important}
+.folder.active{background:#172833!important;color:#f0c966!important}
+.sidebar{background:#091219!important}
+.center{background:#071016!important}
+.preview{background:#091219!important;border-left-color:#263944!important}
+.footer{background:#091219!important;border-top-color:#263944!important}
+.toolbar{border-bottom-color:#263944!important}
+/* Preserve material/texture thumbnails themselves. */
+.thumb,.thumb img,.preview-box img,.materialBigPreview img,.editorMaterialBigPreview img,.userMat img{color-scheme:normal!important}
+.preview-box{background:#121c23!important}
+.preview-box img{background:#121c23!important}
+
+/* Cabinet-specific bright surfaces. */
+.preview,.sketchupbox,.smartSnapControls,.manualNestHint,.groupHead,.sheetProfileBox,.industrialDefaults,
+.editorMaterialIntegrated,.editorMaterialToolbar,.editorMaterialSide,.materialModal,.materialBrowserSide,
+.materialModalFoot,.materialModalFilters,.smartPreview .head,.smartPreview .opts{
+  color:#e8eff3!important;border-color:#263944!important;
+}
+.sketchupbox{background:linear-gradient(145deg,#111c24,#0b141b)!important;color:#a8b7c1!important}
+.sketchupbox .big{color:#f0c966!important}
+.note,.workflowBanner,.okbox{background:#101d24!important;color:#cbd7dd!important;border-color:#31505b!important}
+.technical{background:#0e1b20!important}
+hr{border-color:#263944!important}
+
+/* Inline light utility blocks that use semantic class names. */
+.soft,.light,.light-panel,.white-panel,.whiteCard,.white-card{background:#101a22!important;color:#e8eff3!important;border-color:#2b3d49!important}
+
+/* Buttons: calm dark, cyan/gold accents only on active/primary. */
+button,.btn,.tb,.mini-btn,.apply-card,.more-card,.apply-big,.seg button{
+  background:linear-gradient(180deg,#14222c,#0d171f)!important;color:#ecf2f5!important;border-color:#304652!important;
+}
+button:hover,.btn:hover,.tb:hover,.mini-btn:hover,.apply-card:hover,.more-card:hover,.seg button:hover{
+  background:linear-gradient(180deg,#182b36,#10202a)!important;color:#fff!important;border-color:#4d8290!important;
+}
+button.active,.btn.active,.btn.primary,.btn.success,.btn.navy,.tb.active,.seg button.active,.apply-card,.apply-big{
+  background:linear-gradient(180deg,#1b2b34,#111f27)!important;color:#f4cf79!important;border-color:#a77d2f!important;
+}
+.btn.danger{background:#29191b!important;color:#ffabb2!important;border-color:#6a3038!important}
+.btn.white{background:#151f26!important;color:#edf3f6!important;border-color:#344854!important}
+
+/* Text that had hard-coded navy colors in original light theme. */
+.titlebar h2,.titlebar h3,.groupHead,.nestSheetTitle b,.preview-controls,.familyTag,
+.mat-name,.preview h3,.section-title,.scale-val,.role b,.linked-name,.side-title,.smartPreview .head{
+  color:#eef4f7!important;
+}
+.badge,.pill,.tag,.familyTag{background:#13242d!important;color:#bceff2!important;border-color:#2c5660!important}
+
+/* The integrated footer remains; make it subtle and comfortable. */
+#ajds-activity-footer{background:#070f15!important;border-top-color:#243742!important;box-shadow:0 -3px 12px rgba(0,0,0,.20)!important}
+#ajds-rgb-line{height:2px!important;opacity:.78!important;filter:none!important}
+#ajds-marquee{color:#94a6b1!important;font-weight:550!important}
+#ajds-busy-label{color:#e6edf1!important}
+
+/* Selection readability. */
+::selection{background:#245463!important;color:#fff!important}
+::-webkit-scrollbar-track{background:#071016!important}
+::-webkit-scrollbar-thumb{background:#263a46!important;border-color:#071016!important}
+::-webkit-scrollbar-thumb:hover{background:#35515e!important}
+
+@media print{
+  html,body,.page,.pad,main{background:#fff!important;color:#000!important}
+  table,th,td{background:#fff!important;color:#000!important;border-color:#bbb!important}
+}
+</style>
+
+
+<style id="aj-dark-complete-v113">
+/* AJ Studio Pro v1.1.3 — Dark Comfort Complete. VISUAL ONLY. */
+:root{
+  --ajc-bg:#090d11!important;
+  --ajc-bg2:#0d1318!important;
+  --ajc-surface:#111920!important;
+  --ajc-surface2:#172129!important;
+  --ajc-surface3:#1c2831!important;
+  --ajc-line:#30414c!important;
+  --ajc-line2:#3b4d58!important;
+  --ajc-text:#e8edf0!important;
+  --ajc-text2:#c8d1d6!important;
+  --ajc-muted:#97a6af!important;
+  --ajc-gold:#d6a84a!important;
+  --ajc-gold2:#efc86c!important;
+  --ajc-cyan:#63cbd3!important;
+  --bg:#090d11!important;--card:#111920!important;--panel:#111920!important;
+  --soft:#172129!important;--text:#e8edf0!important;--muted:#97a6af!important;--line:#30414c!important;
+}
+html,body{background:var(--ajc-bg)!important;color:var(--ajc-text)!important;color-scheme:dark!important}
+body{background-image:linear-gradient(145deg,#090d11,#0c1217 55%,#090e12)!important}
+
+/* Full-page / workspace surfaces. */
+main,.app,.workspace,.center,.content,.content-area,.contentArea,.main-content,.mainContent,
+.page,.page.active,.pad,.reportsPage,#page-project,#page-reports,#page-catalog,#page-materials,
+.sidebar,.side,.preview,.preview-pane,.preview-lab,.footer,.tabs,.tabbar,
+.materialBrowserBody,.materialBrowserSide,.materialModalFilters,.materialModalFoot,
+.editorMaterialBody,.editorMaterialSide,.catalog-layout,.split,.nesting-area,.reportsBody,.reportBody,
+.panel-body,.dialog-body,.quick-wrap,.wrap{
+  background:var(--ajc-bg)!important;color:var(--ajc-text)!important;border-color:var(--ajc-line)!important;
+}
+
+/* Calm graphite surfaces — explicitly catches the bright areas from the screenshots. */
+.card,.panel,.box,.section,.stat,.tile,.group,.editor,.linked,.library-hint,.empty,.current,
+.reqMini,.nestSheetCard,.nestLegendItem,.nestKpi,.technical,.smartPreview,.workflowBanner,
+.summary>div,.stats>div,.metrics>div,.metric,.kpi,.kpi-card,.info-card,.infoBox,.info-box,
+.info,.dims,.dim,.module,.zone,.rolebtn,.hw-card,.hw-current,.edge-list,.edge-row,.edge-footer,
+.status,.warn,.okbox,.smartSnapControls,.manualNestHint,.sheetProfileBox,.industrialDefaults,
+.reportTile,.reportsTop,.reportsTopBadge,.reportDatabase,.reportFormat,.reportIcon,
+.materialModal,.edgeEditorModal,.editorMaterialIntegrated,.editorMaterialToolbar,.editorMaterialSide,
+.materialBrowserSide,.materialModalFoot,.materialModalFilters,.smartPreview .opts,.smartPreview .canvas,
+.preview-box,.preview-placeholder,.structure,.project-save,.pmeta>div,.card-body,.more-card,.mini-add,
+.folder span:last-child,.linked,.library-hint,.role,.mat-card,.userMat,.edgeEditorSide,.edgeEditorFilters,
+[class*="Stat"],[class*="stat"],[class*="Metric"],[class*="metric"],[class*="Kpi"],[class*="kpi"]{
+  background:linear-gradient(160deg,var(--ajc-surface2),var(--ajc-surface))!important;
+  color:var(--ajc-text)!important;border-color:var(--ajc-line)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.16)!important;
+}
+
+/* Project screen — remove the large white empty canvas. */
+#page-project,#page-project>.pad,#page-project .tablewrap,#page-project table,
+#page-project tbody,#page-project thead{background:var(--ajc-bg)!important}
+
+/* Reports / CNC — all document tiles and database bar dark. */
+.reportsPage,.reportsPage .pad{background:var(--ajc-bg)!important}
+.reportsTop{background:linear-gradient(180deg,#17232c,#111920)!important}
+.reportsTopBadge{background:#162029!important;color:var(--ajc-text2)!important;border-color:var(--ajc-line2)!important}
+.reportGroupHead{color:var(--ajc-text2)!important;background:transparent!important}
+.reportGroupHead:after{background:var(--ajc-line)!important}
+.reportTile{background:linear-gradient(160deg,#172129,#111920)!important}
+.reportTile:hover{background:linear-gradient(160deg,#1b2832,#141e26)!important;border-color:#4b606d!important}
+.reportTile h3{color:var(--ajc-text)!important}
+.reportIcon{background:#1c2932!important;color:var(--ajc-gold2)!important;border:1px solid #384a55!important}
+.reportTile.production .reportIcon,.reportTile.technicalReport .reportIcon,.reportTile.machine .reportIcon,.reportTile.projectReport .reportIcon{
+  background:#1b2831!important;color:var(--ajc-gold2)!important;
+}
+.reportDatabase{background:#111920!important;color:var(--ajc-text)!important}
+.reportDatabaseTitle{color:var(--ajc-text)!important}.reportDatabaseStats{color:var(--ajc-muted)!important}
+
+/* Quick editor dimension strip — no white cards. */
+.info{background:#101820!important}.dims{background:transparent!important}
+.dim{background:#172129!important;border-color:#344752!important;color:var(--ajc-text2)!important}
+.dim span{color:var(--ajc-muted)!important}.dim b{color:var(--ajc-text)!important}
+.module{background:#111920!important}.module b{color:var(--ajc-text)!important}.module small{color:var(--ajc-muted)!important}
+.ico{background:#1a2832!important}
+
+/* Module editor / technical stack. */
+.zone{background:#151f27!important;color:var(--ajc-text2)!important;border-color:#344650!important}
+.zone.lower{background:#14231f!important;border-color:#315047!important}
+.zone.appliance{background:#15222b!important;border-color:#354b5b!important}
+.zone.upper{background:#2a2417!important;border-color:#62512d!important}
+.zone span,.zone b{color:var(--ajc-text)!important}
+.metric{background:#141e26!important}.locktag{background:#162720!important;color:#a9dfc6!important;border:1px solid #315044!important}
+.rolebtn,.hw-card,.edge-row{background:#111920!important;color:var(--ajc-text)!important}
+.rolebtn:hover,.hw-card:hover,.hw-card.sel,.edge-row:hover{background:#19252e!important;border-color:#4a6472!important}
+.edge-row.sel{background:#1b2c36!important;box-shadow:inset 4px 0 var(--ajc-gold)!important}
+.edge-row.saved{background:#14241f!important}.edge-footer{background:#0f171d!important}
+
+/* Material Editor shell: dark UI, but keep true material/texture colors in thumbnails/previews. */
+.toolbar{background:#0f171d!important;border-color:var(--ajc-line)!important}
+.sidebar{background:#0d141a!important}.center{background:#090d11!important}.preview{background:#0d141a!important}
+.folder{color:var(--ajc-text2)!important}.folder:hover{background:#172129!important}.folder.active{background:#1c2a32!important;color:var(--ajc-gold2)!important}
+.role,.mat-card{background:#111920!important}.role:hover,.mat-card:hover{background:#172129!important}
+.role.active,.mat-card.selected{background:#18252d!important;border-color:#a77d2f!important}
+.role-ico{background:#1b2932!important}.role-ico svg{stroke:var(--ajc-gold2)!important}
+.card-body{background:#111920!important}.mat-name,.preview h3,.section-title,.scale-val,.linked-name,.side-title{color:var(--ajc-text)!important}
+.meta,.role small,.preview-sub,.count,.linked-path,.preview-placeholder,.status,.current,.project-save{color:var(--ajc-muted)!important}
+.pmeta>div,.structure,.project-save,.current{background:#141e25!important;border-color:var(--ajc-line)!important}
+.footer{background:#0d141a!important}
+/* preserve actual visual samples */
+.thumb,.thumb img,.materialBigPreview,.materialBigPreview img,.editorMaterialBigPreview,.editorMaterialBigPreview img,
+.preview-box img,.userMat img,.swatch,.swatch img,[class*="swatch"],[class*="Swatch"]{color-scheme:normal!important}
+.thumb{background:#182128!important}.preview-box{background:#151e25!important}.preview-box img{background:#151e25!important}
+
+/* Headers / navigation. */
+header,.top,.topbar,.header,.head,.titlebar,.materialModalHead,.modalHead,.toolbar-top,.preview-head{
+  background:linear-gradient(180deg,#17242d,#101820)!important;color:var(--ajc-text)!important;border-color:var(--ajc-line)!important;
+}
+.tabs,.tabbar{background:#0d141a!important}.tab{background:#0d141a!important;color:#acb9c0!important}
+.tab:hover{background:#172129!important;color:var(--ajc-text)!important}.tab.active{background:#1b2730!important;color:var(--ajc-gold2)!important;border-bottom-color:var(--ajc-gold)!important}
+
+/* Inputs and tables. */
+input,select,textarea,.search,.structure-grid select,.structure-grid input{
+  background:#0d151b!important;color:var(--ajc-text)!important;border-color:#3a4c57!important;
+}
+input[readonly],input:disabled,select:disabled,textarea:disabled{background:#121a20!important;color:#a8b3ba!important;opacity:1!important}
+input::placeholder,textarea::placeholder{color:#75858e!important}option{background:#10181e!important;color:var(--ajc-text)!important}
+label,.field label{color:#c1cbd0!important}
+table,.tablewrap,tbody,thead{background:#0d141a!important;border-color:var(--ajc-line)!important}
+th{background:#17232c!important;color:var(--ajc-gold2)!important;border-color:#394b56!important}
+td{background:#111920!important;color:#dce3e7!important;border-color:#293a44!important}
+tr:nth-child(even) td{background:#131d24!important}tr:hover td{background:#1a2730!important}tr.selected td{background:#20323c!important;color:#fff!important}
+
+/* Buttons — dark with restrained gold accent. */
+button,.btn,.tb,.mini-btn,.apply-card,.more-card,.apply-big,.seg button{
+  background:linear-gradient(180deg,#19252e,#111a21)!important;color:var(--ajc-text)!important;border-color:#3b505c!important;
+}
+button:hover,.btn:hover,.tb:hover,.mini-btn:hover,.apply-card:hover,.more-card:hover,.seg button:hover{
+  background:linear-gradient(180deg,#21313b,#17232b)!important;color:#fff!important;border-color:#607580!important;
+}
+button.active,.btn.active,.btn.primary,.btn.success,.btn.navy,.tb.active,.seg button.active,.apply-card,.apply-big{
+  background:linear-gradient(180deg,#2a271d,#1b1d1b)!important;color:var(--ajc-gold2)!important;border-color:#9b7938!important;
+}
+.btn.danger{background:#2b1a1c!important;color:#ffb1b8!important;border-color:#6c353b!important}
+.btn.white{background:#172129!important;color:var(--ajc-text)!important;border-color:#3b4d58!important}
+
+/* Text hardcoded for old light theme. */
+h1,h2,h3,h4,h5,h6,strong,b,.title,.titlebar h2,.titlebar h3,.groupHead,.nestSheetTitle b,
+.preview-controls,.familyTag,.mat-name,.preview h3,.section-title,.scale-val,.role b,.linked-name,.side-title,
+.smartPreview .head,.reportTile h3,.reportDatabaseTitle,.module b,.dim b{color:var(--ajc-text)!important}
+.muted,.small.muted,.hint,.help,.subtitle,.desc,.description{color:var(--ajc-muted)!important}
+.badge,.pill,.tag,.familyTag{background:#18252d!important;color:#c7e7e9!important;border-color:#33535c!important}
+hr{border-color:var(--ajc-line)!important}
+
+/* Inline light semantic blocks and common hard-coded light classes. */
+.soft,.light,.light-panel,.white-panel,.whiteCard,.white-card{background:#141e25!important;color:var(--ajc-text)!important;border-color:var(--ajc-line)!important}
+
+/* Integrated activity footer stays subtle. */
+#ajds-activity-footer{background:#080d11!important;border-top-color:#283b45!important;box-shadow:0 -2px 9px rgba(0,0,0,.22)!important}
+#ajds-rgb-line{height:2px!important;opacity:.72!important;filter:none!important}
+#ajds-marquee{color:#8f9fa8!important}#ajds-busy-label{color:#dce4e8!important}
+
+::selection{background:#5b4722!important;color:#fff!important}
+::-webkit-scrollbar-track{background:#090d11!important}::-webkit-scrollbar-thumb{background:#283943!important;border-color:#090d11!important}
+::-webkit-scrollbar-thumb:hover{background:#3a4d58!important}
+
+@media print{
+  html,body,.page,.pad,main{background:#fff!important;color:#000!important}
+  table,th,td{background:#fff!important;color:#000!important;border-color:#bbb!important}
+}
+</style>
+
+<style id="aj-unified-anthracite-theme-v123">
+:root{
+  --bg:#1f2329 !important;
+  --card:#262b33 !important;
+  --soft:#20252c !important;
+  --panel:#262b33 !important;
+  --text:#f5f7fa !important;
+  --muted:#d5c28a !important;
+  --line:#454b54 !important;
+  --navy:#232830 !important;
+  --navy2:#2a3038 !important;
+  --blue:#c7a54a !important;
+  --teal:#b8932e !important;
+  --danger:#b74b4b !important;
+  --gold:#d4af37 !important;
+  --gold2:#e6c768 !important;
+}
+html,body{background:#1f2329 !important;color:#f5f7fa !important;}
+body,main,section,aside,header,footer,.page,.pad,.content,.side,.sidebar,.main,.mainPanel,.panel,.pane,.window,.dialog,.sheet,.tabcontent,.workspace,.editor,.editorWrap,.card,.stat,.metric,.tile,.tool,.module-card,.box,.group,.section,.preview,.tablewrap,.nestSheetCard,.reqMini,.userMat,.smartPreview,.workflowBanner,.sketchupbox,.empty,.msg,.licItem,.filter,.tab.active,.tabs,.tabbar,.tab-content,.note,.technical{background:#262b33 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+header,footer,.toolbar,.topbar,.titlebar,.brandbar,.statusbar,.controls,.head{background:#232830 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+.tabs,.tabbar,.subtabs{background:#232830 !important;border-color:#454b54 !important;}
+.tab,.filter,.badge,.familyTag,.pill,.count,.chip,.licItem .label,.muted,small,.small,label,.footer,.meta,.sub,.help,.hint,.note,.nestSheetMeta,.progressText,.msg{color:#d5c28a !important;}
+.tab.active,.filter.active,.btn.primary,.btn.navy,.tb,.titlebar h2,.stat b,.metric b,.reqMini b,.groupHead,.nestSheetTitle b,strong,b,.brand .title,.tool strong,.section h2{color:#f5f7fa !important;}
+button,.btn,.tb,.mini,.action,.tool,.filter,.tab{background:#303640 !important;color:#f5f7fa !important;border:1px solid #555c66 !important;}
+button:hover,.btn:hover,.tb:hover,.mini:hover,.action:hover,.tool:hover,.filter:hover,.tab:hover{background:#393f49 !important;border-color:#d4af37 !important;}
+.gold,.btn.success,.btn.primary,.primary,.success,.ok,.accent{background:linear-gradient(180deg,#d6b34d,#b58f2b) !important;color:#171717 !important;border-color:#e7ca75 !important;}
+input,select,textarea{background:#1a1e24 !important;color:#ffffff !important;border:1px solid #5a616b !important;}
+input::placeholder,textarea::placeholder{color:#cdbb86 !important;opacity:1 !important;}
+input:focus,select:focus,textarea:focus{outline:none !important;border-color:#d4af37 !important;box-shadow:0 0 0 1px rgba(212,175,55,.25) !important;}
+table,thead,tbody,tr,td,th{border-color:#4c525c !important;}
+table{background:#262b33 !important;color:#f5f7fa !important;}
+th{background:#232830 !important;color:#ffffff !important;}
+td{background:#262b33 !important;color:#f5f7fa !important;}
+tr:nth-child(even) td{background:#2a2f37 !important;}
+tr:hover td,tr.selected td{background:#343943 !important;}
+svg text{fill:#f5f7fa !important;}
+</style>
+
+</head>
+<body>
+<header><h1>ARMENDI ARCHITECT PRO</h1><div class="sub">Mure • Dysheme • Tavane • Dyer • Dritare</div></header>
+<main>
+  <section class="card">
+    <div class="title"><span>Mur</span><span class="badge">Solid</span></div>
+    <div class="grid2">
+      <div><label>Lartësia (mm)</label><input id="wallHeight" type="number" min="1" value="2800"></div>
+      <div><label>Trashësia (mm)</label><input id="wallThickness" type="number" min="1" value="180"></div>
+    </div>
+    <div style="margin-top:9px"><label>Ana e murit nga vija e klikimit</label><select id="wallSide"><option value="left">Majtas nga vija</option><option value="right">Djathtas nga vija</option></select></div>
+    <div class="buttons"><button onclick="drawWall()">Krijo murin</button></div>
+    <div class="hint"><b>ENDPOINT LOCK:</b> kur lidhet me një mur ekzistues, plugin-i pranon vetëm skajin real të murit, jo midpoint/mesin. Vija që vizaton është vetë <b>faqja/skaji referues i murit</b>; muri ndërtohet vetëm majtas ose vetëm djathtas nga ajo vijë. Pastaj hapet dialogu për gjatësinë ekzakte.</div>
+  </section>
+
+  <section class="card">
+    <div class="title">Dysheme / Tavan</div>
+    <div class="grid2">
+      <div><label>Trashësia dysheme (mm)</label><input id="floorThickness" type="number" min="1" value="120"></div>
+      <div><label>Trashësia tavan (mm)</label><input id="ceilingThickness" type="number" min="1" value="120"></div>
+      <div><label>Niveli tavanit (mm)</label><input id="ceilingLevel" type="number" min="0" value="2800"></div>
+    </div>
+    <div class="buttons"><button onclick="drawSlab('floor')">Krijo dysheme</button><button onclick="drawSlab('ceiling')">Krijo tavan</button></div>
+    <div class="hint">Përcakto dy kënde me maus. Versioni aktual krijon pllaka drejtkëndore solide.</div>
+  </section>
+
+  <section class="card">
+    <div class="title"><span>Biblioteka nga folderat e tu</span><span id="counts" class="badge">0 / 0</span></div>
+    <label>Folderi i dyerve</label>
+    <div class="buttons"><button class="secondary" onclick="chooseLibrary('door')">Zgjidh folderin e dyerve</button><button class="secondary" onclick="openLibrary('door')">Hap</button></div>
+    <div id="doorsPath" class="path"></div>
+    <label style="margin-top:10px">Folderi i dritareve</label>
+    <div class="buttons"><button class="secondary" onclick="chooseLibrary('window')">Zgjidh folderin e dritareve</button><button class="secondary" onclick="openLibrary('window')">Hap</button></div>
+    <div id="windowsPath" class="path"></div>
+    <div class="buttons"><button class="secondary" onclick="refreshLibrary()">Rifresko të gjitha modelet</button></div>
+    <div class="hint">Mund të zgjedhësh direkt folderat që i ke në PC. Plugin-i lexon edhe <b>nënfolderat</b> automatikisht. Modelet .SKP nuk kanë më nevojë të kenë patjetër X/Y/Z të njëjta: sistemi tenton të zbulojë automatikisht gjerësinë, thellësinë dhe lartësinë.</div>
+  </section>
+
+  <section class="card">
+    <div class="title">Derë</div>
+    <div><label>Modeli</label><select id="doorModel"></select></div>
+    <div class="grid2" style="margin-top:9px">
+      <div><label>Gjerësia (mm)</label><input id="doorWidth" type="number" min="1" value="900"></div>
+      <div><label>Lartësia (mm)</label><input id="doorHeight" type="number" min="1" value="2100"></div>
+    </div>
+    <div style="margin-top:9px"><label>Orientimi i modelit</label><select id="doorAxis"><option value="auto">Auto – zbulo boshtet</option><option value="xyz">X=gjerësi · Y=thellësi · Z=lartësi</option><option value="yxz">Y=gjerësi · X=thellësi · Z=lartësi</option><option value="xzy">X=gjerësi · Z=thellësi · Y=lartësi</option><option value="zxy">Z=gjerësi · X=thellësi · Y=lartësi</option><option value="yzx">Y=gjerësi · Z=thellësi · X=lartësi</option><option value="zyx">Z=gjerësi · Y=thellësi · X=lartësi</option></select></div>
+    <div class="grid2" style="margin-top:7px">
+      <label class="check"><input id="doorFlip" type="checkbox">Flip para / mbrapa</label>
+      <label class="check"><input id="doorReverse" type="checkbox">Kthe 180°</label>
+      <label class="check"><input id="doorFitDepth" type="checkbox">Përshtat thellësinë me murin</label>
+    </div>
+    <div class="buttons"><button onclick="placeOpening('door')">Vendos derën + shpo murin</button></div>
+    <div class="hint">Sistemi e vendos bottom-center të modelit në qendër të hapjes dhe e orienton sipas murit. Nëse një model është ndërtuar nga ana e kundërt, përdor Flip ose Kthe 180°.</div>
+  </section>
+
+  <section class="card">
+    <div class="title">Dritare</div>
+    <div><label>Modeli</label><select id="windowModel"></select></div>
+    <div class="grid2" style="margin-top:9px">
+      <div><label>Gjerësia (mm)</label><input id="windowWidth" type="number" min="1" value="1200"></div>
+      <div><label>Lartësia (mm)</label><input id="windowHeight" type="number" min="1" value="1200"></div>
+      <div><label>Lartësia nga dyshemeja (mm)</label><input id="sillHeight" type="number" min="0" value="900"></div>
+    </div>
+    <div style="margin-top:9px"><label>Orientimi i modelit</label><select id="windowAxis"><option value="auto">Auto – zbulo boshtet</option><option value="xyz">X=gjerësi · Y=thellësi · Z=lartësi</option><option value="yxz">Y=gjerësi · X=thellësi · Z=lartësi</option><option value="xzy">X=gjerësi · Z=thellësi · Y=lartësi</option><option value="zxy">Z=gjerësi · X=thellësi · Y=lartësi</option><option value="yzx">Y=gjerësi · Z=thellësi · X=lartësi</option><option value="zyx">Z=gjerësi · Y=thellësi · X=lartësi</option></select></div>
+    <div class="grid2" style="margin-top:7px">
+      <label class="check"><input id="windowFlip" type="checkbox">Flip para / mbrapa</label>
+      <label class="check"><input id="windowReverse" type="checkbox">Kthe 180°</label>
+      <label class="check"><input id="windowFitDepth" type="checkbox">Përshtat thellësinë me murin</label>
+    </div>
+    <div class="buttons"><button onclick="placeOpening('window')">Vendos dritaren + shpo murin</button></div>
+    <div class="hint">Kliko mbi murin AJ. Plugin-i e qendron hapjen te pika e klikimit dhe kontrollon që të mos dalë jashtë murit.</div>
+  </section>
+</main>
+<script>
+const state={doors:[],windows:[]};
+const $=id=>document.getElementById(id);
+function val(id){return Number($(id).value||0)}
+function fill(sel,items){sel.innerHTML='';if(!items.length){const o=document.createElement('option');o.value='';o.textContent='— nuk ka modele .SKP —';sel.appendChild(o);return;}items.forEach(item=>{const o=document.createElement('option');o.value=item.path;o.textContent=item.name;sel.appendChild(o);});}
+window.AJArchitect={loadData(data){state.doors=data.doors||[];state.windows=data.windows||[];fill($('doorModel'),state.doors);fill($('windowModel'),state.windows);$('doorsPath').textContent=data.doors_dir||'';$('windowsPath').textContent=data.windows_dir||'';$('counts').textContent=`${state.doors.length} dyer / ${state.windows.length} dritare`;const d=data.defaults||{};$('wallHeight').value=d.wall_height||2800;$('wallThickness').value=d.wall_thickness||180;$('wallSide').value=d.wall_side||'left';$('floorThickness').value=d.floor_thickness||120;$('ceilingThickness').value=d.ceiling_thickness||120;$('ceilingLevel').value=d.ceiling_level||2800;$('doorWidth').value=d.opening_width||900;$('doorHeight').value=d.opening_height||2100;$('windowWidth').value=d.opening_width||1200;$('windowHeight').value=d.opening_height||1200;$('sillHeight').value=d.sill_height||900;}};
+function drawWall(){sketchup.drawWall(JSON.stringify({height:val('wallHeight'),thickness:val('wallThickness'),side:$('wallSide').value}));}
+function drawSlab(kind){sketchup.drawSlab(JSON.stringify({kind,thickness:kind==='floor'?val('floorThickness'):val('ceilingThickness'),level:kind==='ceiling'?val('ceilingLevel'):0}));}
+function placeOpening(kind){const isDoor=kind==='door';const sel=$(isDoor?'doorModel':'windowModel');if(!sel.value){alert('Zgjidh së pari folderin dhe një model .SKP.');return;}sketchup.placeOpening(JSON.stringify({kind,path:sel.value,width:val(isDoor?'doorWidth':'windowWidth'),height:val(isDoor?'doorHeight':'windowHeight'),sill:isDoor?0:val('sillHeight'),flip:$(isDoor?'doorFlip':'windowFlip').checked,reverse:$(isDoor?'doorReverse':'windowReverse').checked,axis_mode:$(isDoor?'doorAxis':'windowAxis').value,fit_depth:$(isDoor?'doorFitDepth':'windowFitDepth').checked}));}
+function chooseLibrary(kind){sketchup.chooseLibrary(kind);}function refreshLibrary(){sketchup.refreshLibrary();}function openLibrary(kind){sketchup.openLibrary(kind);}
+document.addEventListener('DOMContentLoaded',()=>sketchup.ready());
+</script>
+
+<script id="aj-design-system-js-v110">
+(function(){
+  if(window.__AJ_DESIGN_SYSTEM_V110__) return; window.__AJ_DESIGN_SYSTEM_V110__=true;
+  const MARQUEE='AJ STUDIO PRO v1.1.1 • Krijuar nga Armend Jetishi • Ferizaj, Kosovë • +38348222271 • armend.jetishi1@gmail.com';
+  function cleanLabel(el){
+    if(!el) return 'Veprim';
+    let s=(el.getAttribute?.('aria-label')||el.getAttribute?.('title')||el.innerText||el.value||el.id||'Veprim').toString().replace(/\s+/g,' ').trim();
+    return s.length>88?s.slice(0,85)+'…':s;
+  }
+  function mount(){
+    if(!document.body||document.getElementById('ajds-activity-footer')) return;
+    const f=document.createElement('div');f.id='ajds-activity-footer';f.innerHTML='<div id="ajds-rgb-line"></div><div id="ajds-footer-idle"><span id="ajds-marquee"></span></div><div id="ajds-footer-busy"><span id="ajds-busy-dot"></span><span id="ajds-busy-label">Aktivitet</span><span id="ajds-busy-wave"></span></div>';
+    document.body.appendChild(f); const m=document.getElementById('ajds-marquee'); if(m)m.textContent=MARQUEE;
+  }
+  let timer=null;
+  function activity(label,ms){
+    mount(); if(!document.body) return; document.body.classList.add('ajds-busy');
+    const el=document.getElementById('ajds-busy-label'); if(el) el.textContent=label||'Duke punuar…';
+    clearTimeout(timer); timer=setTimeout(()=>{document.body?.classList.remove('ajds-busy')}, Math.max(650,ms||1100));
+  }
+  window.AJDesignSystem={activity:activity,idle:()=>document.body?.classList.remove('ajds-busy')};
+  const clickSel='button,.btn,.mini-btn,.chip-btn,.seg-btn,[role="button"],a[data-action],input[type="button"],input[type="submit"]';
+  document.addEventListener('click',e=>{const el=e.target?.closest?.(clickSel);if(el&&!el.disabled)activity(cleanLabel(el),1150)},true);
+  document.addEventListener('dblclick',e=>{const el=e.target?.closest?.('.card,.component-card,[data-action]');if(el)activity('Duke hapur • '+cleanLabel(el),1250)},true);
+  document.addEventListener('change',e=>{const el=e.target;if(el&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))activity('Duke aplikuar • '+cleanLabel(el),800)},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
+</script>
+
+</body>
+</html>

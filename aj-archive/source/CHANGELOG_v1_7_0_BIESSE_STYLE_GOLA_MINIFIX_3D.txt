@@ -1,0 +1,11 @@
+AJ STUDIO PRO v1.7.0
+- Dedicated simple GOLA side-panel profile editor.
+- True open-edge GOLA notch modifies panel outline.
+- Four-corner GOLA orientation.
+- Biesse-style clean extruded 3D panel preview.
+- Mouse orbit / wheel zoom / double-click reset in panel 3D.
+- Live GOLA tool motion follows stored profile_points.
+- MINIFIX FACE -> EDGE links shown in 2D and 3D.
+- Horizontal EDGE bore rendered into actual panel edge.
+- GOLA profile exported as physical DXF panel outline.
+- Manual GOLA cutter selection is preserved.

@@ -1,0 +1,9 @@
+{
+  "version": "5.6.56",
+  "feature": "Wardrobe PRO live geometry authoritative BOM",
+  "ruby_syntax": "27/27 OK",
+  "production_pipeline": ["Cut List", "Nesting/Optimizer", "Kantimi", "Labels", "Reports"],
+  "behavior": "After Garderoba PRO edits a cabinet, current SketchUp geometry overrides stale Component Finder BOM.",
+  "quick_editor_changed": false,
+  "component_finder_fallback_for_unedited_cabinets": true
+}

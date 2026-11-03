@@ -1,0 +1,11 @@
+AJ STUDIO PRO v1.6.4
+- Smart Minifix: 2-panel feature, 3 linked operations per connector
+- Connector recipe library with editable B/diameter/depth
+- Geometry-based AUTO contact edge
+- Front model -> AJ-CNC-IR toolpaths
+- Manual selection from 201 front models
+- V-Carve / Ball Nose / End Mill strategies
+- PATH preview in 2D + 3D live simulator
+- PATH export to DXF/face DXF/CSV and safe generic ISO preview
+- Extended CSV with connection/front metadata
+- Fixed frozen CNC_OPERATION_DEFAULTS extension using atomic merged replacement

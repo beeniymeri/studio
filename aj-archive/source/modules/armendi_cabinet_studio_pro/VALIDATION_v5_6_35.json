@@ -1,0 +1,30 @@
+{
+  "version": "5.6.35",
+  "feature": "SUMMARY_CUT_LIST_SAFE_GROUPING",
+  "summary": {
+    "groups_by": [
+      "length_mm",
+      "width_mm",
+      "thickness_mm",
+      "material",
+      "decor",
+      "sketchup_material",
+      "grain",
+      "edge_top_bottom_left_right",
+      "edge_material_and_thickness",
+      "operations"
+    ],
+    "does_not_group_by": ["part_name", "left_or_right_role", "cabinet_position"],
+    "example": "715x590x18 SideLeft + SideRight with same production spec => one row, summed quantity",
+    "outputs": ["Summary PDF/print", "Summary CSV"]
+  },
+  "static_validation": {
+    "ruby_files": 26,
+    "ruby_syntax_errors": 0,
+    "json_files": 8121,
+    "json_parse_errors": 0,
+    "inline_javascript_blocks": 12,
+    "javascript_syntax_errors": 0
+  },
+  "runtime_note": "SketchUp runtime is not available in this environment."
+}

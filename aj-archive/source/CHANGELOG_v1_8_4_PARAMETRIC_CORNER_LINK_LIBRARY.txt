@@ -1,0 +1,8 @@
+AJ STUDIO PRO v1.8.4 — PARAMETRIC CORNER LINK LIBRARY
+
+- U hoq komplet SKP master i përdoruesit nga RBZ.
+- U krijuan 32 modele STANDARD parametrike të reja, të frymëzuara nga referenca: 800/900/1000/1100, majtas/djathtas, 1D / 1DR+1D / 2DR+1D / 3DR.
+- Çdo model ka panel blind, post dhe CornerReturnPanel / lajsnë lidhëse reale 120x18 mm.
+- U krijuan 32 variante GOLA për të njëjtat familje.
+- Të gjitha shfaqen në Component Finder nga catalog_index / gola_index.
+- Corner Editor PRO njeh të gjitha kodet e reja dhe mund t'i rindërtojë/edit.

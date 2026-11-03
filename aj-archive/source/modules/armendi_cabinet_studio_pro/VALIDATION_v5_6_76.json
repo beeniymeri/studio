@@ -1,0 +1,11 @@
+{
+  "version": "5.6.76",
+  "base": "5.6.75; GOLA standard base remains v5.6.71 when custom controls are zero/off",
+  "checks": {
+    "front_formula_example": "600 - 2 - 2 = 596 mm",
+    "custom_profile_width_zero_means_standard": true,
+    "lateral_inset_zero_means_standard": true,
+    "front_auto_uses_cabinet_width": true,
+    "project_export_persists_new_fields": true
+  }
+}

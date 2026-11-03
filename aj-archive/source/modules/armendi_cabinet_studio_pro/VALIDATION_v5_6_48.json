@@ -1,0 +1,8 @@
+{
+  "version": "5.6.48",
+  "build": "2026-08-31",
+  "wardrobe_editor": "2.0.0",
+  "base": "5.6.46",
+  "scope": ["wardrobe real-model CAD editor", "safe placement/UI performance engine"],
+  "protected": ["quick editor panel", "GOLA engines", "column editor", "front editor", "cut-list/CNC existing engines"]
+}

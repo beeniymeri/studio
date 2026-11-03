@@ -1,0 +1,52 @@
+{
+  "version": "5.6.34",
+  "feature": "CNC_PROJECT_BATCH_ADAPTIVE_PHYSICAL_PITCH",
+  "project_scope": {
+    "all_cabinets_payload": true,
+    "current_cabinet_select": true,
+    "whole_project_select": true,
+    "multi_cabinet_apply": true,
+    "transactional_operation": true
+  },
+  "adaptive_pitch": {
+    "reference_width_mm": 595.0,
+    "reference_height_mm": 716.0,
+    "model_199": {
+      "nominal_lines": 27,
+      "nominal_inset_mm": 8.0,
+      "examples": [
+        {
+          "front_width_mm": 300,
+          "lines": 13,
+          "pitch_mm": 20.286
+        },
+        {
+          "front_width_mm": 346,
+          "lines": 15,
+          "pitch_mm": 20.625
+        },
+        {
+          "front_width_mm": 595,
+          "lines": 27,
+          "pitch_mm": 20.679
+        },
+        {
+          "front_width_mm": 800,
+          "lines": 37,
+          "pitch_mm": 20.632
+        }
+      ]
+    },
+    "repeat_motif_simulation_cases": 520,
+    "errors": 0
+  },
+  "runtime_note": "SketchUp runtime unavailable; static validation only.",
+  "static_validation": {
+    "ruby_files": 26,
+    "ruby_errors": 0,
+    "json_files": 8121,
+    "json_errors": 0,
+    "javascript_blocks": 12,
+    "javascript_errors": 0
+  }
+}

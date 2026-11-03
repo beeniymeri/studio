@@ -1,0 +1,9 @@
+AJ STUDIO PRO v1.8.0
+- Industrial Feature Engine
+- Universal CNC Workflow
+- Feature metadata on every newly generated CNC operation
+- Industrial recipes: Minifix 3/3, System32, hinges, back groove, runner, handle, LED, Dado, pocket, cutout, front library
+- Industrial Audit before export
+- AJ_CAM_PACKAGE safe bridge output
+- Feature summary JSON/CSV + machine transfer README in export packages
+- Native proprietary formats remain machine-test gated

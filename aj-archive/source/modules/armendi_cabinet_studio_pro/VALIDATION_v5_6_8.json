@@ -1,0 +1,16 @@
+{
+  "version": "5.6.8",
+  "build_date": "2026-08-27",
+  "changes": [
+    "Standard oven/microwave ApplianceVolume geometry is hidden as technical placeholder so the visible cavity stays empty.",
+    "Technical placeholders remain in definition so Column Editor can still calculate oven/microwave zones.",
+    "Hinge opening side follows Edito Mekanizmat via opening_side metadata and hardware_config fallback.",
+    "Column families default lower front left and upper front right when no manual hinge assignment exists.",
+    "Structural Top/Bottom Editor and CAD technical reports preserved from v5.6.7."
+  ],
+  "static_validation": {
+    "ruby_files_syntax_ok": 26,
+    "json_files_parsed_ok": 8094,
+    "runtime_sketchup_tested": false
+  }
+}

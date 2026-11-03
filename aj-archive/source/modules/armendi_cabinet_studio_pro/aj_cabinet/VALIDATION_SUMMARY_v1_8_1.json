@@ -1,0 +1,11 @@
+{
+  "version": "1.8.1",
+  "fix": "GOLA drawer side notch polygon / multi-slot machining",
+  "horizontal_gola_models": 1646,
+  "multirow_drawer_front_models": 499,
+  "multirow_notches_validated": 1428,
+  "invalid_polygons": 0,
+  "regression_sample": "G25-IB-600-720-3DR-ANTH",
+  "regression_expected_notches_each_side": 3,
+  "ruby_syntax": "OK"
+}

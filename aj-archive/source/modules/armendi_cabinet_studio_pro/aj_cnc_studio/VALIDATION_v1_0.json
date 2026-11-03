@@ -1,0 +1,117 @@
+{
+  "generated_at": "2026-09-12T21:33:14.063997+00:00",
+  "checks": [
+    {
+      "name": "Ruby syntax: main.rb",
+      "ok": true,
+      "detail": "Syntax OK"
+    },
+    {
+      "name": "Ruby syntax: modules/armendi_cabinet_studio_pro/main.rb",
+      "ok": true,
+      "detail": "Syntax OK"
+    },
+    {
+      "name": "Ruby syntax: modules/armendi_cabinet_studio_pro/aj_cabinet/main.rb",
+      "ok": true,
+      "detail": "Syntax OK"
+    },
+    {
+      "name": "Ruby syntax: modules/armendi_cabinet_studio_pro/aj_cnc_studio/main.rb",
+      "ok": true,
+      "detail": "Syntax OK"
+    },
+    {
+      "name": "JavaScript syntax",
+      "ok": true,
+      "detail": "Syntax OK"
+    },
+    {
+      "name": "CNC module required by Cabinet Studio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Launcher action registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Production menu entry registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Toolbar command registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cut List merges CNC IR operations",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Uses existing barcode resolver",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Part identity persists in model",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Machine profiles available",
+      "ok": true,
+      "detail": "profiles=17"
+    },
+    {
+      "name": "Simulator timeline present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Validation before export",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Neutral DXF + IR export implemented",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No fake native-output claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Demo hardware recipes marked unverified",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI/Ruby callback parity",
+      "ok": true,
+      "detail": "missing_in_js=[]; missing_in_ruby=[]"
+    },
+    {
+      "name": "No original files missing",
+      "ok": true,
+      "detail": "missing=0"
+    },
+    {
+      "name": "Only intended original files changed",
+      "ok": true,
+      "detail": "changed=['main.rb', 'modules/armendi_cabinet_studio_pro/main.rb', 'modules/armendi_cabinet_studio_pro/aj_cabinet/main.rb']"
+    }
+  ],
+  "passed": 21,
+  "failed": 0,
+  "runtime_sketchup_test": "NOT_RUN_IN_CONTAINER",
+  "notes": [
+    "Static/source validation only. SketchUp HtmlDialog and model-operation runtime must be smoke-tested inside SketchUp before production machining.",
+    "Native controller programs are intentionally not fabricated without a verified machine/controller postprocessor or sample."
+  ]
+}

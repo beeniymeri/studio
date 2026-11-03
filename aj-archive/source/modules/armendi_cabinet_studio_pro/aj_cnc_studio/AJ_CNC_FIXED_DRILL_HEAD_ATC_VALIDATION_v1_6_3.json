@@ -1,0 +1,54 @@
+{
+  "build": "1.6.3",
+  "module": "AJ CNC Machining Studio PRO",
+  "feature": "Fixed Drill Bank + ATC Machine Setup + Live Simulator",
+  "tests": {
+    "ruby_syntax_files": {
+      "status": "PASS",
+      "count": 57
+    },
+    "index_js_syntax": {
+      "status": "PASS"
+    },
+    "machine_hub_js_syntax": {
+      "status": "PASS"
+    },
+    "system32_12_holes_gang": {
+      "status": "PASS",
+      "expected_cycles": [
+        5,
+        5,
+        2
+      ]
+    },
+    "minifix_cam_fixed_vertical_spindle": {
+      "status": "PASS",
+      "spindle": "VC15"
+    },
+    "minifix_edge_fixed_horizontal_spindle": {
+      "status": "PASS",
+      "spindle": "HX8"
+    },
+    "hinge_cup_atc_mapping": {
+      "status": "PASS",
+      "slot": "T01"
+    },
+    "persistent_head_setup_callbacks": {
+      "status": "PASS"
+    },
+    "fixed_bank_3d_visualization": {
+      "status": "PASS"
+    },
+    "atc_slot_visualization": {
+      "status": "PASS"
+    },
+    "gang_count_not_hardcoded_to_5": {
+      "status": "PASS"
+    }
+  },
+  "not_claimed": [
+    "No physical CNC machine test was performed in this environment.",
+    "Starter drill-bank layouts must be replaced/verified against the customer machine.",
+    "Native proprietary postprocessors remain subject to CAM/machine validation."
+  ]
+}

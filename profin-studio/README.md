@@ -1,0 +1,130 @@
+# PROFIN Studio
+
+PROFIN Studio is a kitchen and furniture planner for the browser. It works the SketchUp way (components, groups, tags, scenes, a Measurements box), is simpler to use, and has a built-in photoreal path-tracing renderer.
+It's plain HTML and JavaScript with no build step.
+
+## Run
+
+```bash
+node profin-studio/serve.mjs
+```
+
+Open http://localhost:5178. The first load needs internet, because Three.js and the path tracer load from the jsDelivr CDN. To publish it, upload the folder to any static host (Netlify, GitHub Pages, an Nginx or Apache folder). Opening `index.html` straight from disk doesn't work, because ES modules need `http://`.
+
+To rename the product, edit `js/config.js`.
+
+## What's inside
+
+| Area | Where | Notes |
+|---|---|---|
+| Component model | `js/core/model.js` | Definitions (stored once) and instances, groups (Make group / Explode), Make unique, tags, scenes, undo/redo for every change |
+| Cabinet engine | `js/core/cabinet.js` | Parametric units: carcass, rails or full top, back panel (nailed on or in a groove), shelves, dividers, front zones (door, drawer, glass, lift-up, appliance), handles, handleless channels, legs, kickboard, LED strip, cut list, hardware |
+| Catalog | `js/core/catalog.js` | 176 templates: base, drawer, sink, oven, blind and L-shaped corners (folding doors), island, wall, lift-up, glass, tall, fridge, wardrobes, bookcases, TV units, chests, nightstands, sideboards, shoe cabinets, vanities and free boards |
+| Accessories | `js/core/accessories.js` | 22 families with variants (sinks, hobs, taps, hoods, appliances, pendant lights, tables, chairs, stools, desks, beds, sofas, rugs, plants, decor) |
+| Room | `js/core/room.js` | Walls drawn as segments with real corners, windows and doors cut into them, floor and ceiling |
+| Kitchen wizard | `js/core/wizard.js` | Straight, L, U, galley, plus island options: room, units, worktops, window, door, appliances, lights and decor |
+| Materials | `js/core/materials.js`, `js/core/textures.js` | PROFIN board library, metals, room finishes, 8 one-click styles, and procedural wood, marble, granite, concrete, parquet, tile and fabric textures at real scale. **Supplier boards:** 1,748 real decors (AlfaWood, Kastamonu, Kronospan, Egger, Starwood, Yıldız Entegre, Fundermax compact fronts, RAL Classic, Kastamonu/compact/quartz worktops, laminate) in `js/data/board-library.js`, photos in `library/boards/`. Materials tab ▸ 🏭 Supplier boards; a decor joins the unit material lists once used |
+| Viewport | `js/view/viewer.js` | SketchUp axes, edges, X-ray, parallel projection, cut-away walls, glue-to-wall placement, magnetic snapping, move/rotate gizmo, paint, walls, tape, Board (rectangle + height) and Push/Pull tools |
+| Drawings | `js/ui/drawings.js` | A4 sheets: dimensioned floor plan and an elevation of every wall with units (door swings, unit codes, width and height chains, title block). Print or save as PDF, or download SVG |
+| Your textures | `js/ui/dialogs.js` | Import a photo as a front, carcass, worktop, wall or floor material at real scale. It is saved inside the project file |
+| Languages | `js/ui/i18n.js` | English and Albanian (Shqip), switched with the EN/SQ button |
+| Renderer | `js/render/`, `js/view/render.js` | **PROFIN Render**, our own WebGPU path tracer (design and GPU data contracts in `docs/PROFIN_RENDER.md`; the WGSL shaders are meant to be reused by a future Windows app). It has layered kitchen materials, a physical sun and sky, automatic window portals, real light units and lamp profiles, adaptive sampling, a denoiser, live LightMix per light group, camera and look controls, and render-element export. Browsers without WebGPU use the Classic engine (three-gpu-pathtracer) |
+| Reports | `js/ui/reports.js` | Summary, cut list with edging, hardware, sheet layout (nesting), and a quote with editable rates, labour and VAT. CSV export and print |
+
+## Feature modules (ported from the old suite)
+
+Feature modules live in `js/modules/` and `js/production/` and plug in through `js/core/registry.js`, adding catalogue items, unit types, inspector sections, report tabs and Tools-menu commands. The porting status per feature is in `../aj-archive/docs/PORTING_STATUS.md`.
+
+| Module | Files | What it adds |
+|---|---|---|
+| Catalogue series | `catalog-series.js` | About 1,800 templates in 33 categories (handleless, lift-up, glass, functional, bathroom, laundry, office…) |
+| Front styles | `front-styles.js`, `data/fronts.js` | 17 door styles (shaker, grooved, 5-piece, glass frames…), 14 handleless channel families |
+| Hardware | `data/hardware.js` | 95 hinges, 121 drawer systems, 131 mechanisms, 56 handles |
+| Wardrobes, under-stairs, corners | `wardrobe.js`, `stairs.js`, `corners.js`, `partkit.js` | Sectioned wardrobes with sliding doors, sloped/stepped under-stairs units, 90° post and L corners, per-part edges/trims |
+| CNC & production | `production/*`, `production.js` | Machining from geometry, DXF/CSV/JSON/G-code and saw-list exports, Code-128 labels, assembly/packing/work-order/purchasing/edging/profile reports |
+| Nesting | `nesting.js` | Sheet optimiser with grain, kerf, trims and offcuts |
+| Floors, decor, radius, worktops | `floors.js`, `floor-pattern.js`, `decor.js`, `radius.js`, `worktop-pro.js` | Herringbone/chevron/tile floors with skirting, wall panels, curved units, L/U worktops with cut-outs |
+| Project & offer | `project.js` | Client details, numbering, offer with discounts/VAT/advance and A4 print, wall layout, tools launcher |
+| Library & editing tools | `library-tools.js`, `quick-edit.js`, `material-manager.js`, `structure-editor.js`, `room-templates.js` | Favourites/recent, size filters, quick edits, material folders, smart group resize, L/U room templates |
+| Cabinet editors | `drawer-editor.js`, `door-tools.js`, `column-editor.js`, `cabinet-tools.js`, `wardrobe-masters.js`, `core/contours.js` | Front stack editor, front resize/corner shaping, door-gap rules, tall-unit column editor, units list, 185 CNC front models, 7 bedroom wardrobe presets; handleless notch plan in `cabinet.js` |
+| CNC workspace | `production/workspace.js`, `edits.js`, `editor2d.js`, `simulator.js`, `audit.js`, `process.js`, `learn.js`, `dxfref.js`, `prodmat.js` | Barcode scan, 2D drag editor with stored manual edits, machining simulator with time estimate, health audit, 31 machine profiles, per-machine process and coordinate settings, learning from sample files (saw templates incl. HOLZ-HER) — outputs say "verify on your machine" |
+| Shop drawings | `shop-drawings.js`, `exploded.js`, `drawkit.js`, `ui/drawings.js` | Per-unit shop sheets with barcode part cards, one-document production set, animated exploded view, wardrobe/radius/exploded sheets, island elevations |
+| Offers & import | `offer-tools.js`, `offer-register.js`, `offer-import.js`, `legacy-import.js` | Offer versions, payments, offer register, EN/SQ/DE print; CSV/JSON line import with catalogue matching; import of old V5 project files with a report |
+| Sinks, floors, arrange, suite | `sinks.js`, `floor-presets.js`, `nest-manual.js`, `arrange.js`, `arc-detect.js`, `suite.js` | Sink library with keep-ratio sizing, 124 floor presets, hand nesting, parallel/align tools, boards-on-an-arc to curved board, icon themes and a global progress bar (`app.busy`) |
+| Round 3 additions | `wardrobe-editor.js`, `stair-run.js`, `material-roles.js`, `openings.js`, `pick-tool.js`, `ui/vlist.js`, `production/head.js`, `recipes.js`, `printables.js`, `cabinet3d.js` | 2D wardrobe editor with nested zones, one stair line across a run, role material profiles and texture mapping, openings from left/right/centre, click-points tool (floor areas, holes, free slabs), virtual lists, CNC tool-bank editor, operation recipes, A4 production printouts, cabinet 3D view in the CNC workspace |
+| Free design | `model-import.js`, `plan-import.js`, `shape-editor.js`, `profiles.js`, `mirror-scale.js`, `annotations.js`, `sections.js`, `joinery.js`, `production/joints.js` | Import of 3D models (GLB/glTF, OBJ, DAE, STL) and floor plans (DXF, images, PDF) with calibration and walls from the plan; shaped boards (curves, cut-outs, notches, edge profiles); profiles along a path (cornice, pelmet, plinth, skirting, handle rails); mirror that flips cabinet handing; scale by resizing; 3D dimensions and labels; section cuts; automatic joinery, hardware and CNC for Board-tool furniture. Data contracts in `docs/FREE_DESIGN.md` |
+| Sinks & hobs | `product-models.js`, `data/product-models.js` | 23 manufacturers' sinks and 3 hobs (converted from SketchUp to Collada in `library/models/`) in the Add library. They sit in the worktop at the right depth, measured from each model, and Worktop PRO cuts the matching hole automatically |
+| Photographer & presentation | `photographer.js`, `presentation.js` | Straight verticals in renders (level camera + lens shift, same framing in viewport and PROFIN Render); "Find best views" proposes corner, elevation, three-quarter, detail (with depth of field) and doorway shots as scenes; "Show me options" renders 2–4 finish combinations from one view into a labelled comparison sheet; A3 client presentation sheet (renders, plan, finishes, details, optional price; EN/SQ). Contracts in `docs/PRESENTATION.md` |
+
+Modules load one by one (`js/modules/index.js`); a module that fails is skipped and named in a message, and the rest of the app keeps working.
+
+## Using it
+
+1. **File ▸ New kitchen** (or the start screen). Pick a layout, the room size and a style, and you get a complete kitchen.
+2. **Click** anything to edit it on the right. A badge shows how many copies share that definition. **Make unique** splits one off.
+3. **Quick swap** bar: with a unit selected, step through handles, finishes, legs, front layouts, colours and handleless options. With an accessory selected, step through its variants. With nothing selected, a click places one.
+4. **Materials** tab: apply a whole-kitchen style, or pick a material and paint fronts, carcasses, worktops, walls and floors. Alt+click paints a single part.
+5. **Render**: choose lighting (sunny, overcast, golden hour, studio, evening) and quality. You can orbit freely while it renders; the image refines when you stop. Use **Save image** to download.
+   - **Ready-made lighting** (top of the render panel) sets up a balanced image in one click: Bright daylight, Soft overcast, Golden hour, Cosy evening, Studio product or Night drama. Each one sets the sky, sun height, haze, clouds, lamps and exposure together, and aims the sun. With the camera inside a room that has windows, the sun comes through the biggest window, angled so the patch of light lands where the camera looks. Otherwise the sun comes from behind the camera, 40° to its left, so the fronts you see are lit and the shadows fall to the side. **Aim sun** re-aims it after you move the camera.
+   - **Tips for this shot** checks the current settings and the room, and lists what will spoil the image first (⚠): lamps off at night, daylight in a room without windows, a high midday sun, Draft quality, exposure pushed too far, the denoiser off, low resolution, or leaning verticals. Then it gives advice for the chosen setup. The code is in `js/modules/light-recipes.js`, which adds a section through the `REGISTRY.renderPanelTop` hook.
+   - In PROFIN VRAY, a setup with a different lamp layout (for example Cosy evening, which adds ceiling spots) compiles new shaders the first time it is used, which takes a few minutes on a GTX 1650.
+6. **Drawings**: plan and elevations with dimensions for the client and the installer. Use **Print / Save as PDF**.
+7. **Reports**: cut list, hardware, sheet layout and quote.
+8. **Custom furniture**: with the **Board** tool (`D`), click a corner, click the opposite corner, then lift for the height (or type `w,d` and then `h` in Measurements). **Push/Pull** (`P`) drags any face of a board, worktop or unit to resize it. Select boards and press `G` to make a group, then ⭐ save it to My library.
+
+Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · arrows nudge · `1–6` views · `Esc` cancel.
+
+## Render performance
+
+PROFIN Render (WebGPU, the default), measured on an Intel UHD 630: it starts in about 3–5 s, and a 1280×720 interior looks clean after about 18–20 s at "Good". A dedicated GPU is many times faster. LightMix and look changes apply instantly, without re-rendering. GPU work is split into pieces of 120 ms or less, so Windows never resets the GPU. If the GPU is lost, the studio switches to the Classic engine.
+
+The Classic engine (for browsers without WebGPU) compiles its shaders on the first render, which can take a minute or more on integrated graphics.
+
+## PROFIN VRAY (third engine, for comparison)
+
+**Render ▸ Engine ▸ PROFIN VRAY** is the Classic library (three-gpu-pathtracer 0.0.23) with the fixes that matched it to V-Ray 7 in side-by-side tests on material test cards:
+
+1. Shadow rays start on the viewer's side of the surface. Before, they could start below rough surfaces and lose the light, so matte and fabric surfaces came out 16–25% dark under low light.
+2. Sky importance sampling uses exact 32-bit CDF tables, and its probability is read from the same table.
+3. Reflections use the exact Fresnel equations instead of Schlick's approximation, which was about 10% low.
+4. The clear coat uses the same exact Fresnel.
+5. Bump shadowing (Chiang, Li & Burley 2019): normal-mapped fabric no longer brightens under grazing light.
+6. Window portals. With the camera inside a room whose ceiling is shown, 75% of the sky samples aim at a random point on a window pane (up to 8 panes) instead of a random sky direction. Direct samples and rays that reach the sky by bouncing share one mixture probability, so the result stays unbiased. While portals are on, the portal panes act as clear openings (no glass reflection, about 8% more light through the window), because light passing through refracting glass would otherwise be counted twice. Portals switch off automatically for cut-away or open views.
+
+While PROFIN VRAY is active, the studio also:
+- makes every surface double-sided, as V-Ray does;
+- lights the scene in **PROFIN Render's physical units** (`js/render/vray-sky.js`):
+  - The sky is PROFIN Render's model, rendered as a 2048×1024 HDR map with the sun as a real 0.267° disc. This replaces the Classic sky gradient and its point-like directional sun, so shadows have soft edges.
+  - Studio uses large soft boxes, and HDRIs are scaled to their preset's lux.
+  - Each lamp gets its rated lumens with inverse-square falloff. The Classic engine's spots have no falloff and are about 18× brighter than daylight, which is what washed interiors out to white.
+- **meters exposure automatically**, like PROFIN Render: it takes the trimmed mean of log luminance between the 10th and 90th percentile and exposes it to a key of 0.18;
+- traces every output pixel, with 4/6/10/12 bounces for Draft/Good/High/Final;
+- denoises with **Intel Open Image Denoise** (AI, `js/render/vray-denoise.js`) when the browser has WebGPU:
+  - At 32, 128 and 512 samples, and again at the quality target, the raw HDR image goes to OIDN's HDR network. It gets two guides from quick raster passes of the same camera: albedo (base colour and texture) and normals. Each result stays on screen until the next one is ready.
+  - The render counts as done, and **Save image** saves, only after the final denoise is drawn.
+  - The input is first scaled by the metered exposure, as desktop OIDN does automatically, and scaled back afterwards.
+  - Without WebGPU, or if the network fails to load, it uses the Classic engine's firefly filter and bilateral denoiser instead. With **Denoise** off, you see the raw accumulation.
+- tone maps with AgX.
+
+All of this is restored when you leave render mode, so PROFIN Render and Classic are unaffected.
+
+**Known weakness: interior noise.** PROFIN VRAY converges much more slowly than PROFIN Render in rooms. Portals help only a little. On the wizard kitchen, with the camera inside at eye height, they reduced per-pixel noise by about 6–7% at equal samples (Golden hour: 42% vs 45% median at 600 samples; Overcast: 60% vs 64% at 300), with no measurable bias. Most of the noise is light bouncing around the room, for example sunlight reflected off a bright floor patch, which portals don't target. The usual view from outside, where PROFIN cuts away the walls and ceiling, is open to the sky and doesn't use portals. It is still grainy at 600 samples, for the same reason.
+
+**The AI denoiser closes most of that gap.** Test: wizard kitchen, Golden hour, Good (200 samples), 563×455 view, GTX 1650. Noise is measured as the mean pixel deviation from its 4 neighbours in smooth areas:
+
+| Display | Noise (mean) | 90th percentile | Edge sharpness (vs raw) |
+|---|---|---|---|
+| Raw accumulation | 4.1% | 10.7% | 100% |
+| Bilateral denoiser (no WebGPU) | 2.0% | 5.3% | 95% |
+| Open Image Denoise | 0.8–0.9% | 2.1–2.2% | 87% |
+
+Each denoise took 0.5–2.3 s at this size, sharing the GPU with the path tracer, so the final image arrives about half a second after the last sample. Brightness is unchanged (mean sRGB 130.5 vs 129.5). Marble veins, oven glass, handles and stool edges stay sharp. Some of the raw image's edge "sharpness" is just noise, which is why the denoised score is lower. What still separates PROFIN VRAY from PROFIN Render is adaptive sampling: PROFIN Render spends more samples where the image is still noisy.
+
+- **Files:** `vendor/profin-vray/pathtracer.module.js` is generated by `vendor/profin-vray/build.mjs` from the original bundle. Edit the patches there, then rebuild:
+  ```bash
+  node profin-studio/vendor/profin-vray/build.mjs
+  ```
+  Each patch must match exactly once, or the build stops. The library's MIT licence is in the same folder.
+- **AI denoiser files:** `vendor/oidn/` holds the oidn-web 0.5.0 module (MIT) and the OIDN HDR+albedo+normal weights (1.8 MB, Apache 2.0). Its README lists the sources and how to update them. The weights load on the first PROFIN VRAY render, which takes about 3 s.
+- **Comparing engines by hand:** use the same scene, lighting, quality and output size. Render, use **Save image**, switch the engine, and render again. The first PROFIN VRAY render compiles its shaders, which takes about 3–4 minutes on a GTX 1650; later renders start straight away.
+- **Name:** "V-Ray" is a trademark of Chaos. Rename the engine (`VRAY_ENGINE_LABEL` in `js/view/render.js`) before it ships to customers.

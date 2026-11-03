@@ -1,0 +1,18 @@
+{
+  "version": "5.6.33",
+  "feature": "COLUMN_TOP_FRONT_RAISE_OVER_MICROWAVE",
+  "ruby_files": 26,
+  "ruby_syntax_errors": [],
+  "json_files": 8119,
+  "json_parse_errors": [],
+  "math_cases": 80,
+  "math_failures": [],
+  "checks": [
+    "column_top_front_raise_mm persisted in cabinet metadata",
+    "Top-front raise is added to top-front compensation only",
+    "Lower front and appliance dimensions are not changed by raise-only edit",
+    "UI shows editable raise in mm only when microwave exists",
+    "Top front remains AUTO and total cabinet height remains locked"
+  ],
+  "runtime_note": "SketchUp runtime was not available in this environment."
+}

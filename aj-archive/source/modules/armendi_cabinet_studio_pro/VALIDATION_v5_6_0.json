@@ -1,0 +1,26 @@
+{
+  "product": "ARMENDI CABINET STUDIO PRO",
+  "version": "5.6.0",
+  "build_date": "2026-08-26",
+  "sketchup_runtime_tested": false,
+  "runtime_note": "SketchUp is not available in the build environment; UI/animation must be tested in SketchUp.",
+  "features": {
+    "modular_edge_editor_staged_commit": true,
+    "per_material_sheet_profiles": true,
+    "cabinet_open_close_animation": true,
+    "aventos_hf_bifold_motion": true,
+    "dedicated_toolbar_icons": true,
+    "about_dialog": true
+  },
+  "static_validation": {
+    "ruby_files_syntax_ok": 26,
+    "json_files_valid": 8088,
+    "svg_files_valid": 52,
+    "html_dialog_javascript_syntax_ok": [
+      "module_editor.html",
+      "quick_editor.html",
+      "index.html"
+    ],
+    "toolbar_icon_references_missing": 0
+  }
+}

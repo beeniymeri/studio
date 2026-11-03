@@ -1,0 +1,39 @@
+{
+  "version": "5.6.64",
+  "base": "5.6.63 MACHINE EXPORT HUB CUTRITE PTX",
+  "features": {
+    "back_panel_groove_rear_inset": true,
+    "back_inset_default_mm": 8.0,
+    "hinge_sides": [
+      "left",
+      "right",
+      "top",
+      "bottom"
+    ],
+    "hardware_session_keeps_cabinet_and_preset": true,
+    "apply_next_door": true,
+    "door_editor_complete_drawer_box": true
+  },
+  "ruby_files": 29,
+  "js": {
+    "armendi_cabinet_studio_pro/aj_cabinet/ui/module_editor.html": {
+      "ok": true,
+      "stderr": ""
+    },
+    "armendi_cabinet_studio_pro/aj_cabinet/ui/door_editor_pro.html": {
+      "ok": true,
+      "stderr": ""
+    },
+    "armendi_cabinet_studio_pro/aj_cabinet/ui/machine_export.html": {
+      "ok": true,
+      "stderr": ""
+    }
+  },
+  "unchanged_safety": [
+    "quick_editor.html",
+    "part_quick_editor.html",
+    "wardrobe_designer_pro.rb",
+    "corner_cabinet_editor_pro.rb",
+    "machine_export.html"
+  ]
+}

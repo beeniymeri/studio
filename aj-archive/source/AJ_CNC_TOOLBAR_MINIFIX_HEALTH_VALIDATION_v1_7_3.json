@@ -1,0 +1,21 @@
+{
+  "version": "1.7.3",
+  "base": "1.7.2",
+  "checks": {
+    "ruby_files": 57,
+    "ruby_syntax_failures": 0,
+    "javascript_syntax": "OK",
+    "toolbar_icon_svg": true,
+    "toolbar_icon_png_sizes": [
+      16,
+      24,
+      32,
+      48,
+      64
+    ],
+    "minifix_health_callback": true,
+    "minifix_health_ui": true,
+    "entity_safe_linked_move": true
+  },
+  "runtime_note": "SketchUp API/runtime interaction must be tested in SketchUp; static Ruby/JS/package checks passed."
+}

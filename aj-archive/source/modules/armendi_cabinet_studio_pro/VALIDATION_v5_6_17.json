@@ -1,0 +1,35 @@
+{
+  "version": "5.6.17",
+  "feature": "CNC_FRONT_200_ADAPTIVE",
+  "model_count": 200,
+  "unique_codes": 200,
+  "families": [
+    "Chevron",
+    "Diagonal",
+    "Gjeometrik",
+    "Gjeometrik Premium",
+    "Hark",
+    "Hark Premium",
+    "Katedrale",
+    "Klasik",
+    "Kombinuar",
+    "Lamela",
+    "Modern",
+    "Modern CNC",
+    "Panel",
+    "Premium",
+    "Shaker",
+    "Shaker Special",
+    "Sirtar",
+    "Vija",
+    "Vija Horizontale",
+    "Vija Vertikale"
+  ],
+  "fixes": [
+    "No false minimum rejection",
+    "Adaptive sizing to real front dimensions",
+    "Robust thickness/width/height axis detection",
+    "Vertical/horizontal/diagonal/lamella/chevron/fan families",
+    "200 previews + family filter"
+  ]
+}

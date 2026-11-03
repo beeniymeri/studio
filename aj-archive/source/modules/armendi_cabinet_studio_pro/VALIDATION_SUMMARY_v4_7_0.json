@@ -1,0 +1,32 @@
+{
+  "version": "4.7.0",
+  "name": "ARMENDI CABINET STUDIO PRO — BLACK GLASS + KITCHEN PRO",
+  "catalog_count": 3522,
+  "gola_count": 4500,
+  "total_virtual_aj_components": 8022,
+  "new_kitchen_pro_models": 36,
+  "standard_glass_templates_with_black_frame": 159,
+  "gola_glass_variants_with_black_frame": 280,
+  "glass_frame_width_mm": 40.0,
+  "glass_frame_material": "Profil alumini",
+  "glass_frame_finish": "E zezë mat",
+  "glass_pane": "Xham i tymosur / Smoked",
+  "user_reference_model": {
+    "code": "KMXH40-K250",
+    "file": "reference_models/glass/KMXH40CM_K250.skp",
+    "sha256": "b6b10c6543eabbb42b488217bbc5df2bd78a4ed7c91a0b90d70f66bb7949be93"
+  },
+  "research_informed_families": [
+    "Base units / drawer and sink zones",
+    "Wall units and lift-down storage",
+    "High/larder units",
+    "Built-in appliance cabinets",
+    "Corner LeMans / MagicCorner / REVO 90",
+    "Glass display cabinets"
+  ],
+  "notes": [
+    "Frameless full-glass models remain a separate explicit category.",
+    "Aluminium glass frames are classified as profile material rather than panel nesting material.",
+    "Hardware defaults are supported for selected new Kitchen PRO templates."
+  ]
+}

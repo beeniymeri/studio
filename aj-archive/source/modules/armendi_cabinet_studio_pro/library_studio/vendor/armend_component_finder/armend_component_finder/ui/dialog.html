@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Armend Component Finder</title>
+  <!--
+    Armend Component Finder - Main Browser UI
+
+    This HTML document defines the user interface for browsing and
+    inserting components.  It is rendered inside a SketchUp HtmlDialog
+    and communicates with the Ruby backend via the ``sketchup`` object.
+
+    The UI consists of a search bar, a category drop-down, a refresh
+    button and a grid of cards representing discovered components.  Each
+    card shows a thumbnail, the component name and a star icon which can
+    be toggled to mark the component as a favourite.  Clicking the card
+    loads the component into SketchUp for placement.
+
+    The JavaScript attaches callbacks to user inputs and defines
+    ``SketchUp`` functions which the Ruby code calls using
+    ``execute_script``.  When the page is ready it notifies Ruby via
+    ``sketchup.ready()`` to request the initial dataset.
+  -->
+  <style>
+:root {
+  --primary-color: #667eea;
+  --secondary-color: #3b4256;
+  --bg-gradient: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+  --toolbar-bg: rgba(15,23,42,0.95);
+  --panel-bg: #0f172a;
+  --panel-soft: #1e293b;
+  --panel-border: rgba(255,255,255,0.10);
+  --card-bg: #1f2937;
+  --card-border: rgba(255,255,255,0.08);
+  --thumb-bg: #111827;
+  --text-color: #f8fafc;
+  --muted: #cbd5e1;
+  --accent-color: #f59e0b;
+  --sidebar-bg: #071225;
+  --sidebar-active: #475569;
+  --sidebar-hover: rgba(255,255,255,0.08);
+  --input-bg: #f8fafc;
+  --input-text: #1f2937;
+  --button-bg: #475569;
+  --button-hover: #64748b;
+  --top-stats-bg: rgba(255,255,255,0.09);
+  --content-bg: rgba(255,255,255,0.03);
+  --thumb-gradient: linear-gradient(180deg,#0b1220,#172033);
+}
+html[data-theme="default"] {
+  --primary-color: #4f46e5;
+  --secondary-color: #c7d2fe;
+  --bg-gradient: linear-gradient(180deg, #eef2ff 0%, #e2e8f0 100%);
+  --toolbar-bg: rgba(255,255,255,0.92);
+  --panel-bg: #ffffff;
+  --panel-soft: #f8fafc;
+  --panel-border: rgba(15,23,42,0.10);
+  --card-bg: #ffffff;
+  --card-border: rgba(15,23,42,0.10);
+  --thumb-bg: #eef2ff;
+  --text-color: #111827;
+  --muted: #475569;
+  --accent-color: #2563eb;
+  --sidebar-bg: #f8fafc;
+  --sidebar-active: #dbeafe;
+  --sidebar-hover: rgba(37,99,235,0.10);
+  --input-bg: #ffffff;
+  --input-text: #111827;
+  --button-bg: #4f46e5;
+  --button-hover: #4338ca;
+  --top-stats-bg: rgba(255,255,255,0.70);
+  --content-bg: rgba(255,255,255,0.35);
+  --thumb-gradient: linear-gradient(180deg,#ffffff,#e5e7eb);
+}
+html[data-theme="ocean"] {
+  --primary-color: #0ea5e9;
+  --secondary-color: #0369a1;
+  --bg-gradient: linear-gradient(180deg, #0f172a 0%, #0c4a6e 100%);
+  --toolbar-bg: rgba(8,47,73,0.92);
+  --panel-bg: #082f49;
+  --panel-soft: #0c4a6e;
+  --panel-border: rgba(255,255,255,0.12);
+  --card-bg: #0f3d5e;
+  --card-border: rgba(255,255,255,0.10);
+  --thumb-bg: #082032;
+  --text-color: #e0f2fe;
+  --muted: #bae6fd;
+  --accent-color: #38bdf8;
+  --sidebar-bg: #082032;
+  --sidebar-active: #0ea5e9;
+  --sidebar-hover: rgba(56,189,248,0.18);
+  --input-bg: #f0f9ff;
+  --input-text: #082f49;
+  --button-bg: #0284c7;
+  --button-hover: #0369a1;
+  --top-stats-bg: rgba(14,165,233,0.14);
+  --content-bg: rgba(2,132,199,0.08);
+  --thumb-gradient: linear-gradient(180deg,#082032,#0c4a6e);
+}
+html[data-theme="forest"] {
+  --primary-color: #22c55e;
+  --secondary-color: #166534;
+  --bg-gradient: linear-gradient(180deg, #14532d 0%, #052e16 100%);
+  --toolbar-bg: rgba(20,83,45,0.94);
+  --panel-bg: #052e16;
+  --panel-soft: #14532d;
+  --panel-border: rgba(255,255,255,0.10);
+  --card-bg: #166534;
+  --card-border: rgba(255,255,255,0.08);
+  --thumb-bg: #0b3b1f;
+  --text-color: #f0fdf4;
+  --muted: #bbf7d0;
+  --accent-color: #86efac;
+  --sidebar-bg: #031b0d;
+  --sidebar-active: #15803d;
+  --sidebar-hover: rgba(134,239,172,0.15);
+  --input-bg: #f0fdf4;
+  --input-text: #14532d;
+  --button-bg: #15803d;
+  --button-hover: #166534;
+  --top-stats-bg: rgba(34,197,94,0.14);
+  --content-bg: rgba(34,197,94,0.06);
+  --thumb-gradient: linear-gradient(180deg,#0b3b1f,#166534);
+}
+html[data-theme="sunset"] {
+  --primary-color: #f97316;
+  --secondary-color: #7c2d12;
+  --bg-gradient: linear-gradient(180deg, #7c2d12 0%, #431407 100%);
+  --toolbar-bg: rgba(124,45,18,0.94);
+  --panel-bg: #431407;
+  --panel-soft: #7c2d12;
+  --panel-border: rgba(255,255,255,0.10);
+  --card-bg: #9a3412;
+  --card-border: rgba(255,255,255,0.08);
+  --thumb-bg: #5a1d0c;
+  --text-color: #fff7ed;
+  --muted: #fed7aa;
+  --accent-color: #fdba74;
+  --sidebar-bg: #3b1106;
+  --sidebar-active: #ea580c;
+  --sidebar-hover: rgba(251,146,60,0.18);
+  --input-bg: #fff7ed;
+  --input-text: #7c2d12;
+  --button-bg: #ea580c;
+  --button-hover: #c2410c;
+  --top-stats-bg: rgba(249,115,22,0.14);
+  --content-bg: rgba(249,115,22,0.06);
+  --thumb-gradient: linear-gradient(180deg,#5a1d0c,#9a3412);
+}
+html[data-theme="midnight"] {
+  --primary-color: #667eea;
+  --secondary-color: #3b4256;
+}
+html[data-theme="rose"] {
+  --primary-color: #ec4899;
+  --secondary-color: #831843;
+  --bg-gradient: linear-gradient(180deg, #831843 0%, #4a044e 100%);
+  --toolbar-bg: rgba(131,24,67,0.94);
+  --panel-bg: #4a044e;
+  --panel-soft: #831843;
+  --panel-border: rgba(255,255,255,0.10);
+  --card-bg: #9d174d;
+  --card-border: rgba(255,255,255,0.08);
+  --thumb-bg: #5b0b31;
+  --text-color: #fdf2f8;
+  --muted: #fbcfe8;
+  --accent-color: #f9a8d4;
+  --sidebar-bg: #3f0325;
+  --sidebar-active: #db2777;
+  --sidebar-hover: rgba(249,168,212,0.18);
+  --input-bg: #fff1f2;
+  --input-text: #831843;
+  --button-bg: #db2777;
+  --button-hover: #be185d;
+  --top-stats-bg: rgba(236,72,153,0.14);
+  --content-bg: rgba(236,72,153,0.06);
+  --thumb-gradient: linear-gradient(180deg,#5b0b31,#9d174d);
+}
+html[data-theme="sky"] {
+  --primary-color: #38bdf8;
+  --secondary-color: #1d4ed8;
+  --bg-gradient: linear-gradient(180deg, #1e3a8a 0%, #0c4a6e 100%);
+  --toolbar-bg: rgba(30,58,138,0.92);
+  --panel-bg: #0c4a6e;
+  --panel-soft: #1d4ed8;
+  --panel-border: rgba(255,255,255,0.12);
+  --card-bg: #1d4ed8;
+  --card-border: rgba(255,255,255,0.08);
+  --thumb-bg: #0f3b82;
+  --text-color: #eff6ff;
+  --muted: #bfdbfe;
+  --accent-color: #7dd3fc;
+  --sidebar-bg: #172554;
+  --sidebar-active: #2563eb;
+  --sidebar-hover: rgba(125,211,252,0.18);
+  --input-bg: #eff6ff;
+  --input-text: #1e3a8a;
+  --button-bg: #2563eb;
+  --button-hover: #1d4ed8;
+  --top-stats-bg: rgba(56,189,248,0.14);
+  --content-bg: rgba(56,189,248,0.06);
+  --thumb-gradient: linear-gradient(180deg,#0f3b82,#1d4ed8);
+}
+html[data-theme="aura"] {
+  --primary-color: #8b5cf6;
+  --secondary-color: #4c1d95;
+  --bg-gradient: linear-gradient(180deg, #4c1d95 0%, #1e1b4b 100%);
+  --toolbar-bg: rgba(76,29,149,0.93);
+  --panel-bg: #1e1b4b;
+  --panel-soft: #4c1d95;
+  --panel-border: rgba(255,255,255,0.12);
+  --card-bg: #5b21b6;
+  --card-border: rgba(255,255,255,0.08);
+  --thumb-bg: #312e81;
+  --text-color: #f5f3ff;
+  --muted: #ddd6fe;
+  --accent-color: #c4b5fd;
+  --sidebar-bg: #1f1147;
+  --sidebar-active: #7c3aed;
+  --sidebar-hover: rgba(196,181,253,0.18);
+  --input-bg: #f5f3ff;
+  --input-text: #4c1d95;
+  --button-bg: #7c3aed;
+  --button-hover: #6d28d9;
+  --top-stats-bg: rgba(139,92,246,0.16);
+  --content-bg: rgba(139,92,246,0.06);
+  --thumb-gradient: linear-gradient(180deg,#312e81,#5b21b6);
+}
+html[data-theme="albania"] {
+  --primary-color: #e11d48;
+  --secondary-color: #111111;
+  --bg-gradient: linear-gradient(180deg, #7f1d1d 0%, #111111 100%);
+  --toolbar-bg: rgba(17,17,17,0.94);
+  --panel-bg: #111111;
+  --panel-soft: #7f1d1d;
+  --panel-border: rgba(255,255,255,0.10);
+  --card-bg: #1f1f1f;
+  --card-border: rgba(225,29,72,0.28);
+  --thumb-bg: #151515;
+  --text-color: #fafafa;
+  --muted: #fecdd3;
+  --accent-color: #fb7185;
+  --sidebar-bg: #050505;
+  --sidebar-active: #9f1239;
+  --sidebar-hover: rgba(251,113,133,0.18);
+  --input-bg: #fff1f2;
+  --input-text: #111111;
+  --button-bg: #be123c;
+  --button-hover: #9f1239;
+  --top-stats-bg: rgba(225,29,72,0.16);
+  --content-bg: rgba(225,29,72,0.06);
+  --thumb-gradient: linear-gradient(180deg,#111111,#3f0d17);
+}
+
+html[data-theme="emerald"] {
+  --primary-color: #10b981; --secondary-color: #064e3b; --bg-gradient: linear-gradient(180deg,#064e3b 0%,#022c22 100%);
+  --toolbar-bg: rgba(6,78,59,.94); --panel-bg:#022c22; --panel-soft:#065f46; --panel-border: rgba(255,255,255,.10);
+  --card-bg:#0b3b2e; --card-border: rgba(255,255,255,.08); --thumb-bg:#05271e; --text-color:#ecfdf5; --muted:#a7f3d0;
+  --accent-color:#6ee7b7; --sidebar-bg:#031b15; --sidebar-active:#047857; --sidebar-hover:rgba(110,231,183,.15);
+  --input-bg:#ecfdf5; --input-text:#064e3b; --button-bg:#047857; --button-hover:#065f46; --top-stats-bg:rgba(16,185,129,.14);
+  --content-bg:rgba(16,185,129,.06); --thumb-gradient: linear-gradient(180deg,#05271e,#0b3b2e);
+}
+html[data-theme="titanium"] {
+  --primary-color: #94a3b8; --secondary-color: #1f2937; --bg-gradient: linear-gradient(180deg,#334155 0%,#0f172a 100%);
+  --toolbar-bg: rgba(30,41,59,.95); --panel-bg:#0f172a; --panel-soft:#1e293b; --panel-border: rgba(255,255,255,.10);
+  --card-bg:#1f2937; --card-border: rgba(255,255,255,.08); --thumb-bg:#111827; --text-color:#f8fafc; --muted:#cbd5e1;
+  --accent-color:#e2e8f0; --sidebar-bg:#0b1220; --sidebar-active:#334155; --sidebar-hover:rgba(255,255,255,.08);
+  --input-bg:#f8fafc; --input-text:#1f2937; --button-bg:#475569; --button-hover:#64748b; --top-stats-bg:rgba(255,255,255,.09);
+  --content-bg:rgba(255,255,255,.03); --thumb-gradient: linear-gradient(180deg,#0b1220,#172033);
+}
+html[data-theme="graphite"] {
+  --primary-color: #a3a3a3; --secondary-color: #262626; --bg-gradient: linear-gradient(180deg,#262626 0%,#0a0a0a 100%);
+  --toolbar-bg: rgba(23,23,23,.95); --panel-bg:#0a0a0a; --panel-soft:#262626; --panel-border: rgba(255,255,255,.10);
+  --card-bg:#171717; --card-border: rgba(255,255,255,.08); --thumb-bg:#111111; --text-color:#fafafa; --muted:#d4d4d4;
+  --accent-color:#f5f5f5; --sidebar-bg:#050505; --sidebar-active:#404040; --sidebar-hover:rgba(255,255,255,.10);
+  --input-bg:#fafafa; --input-text:#171717; --button-bg:#404040; --button-hover:#525252; --top-stats-bg:rgba(255,255,255,.08);
+  --content-bg:rgba(255,255,255,.03); --thumb-gradient: linear-gradient(180deg,#111111,#1f1f1f);
+}
+html[data-theme="gold"] {
+  --primary-color: #f59e0b; --secondary-color: #78350f; --bg-gradient: linear-gradient(180deg,#78350f 0%,#271202 100%);
+  --toolbar-bg: rgba(120,53,15,.94); --panel-bg:#271202; --panel-soft:#92400e; --panel-border: rgba(255,255,255,.10);
+  --card-bg:#4a2305; --card-border: rgba(255,255,255,.08); --thumb-bg:#341503; --text-color:#fffbeb; --muted:#fde68a;
+  --accent-color:#fcd34d; --sidebar-bg:#1b0e03; --sidebar-active:#b45309; --sidebar-hover:rgba(252,211,77,.16);
+  --input-bg:#fffbeb; --input-text:#78350f; --button-bg:#b45309; --button-hover:#92400e; --top-stats-bg:rgba(245,158,11,.14);
+  --content-bg:rgba(245,158,11,.06); --thumb-gradient: linear-gradient(180deg,#341503,#4a2305);
+}
+html[data-theme="ice"] {
+  --primary-color: #38bdf8; --secondary-color: #0f172a; --bg-gradient: linear-gradient(180deg,#e0f2fe 0%,#cbd5e1 100%);
+  --toolbar-bg: rgba(255,255,255,.92); --panel-bg:#f8fafc; --panel-soft:#e2e8f0; --panel-border: rgba(15,23,42,.10);
+  --card-bg:#ffffff; --card-border: rgba(15,23,42,.10); --thumb-bg:#e0f2fe; --text-color:#0f172a; --muted:#475569;
+  --accent-color:#0ea5e9; --sidebar-bg:#eff6ff; --sidebar-active:#bfdbfe; --sidebar-hover:rgba(14,165,233,.12);
+  --input-bg:#ffffff; --input-text:#0f172a; --button-bg:#0ea5e9; --button-hover:#0284c7; --top-stats-bg:rgba(255,255,255,.70);
+  --content-bg:rgba(255,255,255,.35); --thumb-gradient: linear-gradient(180deg,#ffffff,#dbeafe);
+}
+html[data-theme="ruby"] {
+  --primary-color: #ef4444; --secondary-color: #7f1d1d; --bg-gradient: linear-gradient(180deg,#7f1d1d 0%,#1f0a0a 100%);
+  --toolbar-bg: rgba(127,29,29,.94); --panel-bg:#1f0a0a; --panel-soft:#7f1d1d; --panel-border: rgba(255,255,255,.10);
+  --card-bg:#4c1111; --card-border: rgba(255,255,255,.08); --thumb-bg:#2b0b0b; --text-color:#fef2f2; --muted:#fecaca;
+  --accent-color:#fca5a5; --sidebar-bg:#180707; --sidebar-active:#b91c1c; --sidebar-hover:rgba(252,165,165,.16);
+  --input-bg:#fff1f2; --input-text:#7f1d1d; --button-bg:#dc2626; --button-hover:#b91c1c; --top-stats-bg:rgba(239,68,68,.14);
+  --content-bg:rgba(239,68,68,.06); --thumb-gradient: linear-gradient(180deg,#2b0b0b,#4c1111);
+}
+html[data-theme="copper"] {
+  --primary-color: #c2410c; --secondary-color: #7c2d12; --bg-gradient: linear-gradient(180deg,#7c2d12 0%,#2b1208 100%);
+  --toolbar-bg: rgba(124,45,18,.94); --panel-bg:#2b1208; --panel-soft:#7c2d12; --panel-border: rgba(255,255,255,.10);
+  --card-bg:#4a1f0d; --card-border: rgba(255,255,255,.08); --thumb-bg:#351608; --text-color:#fff7ed; --muted:#fed7aa;
+  --accent-color:#fb923c; --sidebar-bg:#211006; --sidebar-active:#9a3412; --sidebar-hover:rgba(251,146,60,.16);
+  --input-bg:#fff7ed; --input-text:#7c2d12; --button-bg:#c2410c; --button-hover:#9a3412; --top-stats-bg:rgba(194,65,12,.14);
+  --content-bg:rgba(194,65,12,.06); --thumb-gradient: linear-gradient(180deg,#351608,#4a1f0d);
+}
+html[data-theme="violet"] {
+  --primary-color: #8b5cf6; --secondary-color: #581c87; --bg-gradient: linear-gradient(180deg,#581c87 0%,#1e1b4b 100%);
+  --toolbar-bg: rgba(88,28,135,.94); --panel-bg:#1e1b4b; --panel-soft:#581c87; --panel-border: rgba(255,255,255,.10);
+  --card-bg:#4c1d95; --card-border: rgba(255,255,255,.08); --thumb-bg:#312e81; --text-color:#faf5ff; --muted:#e9d5ff;
+  --accent-color:#c4b5fd; --sidebar-bg:#180c33; --sidebar-active:#6d28d9; --sidebar-hover:rgba(196,181,253,.16);
+  --input-bg:#faf5ff; --input-text:#581c87; --button-bg:#7c3aed; --button-hover:#6d28d9; --top-stats-bg:rgba(139,92,246,.14);
+  --content-bg:rgba(139,92,246,.06); --thumb-gradient: linear-gradient(180deg,#312e81,#4c1d95);
+}
+html[data-theme="woodlab"] {
+  --primary-color: #a16207; --secondary-color: #3f2a16; --bg-gradient: linear-gradient(180deg,#5b3a1a 0%,#1f140a 100%);
+  --toolbar-bg: rgba(63,42,22,.94); --panel-bg:#1f140a; --panel-soft:#5b3a1a; --panel-border: rgba(255,255,255,.10);
+  --card-bg:#3b2715; --card-border: rgba(255,255,255,.08); --thumb-bg:#2a1b0d; --text-color:#fff7ed; --muted:#fed7aa;
+  --accent-color:#fbbf24; --sidebar-bg:#171008; --sidebar-active:#78350f; --sidebar-hover:rgba(251,191,36,.16);
+  --input-bg:#fffbeb; --input-text:#3f2a16; --button-bg:#92400e; --button-hover:#78350f; --top-stats-bg:rgba(161,98,7,.14);
+  --content-bg:rgba(161,98,7,.06); --thumb-gradient: linear-gradient(180deg,#2a1b0d,#3b2715);
+}
+html[data-theme="midnightred"] {
+  --primary-color: #fb7185; --secondary-color: #111827; --bg-gradient: linear-gradient(180deg,#1f2937 0%,#111111 100%);
+  --toolbar-bg: rgba(17,24,39,.95); --panel-bg:#111111; --panel-soft:#1f2937; --panel-border: rgba(255,255,255,.10);
+  --card-bg:#1f2937; --card-border: rgba(251,113,133,.18); --thumb-bg:#111827; --text-color:#f9fafb; --muted:#fecdd3;
+  --accent-color:#fb7185; --sidebar-bg:#0a0a0a; --sidebar-active:#7f1d1d; --sidebar-hover:rgba(251,113,133,.14);
+  --input-bg:#fff1f2; --input-text:#111827; --button-bg:#be123c; --button-hover:#9f1239; --top-stats-bg:rgba(251,113,133,.14);
+  --content-bg:rgba(251,113,133,.05); --thumb-gradient: linear-gradient(180deg,#111827,#1f2937);
+}
+
+html, body { height:100%; }
+body {
+  margin:0; font-family:Segoe UI, Arial, sans-serif; color:var(--text-color);
+  background: var(--bg-gradient); overflow:hidden;
+}
+.hidden{display:none!important}
+.seg-tabs{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.seg-btn,.load-btn{border:none;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+.seg-btn{background:var(--panel-soft);color:var(--text-color);border:1px solid var(--panel-border)}
+.seg-btn.active{background:var(--button-bg);color:#fff}
+.load-btn{background:var(--accent-color);color:#111827}
+.load-btn.secondary{background:var(--button-bg);color:#fff}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;text-align:center;padding:24px;color:var(--muted)}
+.empty-state .title{font-size:20px;font-weight:700;color:var(--text-color);margin-bottom:8px}
+.empty-state .desc{max-width:520px;line-height:1.5;margin-bottom:16px}
+.toolbar-top{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px 0 16px}
+.load-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.app-shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{min-height:0;
+  width:270px; min-width:220px; max-width:380px; background:var(--sidebar-bg);
+  border-right:1px solid var(--panel-border); display:flex; flex-direction:column;
+}
+.sidebar-header{padding:14px 14px 8px; font-weight:700; text-align:center; border-bottom:1px solid rgba(255,255,255,0.06)}
+.folder-search{padding:10px 12px}
+.folder-search input,.toolbar input[type=text],.toolbar select, #licenseInput {
+  width:100%; box-sizing:border-box; background:var(--input-bg); color:var(--input-text); border:none;
+  border-radius:10px; padding:11px 12px; font-size:14px;
+}
+#folderList{list-style:none;margin:0;padding:6px 10px 14px;overflow:auto;flex:1}
+#folderList li{
+  padding:10px 10px;border-radius:10px;cursor:pointer;color:#fff;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;font-size:14px;margin-bottom:4px;
+}
+#folderList li:hover{background:var(--sidebar-hover)}
+#folderList li.active{background:var(--sidebar-active)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.workspace{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+.preview-pane{border-left:1px solid var(--panel-border);background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));display:flex;flex-direction:column;min-width:280px;min-height:0;height:100%}
+.preview-head{padding:14px 16px 10px;border-bottom:1px solid var(--panel-border)}
+.preview-title{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent-color);font-weight:800}
+.preview-sub{font-size:18px;font-weight:800;margin-top:4px}
+.preview-body{padding:14px 16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;overflow-x:hidden;min-height:0;height:100%;scrollbar-width:thin;scrollbar-color: rgba(255,255,255,0.25) transparent}
+.preview-box{height:260px;border-radius:18px;border:1px solid var(--card-border);background:var(--thumb-gradient);display:flex;align-items:center;justify-content:center;padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.05)}
+.preview-box img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;object-position:center center;border-radius:12px;transform-origin:center center;transition:transform .12s ease}
+.preview-meta{display:grid;grid-template-columns:1fr;gap:10px}
+.preview-chip{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid var(--panel-border);font-size:13px;color:var(--muted)}
+.preview-chip strong{color:var(--text-color)}
+.preview-actions{display:flex;flex-wrap:wrap;gap:8px}
+.preview-actions button{border:none;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer;background:var(--button-bg);color:#fff}
+.preview-hint{font-size:12px;color:var(--muted);line-height:1.5}
+@media (max-width: 980px){.workspace{grid-template-columns:1fr}.preview-pane{display:none}}
+.top-stats{
+  background:var(--top-stats-bg); padding:10px 14px; border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.stat-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,0.12);padding:8px 12px;border-radius:999px;font-size:13px}
+.toolbar{
+  display:flex; flex-wrap:wrap; gap:10px; padding:10px 14px; background:var(--toolbar-bg);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.toolbar .grow{flex:1 1 240px}
+.toolbar .w-cat{flex:1 1 260px}
+.toolbar .w-small{width:160px}
+.toolbar button{
+  border:none; border-radius:10px; background:var(--button-bg); color:#fff; padding:11px 14px; font-weight:700; cursor:pointer;
+}
+.toolbar button:hover{background:var(--button-hover)}
+.content{overflow:auto;padding:14px;background:var(--content-bg);min-height:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-min,235px),1fr));gap:16px;align-items:start}
+html[data-density="compact"]{--card-min:190px;--thumb-h:145px}
+html[data-density="comfortable"]{--card-min:235px;--thumb-h:190px}
+html[data-density="large"]{--card-min:300px;--thumb-h:240px}
+.card{
+  background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; overflow:hidden;
+  box-shadow:0 8px 22px rgba(0,0,0,0.20); cursor:pointer; position:relative;
+}
+.card.selected{outline:2px solid #93c5fd; outline-offset:2px}
+.thumb-wrap{
+  height:var(--thumb-h,190px); background:linear-gradient(180deg,#f8fafc 0%,#e5e7eb 100%); display:flex; align-items:center; justify-content:center;
+  border-bottom:1px solid rgba(255,255,255,0.06); position:relative; padding:2px; overflow:hidden;
+}
+.thumb-wrap img{max-width:100%; max-height:100%; width:100%; height:100%; display:block; object-fit:contain; object-position:center center; border-radius:8px; background:transparent}
+.material-card .thumb-wrap img{width:100%;height:100%;object-fit:contain;object-position:center center}
+.thumb-empty{
+  width:100%; height:100%; border:1px dashed rgba(255,255,255,0.18); border-radius:12px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; color:#cbd5e1; gap:8px; text-align:center; padding:14px; box-sizing:border-box;
+}
+.thumb-empty .icon{font-size:34px}
+.info{padding:12px}
+.name{font-size:14px;font-weight:700;line-height:1.3;word-break:break-word;min-height:36px}
+.category{font-size:12px;color:var(--muted);margin-top:4px}
+.meta{font-size:11px;color:#94a3b8;margin-top:6px}
+.usage{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,0.65);color:#fff;padding:4px 7px;border-radius:8px;font-size:11px}
+.star{position:absolute;top:10px;right:10px;background:rgba(15,23,42,0.85);padding:4px 7px;border-radius:999px;font-size:16px;line-height:1}
+.star.fav{color:#fbbf24}.star.notfav{color:#cbd5e1}
+.paint-btn{position:absolute;top:10px;left:10px;background:rgba(255,255,255,0.92);border-radius:10px;padding:6px 8px;z-index:2}
+.mat-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}.mat-row{display:flex;gap:8px;flex-wrap:wrap}.mat-scope{flex:1;min-width:110px;padding:8px;border-radius:10px;border:none}.mat-orient{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mat-orient-btn,.btn-apply{border:none;border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700}.mat-orient-btn.active,.btn-apply{background:#64748b;color:#fff}.mat-stretch{display:inline-flex;gap:4px;align-items:center;font-size:12px;color:#e2e8f0}.comp-actions{display:flex;gap:8px;margin-top:10px}.btn-insert{flex:1;border:none;border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:800;background:linear-gradient(90deg,var(--primary-color),#4fd1c5);color:#fff}.btn-preview-card{flex:1;border:none;border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700;background:rgba(255,255,255,.08);color:var(--text-color)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:999}.modal-content{background:#fff;color:#111827;max-width:520px;width:90%;border-radius:18px;padding:18px 20px;position:relative}.close{position:absolute;top:10px;right:14px;font-size:26px;cursor:pointer}
+.footer-note{margin-top:12px;text-align:center;color:#cbd5e1;font-size:12px}
+.brand-hero{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 16px 10px;border-bottom:1px solid var(--panel-border);background:linear-gradient(135deg,rgba(255,255,255,0.05),rgba(255,255,255,0.01))}
+.hero-title{display:flex;flex-direction:column;gap:4px}
+.hero-kicker{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent-color);font-weight:800}
+.hero-name{font-size:24px;font-weight:800;color:var(--text-color);line-height:1.1}
+.hero-sub{font-size:13px;color:var(--muted);max-width:760px}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.glass-btn,.chip-btn{border:1px solid var(--panel-border);background:rgba(255,255,255,0.06);color:var(--text-color);padding:10px 12px;border-radius:12px;font-weight:700;cursor:pointer}
+.glass-btn:hover,.chip-btn:hover{background:rgba(255,255,255,0.12)}
+.quick-strip{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px 0 14px}
+.chip-btn.active{background:var(--button-bg);color:#fff}
+.toolbar .w-mini{width:122px}
+.toolbar .w-sort{width:150px}
+.sidebar.collapsed{width:72px;min-width:72px}
+.sidebar.collapsed .sidebar-header span,.sidebar.collapsed .folder-search,.sidebar.collapsed #folderList .folder-name,.sidebar.collapsed #folderList .folder-count{display:none}
+.sidebar.collapsed #folderList li{display:flex;justify-content:center;padding:12px 6px}
+.sidebar.collapsed #folderList li::before{content:"📁"}
+.folder-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.folder-count{opacity:.75;font-size:12px}
+.card{transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,0.24);border-color:rgba(255,255,255,0.18)}
+.name{font-size:15px}
+.meta-strong{font-weight:700;color:var(--text-color)}
+
+.material-root-strip{display:none;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--panel-soft);border-top:1px solid var(--panel-border);border-bottom:1px solid var(--panel-border)}
+.material-root-strip.show{display:flex}.material-root-title{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.material-root-chip{display:inline-flex;align-items:center;gap:6px;max-width:310px;padding:6px 9px;border:1px solid var(--panel-border);background:var(--card-bg);color:var(--text-color);border-radius:8px;font-size:11px}.material-root-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}.material-root-chip button{border:0;background:transparent;color:#ef4444;font-weight:900;cursor:pointer;padding:0 2px}.material-root-empty{color:var(--muted);font-size:11px}.material-folder-msg{font-size:11px;color:var(--accent-color);font-weight:700}
+.toolbar-hint{font-size:12px;color:var(--muted);padding:2px 14px 10px}
+.preview-zoom{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,.68);padding:8px 10px;border-radius:999px;color:#fff;z-index:3}
+.preview-zoom button,.mini-btn{border:none;border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;font-weight:700}
+.preview-zoom button:hover,.mini-btn:hover{background:rgba(255,255,255,.22)}
+.preview-lab{margin-top:12px;padding:12px;border:1px solid var(--panel-border);border-radius:14px;background:rgba(255,255,255,.03)}
+.preview-lab.hidden{display:none}
+.preview-lab .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.preview-lab .seg{display:flex;gap:8px;flex-wrap:wrap}
+.preview-lab .seg button.active{background:var(--button-bg);color:#fff}
+.preview-lab input[type=range]{width:100%}
+.thumb-wrap.component-thumb{padding:0;background:linear-gradient(180deg,#f8fafc 0%,#eef2f7 100%)}
+.thumb-wrap.component-thumb img{padding:0;margin:0;filter:contrast(1.06) saturate(1.02)}
+.thumb-wrap.material-thumb{background:linear-gradient(180deg,#1f2937 0%,#0f172a 100%)}
+.drag-badge{position:absolute;top:10px;left:10px;background:rgba(15,23,42,.78);color:#fff;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;z-index:2}
+.preview-body::-webkit-scrollbar,#folderList::-webkit-scrollbar,.content::-webkit-scrollbar{width:10px;height:10px}
+.preview-body::-webkit-scrollbar-thumb,#folderList::-webkit-scrollbar-thumb,.content::-webkit-scrollbar-thumb{background:rgba(148,163,184,.45);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+.preview-body::-webkit-scrollbar-track,#folderList::-webkit-scrollbar-track,.content::-webkit-scrollbar-track{background:transparent}
+
+
+.pro-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pro-tools button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px}
+.pro-wide{grid-column:1/-1}
+.pro-name-row{display:flex;gap:8px;margin-top:8px}
+.pro-name-row input{flex:1;min-width:0;border:none;border-radius:10px;padding:9px 10px;background:var(--input-bg);color:var(--input-text);font-weight:650}
+.pro-status{margin-top:8px;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.055);border:1px solid var(--panel-border);font-size:12px;line-height:1.4;color:var(--muted)}
+.ico{width:16px;height:16px;display:inline-block;vertical-align:-3px;flex:0 0 auto}.ico svg{width:100%;height:100%;display:block;stroke:currentColor}
+.quick-strip .chip-btn{display:inline-flex;align-items:center;gap:7px}
+.card .name{display:flex;align-items:center;gap:7px}
+.card .name .type-ico{width:14px;height:14px;opacity:.88;flex:0 0 auto}
+
+</style>
+
+
+<style id="aj-cf-compact-v110">
+/* Component mode: preview + component name only. No descriptive metadata clutter. */
+body.aj-cf-components .component-card .category,
+body.aj-cf-components .component-card .meta{display:none!important}
+body.aj-cf-components .component-card .info{padding:9px 10px 10px!important}
+body.aj-cf-components .component-card .name{font-size:13px!important;font-weight:800!important;color:#f4fbfe!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.aj-cf-components .component-card{background:linear-gradient(160deg,#101c27,#09141d)!important;border:1px solid rgba(85,230,242,.18)!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 20px rgba(0,0,0,.18)!important;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important}
+body.aj-cf-components .component-card:hover{transform:translateY(-3px) scale(1.012)!important;border-color:rgba(85,230,242,.62)!important;box-shadow:0 12px 28px rgba(0,0,0,.26),0 0 0 1px rgba(85,230,242,.10)!important}
+body.aj-cf-components .component-card .thumb-wrap{background:linear-gradient(180deg,#e8eef3,#cfd9e0)!important;border-bottom:1px solid rgba(85,230,242,.14)!important}
+body.aj-cf-components .component-card .comp-actions{margin-top:8px!important;display:grid!important;grid-template-columns:1fr auto!important;gap:7px!important}
+body.aj-cf-components .component-card .btn-preview-card{display:none!important}
+body.aj-cf-components .component-card .btn-insert{min-width:0!important}
+body.aj-cf-components .component-card .btn-dims-card{width:38px!important;padding:7px!important;font-size:0!important}
+body.aj-cf-components .component-card .btn-dims-card::before{content:'✎';font-size:15px!important;color:var(--aj-gold2)!important}
+body.aj-cf-components .preview-meta,body.aj-cf-components #toolbarHint{display:none!important}
+body.aj-cf-components .preview-hint{display:none!important}
+body.aj-cf-components #componentSizeLab{border:1px solid rgba(234,177,64,.28)!important;background:linear-gradient(145deg,#111f2b,#0b1721)!important}
+body.aj-cf-components #componentSizeLab .pro-status{display:none!important}
+body.aj-cf-components .preview-title{color:var(--aj-gold2)!important}
+body.aj-cf-components #previewName{font-size:15px!important;font-weight:800!important;color:#f4fbfe!important}
+body.aj-cf-components #previewBox{min-height:260px!important}
+</style>
+
+<style id="aj-design-system-v110">
+:root{
+  --aj-bg:#071018;--aj-bg2:#0a1620;--aj-panel:#0d1822;--aj-panel2:#111f2b;
+  --aj-line:rgba(116,221,239,.20);--aj-cyan:#55e6f2;--aj-cyan2:#1cc7dc;
+  --aj-gold:#eab140;--aj-gold2:#ffd36a;--aj-green:#4fe39a;--aj-red:#ff6b7a;
+  --aj-text:#eef7fb;--aj-muted:#9eb0bd;--aj-shadow:0 10px 28px rgba(0,0,0,.28);
+}
+html,body{background:
+  radial-gradient(circle at 12% -8%,rgba(38,205,226,.10),transparent 34%),
+  radial-gradient(circle at 88% -10%,rgba(234,177,64,.09),transparent 28%),
+  linear-gradient(145deg,var(--aj-bg),#0a121a 58%,#071018)!important;color:var(--aj-text)!important}
+body{padding-bottom:31px!important}
+body,button,input,select,textarea{font-family:Segoe UI,Inter,Arial,sans-serif!important}
+h1,h2,h3,h4,h5,h6,strong,b,.title,.titlebar h2{color:#f6fbfd!important}
+.muted,.small.muted,.hint,.note,.help,.subtitle,.desc,.description{color:var(--aj-muted)!important}
+a{color:var(--aj-cyan)!important}
+.card,.panel,.box,.section,.stat,.tile,.group,.editor,.sidebar,.side,.preview-pane,.preview-lab,
+[class*="Card"],[class*="card"],[class*="Panel"],[class*="panel"],[class*="Box"],[class*="box"]{
+  border-color:var(--aj-line)!important;
+}
+.card,.panel,.stat,.preview-lab,.preview-pane,.materialModal,.edgeEditorModal,.modal,.dialog-card,
+[class*="modal"],[class*="Modal"]{
+  background:linear-gradient(160deg,rgba(17,31,43,.98),rgba(9,20,29,.98))!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.025) inset,var(--aj-shadow)!important;
+}
+.titlebar,.toolbar,.toolbar-top,.topbar,.header,.head,.modalHead,.materialModalHead,.edgeEditorFilters,
+.preview-head,.reportsTop,.reportGroupHead{
+  background:linear-gradient(90deg,rgba(12,27,38,.98),rgba(16,27,36,.95))!important;
+  border-color:var(--aj-line)!important;color:var(--aj-text)!important;
+}
+button,.btn,input[type="button"],input[type="submit"],[role="button"],.mini-btn,.chip-btn,.seg-btn{
+  border:1px solid rgba(85,230,242,.24)!important;border-radius:10px!important;
+  background:linear-gradient(145deg,#132330,#0b1721)!important;color:#edf8fb!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.045) inset,0 4px 12px rgba(0,0,0,.17)!important;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,color .16s ease,filter .16s ease!important;
+}
+button:hover,.btn:hover,input[type="button"]:hover,input[type="submit"]:hover,[role="button"]:hover,.mini-btn:hover,.chip-btn:hover,.seg-btn:hover{
+  transform:translateY(-1px) scale(1.025)!important;border-color:rgba(85,230,242,.72)!important;
+  box-shadow:0 0 0 1px rgba(85,230,242,.14),0 7px 18px rgba(30,199,220,.16)!important;color:#fff!important;
+}
+button:active,.btn:active,[role="button"]:active,.mini-btn:active{transform:translateY(0) scale(.985)!important}
+button.active,.btn.active,.chip-btn.active,.seg-btn.active,.navy,.primary,.success{
+  border-color:rgba(234,177,64,.68)!important;
+  background:linear-gradient(145deg,#172633,#10202b)!important;
+  box-shadow:0 0 0 1px rgba(234,177,64,.11) inset,0 5px 16px rgba(234,177,64,.09)!important;
+  color:var(--aj-gold2)!important;
+}
+input,select,textarea{
+  background:#09141d!important;color:#eef7fb!important;border:1px solid rgba(117,153,173,.36)!important;
+  border-radius:9px!important;box-shadow:0 1px 0 rgba(255,255,255,.025) inset!important;
+}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:rgba(85,230,242,.75)!important;box-shadow:0 0 0 3px rgba(85,230,242,.10)!important}
+input::placeholder,textarea::placeholder{color:#667b89!important}
+option{background:#0b1721!important;color:#eef7fb!important}
+label{color:#b8c9d3!important}
+.tablewrap,table{border-color:var(--aj-line)!important;background:rgba(5,14,21,.48)!important}
+th{background:#0b1822!important;color:var(--aj-gold2)!important;border-color:var(--aj-line)!important}
+td{color:#dce9ef!important;border-color:rgba(126,164,184,.13)!important}
+tr:hover td{background:rgba(85,230,242,.055)!important}
+tr.selected td{background:rgba(85,230,242,.10)!important;color:#fff!important}
+.badge,.pill,.tag,.chip,.familyTag{background:rgba(85,230,242,.075)!important;color:#bff8fc!important;border:1px solid rgba(85,230,242,.18)!important}
+.note,.workflowBanner{background:rgba(85,230,242,.05)!important;border-color:rgba(85,230,242,.28)!important}
+.tabs,.tabbar,.seg-tabs{border-color:var(--aj-line)!important}
+.tab,.nav-item,.navitem{transition:transform .15s ease,color .15s ease,background .15s ease!important}
+.tab:hover,.nav-item:hover,.navitem:hover{transform:translateX(2px)!important;color:var(--aj-cyan)!important}
+button img,.btn img,.mini-btn img,.tool img,[class*="icon"] img,[class*="Icon"] img{transition:transform .17s ease,filter .17s ease!important}
+button:hover img,.btn:hover img,.mini-btn:hover img,.tool:hover img{transform:scale(1.10)!important;filter:drop-shadow(0 0 5px rgba(85,230,242,.34))!important}
+.preview img,.thumb-wrap img,.materialBigPreview img,.userMat img{transition:transform .22s ease,filter .22s ease!important}
+.thumb-wrap:hover img{transform:scale(1.025)!important;filter:contrast(1.04) saturate(1.04)!important}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#071018}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#183646,#75591f);border:2px solid #071018;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#1e5364,#9f792c)}
+
+/* AJ universal activity footer — visual only. */
+#ajds-activity-footer{position:fixed;z-index:2147483000;left:0;right:0;bottom:0;height:29px;background:linear-gradient(90deg,#061018,#0b1720 50%,#071119);border-top:1px solid rgba(85,230,242,.18);box-shadow:0 -5px 20px rgba(0,0,0,.25);overflow:hidden;color:#d8e7ee;font:600 11px/29px Segoe UI,Arial,sans-serif;user-select:none}
+#ajds-rgb-line{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#29a7ff,#31f3e5,#67f15d,#ffe85b,#ff9c46,#ff5fa5,#ad6bff,#29a7ff);background-size:250% 100%;animation:ajds-rgb 4.5s linear infinite;filter:drop-shadow(0 0 4px rgba(74,226,240,.45))}
+#ajds-footer-idle{position:absolute;inset:3px 0 0 0;overflow:hidden;white-space:nowrap}
+#ajds-marquee{display:inline-block;padding-left:100%;animation:ajds-marquee 20s linear infinite;color:#b8cad4;letter-spacing:.02em}
+#ajds-footer-busy{position:absolute;inset:3px 10px 0 10px;display:none;align-items:center;gap:9px;white-space:nowrap}
+#ajds-busy-dot{width:7px;height:7px;border-radius:50%;background:var(--aj-green);box-shadow:0 0 10px rgba(79,227,154,.65);animation:ajds-pulse .8s ease-in-out infinite alternate;flex:0 0 auto}
+#ajds-busy-label{overflow:hidden;text-overflow:ellipsis;color:#edf8fb}
+#ajds-busy-wave{margin-left:auto;width:92px;height:4px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--aj-cyan),var(--aj-gold),transparent);background-size:200% 100%;animation:ajds-wave .9s linear infinite}
+body.ajds-busy #ajds-footer-idle{display:none}body.ajds-busy #ajds-footer-busy{display:flex}
+@keyframes ajds-rgb{to{background-position:250% 0}}@keyframes ajds-marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes ajds-pulse{to{transform:scale(1.45);opacity:.65}}@keyframes ajds-wave{to{background-position:200% 0}}
+@media print{#ajds-activity-footer{display:none!important}body{padding-bottom:0!important;background:#fff!important;color:#000!important}}
+</style>
+
+
+<style id="aj-dark-comfort-v111">
+/* AJ Studio Pro v1.1.1 — Dark Comfort UI. Visual layer only. */
+:root{
+  --aj-bg:#060b10!important;
+  --aj-bg2:#091118!important;
+  --aj-panel:#0d151c!important;
+  --aj-panel2:#111b23!important;
+  --aj-panel3:#16222c!important;
+  --aj-line:rgba(130,161,181,.20)!important;
+  --aj-text:#eef3f6!important;
+  --aj-muted:#9aaab5!important;
+  --aj-cyan:#58dbe7!important;
+  --aj-gold:#e0ad4b!important;
+  --bg:#071016!important;--card:#0d151c!important;--panel:#0d151c!important;
+  --soft:#111b23!important;--text:#eef3f6!important;--muted:#9aaab5!important;--line:#263641!important;
+}
+html,body{background:#060b10!important;color:#eef3f6!important}
+body{color-scheme:dark!important}
+
+/* Large surfaces: remove bright white zones without touching actual material/color previews. */
+main,.app,.page,.page.active,.pad,.content,.content-area,.contentArea,.main-content,.mainContent,
+.workspace,.center,.sidebar,.side,.preview,.preview-pane,.preview-lab,.footer,.toolbar,.tabs,.tabbar,
+.materialBrowserBody,.materialBrowserSide,.materialModalFilters,.materialModalFoot,.editorMaterialBody,.editorMaterialSide,
+.catalog-layout,.split,.nesting-area,.reportsBody,.reportBody,.body,.panel-body,.dialog-body{
+  background:#071016!important;color:#eef3f6!important;border-color:#263641!important;
+}
+.page,.sidebar,.preview,.footer,.toolbar,.tabs{box-shadow:none!important}
+
+/* Navigation and headers. */
+header,.top,.topbar,.header,.head,.titlebar,.materialModalHead,.modalHead,.toolbar-top,.preview-head,.reportGroupHead{
+  background:linear-gradient(180deg,#14212b,#0d171f)!important;color:#f5f8fa!important;border-color:#2b3d49!important;
+}
+.tabs,.toolbar{background:#0b141b!important}
+.tab{background:#0b141b!important;color:#aebbc4!important;border-color:transparent!important}
+.tab:hover{background:#111d26!important;color:#eef7fa!important}
+.tab.active{background:#16232d!important;color:#f6f9fb!important;border-bottom-color:#e0ad4b!important}
+
+/* General cards/boxes/KPIs. */
+.card,.panel,.box,.section,.stat,.tile,.group,.editor,.linked,.library-hint,.empty,.current,
+.reqMini,.nestSheetCard,.nestLegendItem,.nestKpi,.technical,.smartPreview,.workflowBanner,
+.summary>div,.stats>div,.metrics>div,.metric,.kpi,.kpi-card,.info-card,.infoBox,.info-box,
+[class*="Stat"],[class*="stat"],[class*="Metric"],[class*="metric"],[class*="Kpi"],[class*="kpi"]{
+  background:linear-gradient(160deg,#111b23,#0c151c)!important;color:#e9f0f4!important;
+  border-color:#263944!important;box-shadow:0 5px 16px rgba(0,0,0,.16)!important;
+}
+.summary>div b,.stat b,.metric b,.kpi b,.nestKpi b,.reqMini b{color:#f5f8fa!important}
+
+/* Forms. */
+input,select,textarea,.search,.structure-grid select,.structure-grid input{
+  background:#0a131a!important;color:#edf3f6!important;border-color:#344854!important;
+}
+input[readonly],input:disabled,select:disabled,textarea:disabled{background:#0f171e!important;color:#8fa0aa!important;opacity:1!important}
+input::placeholder,textarea::placeholder{color:#6f808b!important}
+option{background:#0b141b!important;color:#edf3f6!important}
+label,.field label{color:#b7c4cc!important}
+
+/* Tables and empty project areas. */
+table,.tablewrap,tbody,thead{background:#0b141b!important;border-color:#263944!important}
+th{background:#13212b!important;color:#f2c96c!important;border-color:#30434f!important}
+td{background:#0d171f!important;color:#dfe8ed!important;border-color:#22333e!important}
+tr:nth-child(even) td{background:#0f1921!important}
+tr:hover td{background:#14232d!important}
+tr.selected td{background:#18303a!important;color:#fff!important}
+
+/* Material Editor: keep actual swatch/texture area untouched; darken UI around it. */
+.role,.mat-card,.card-body,.pmeta div,.seg button,.more-card,.folder span:last-child,.mini-add,
+.preview-box,.preview-placeholder,.structure,.project-save,.linked,.library-hint{
+  background:#101a22!important;color:#e8eff3!important;border-color:#2b3d49!important;
+}
+.role:hover,.mat-card:hover{background:#14212b!important;border-color:#3c6372!important}
+.role.active,.mat-card.selected{background:#152630!important;border-color:#d2a349!important;box-shadow:0 0 0 1px rgba(224,173,75,.14)!important}
+.role-ico{background:#182833!important}
+.role-ico svg{stroke:#69d9e3!important}
+.role b,.mat-name,.preview h3,.section-title,.scale-val,.linked-name,.side-title{color:#f0f5f7!important}
+.role small,.meta,.preview-sub,.count,.linked-path,.status,.current,.project-save,.preview-placeholder{color:#97a8b3!important}
+.folder{color:#c8d3da!important}
+.folder:hover{background:#121f28!important}
+.folder.active{background:#172833!important;color:#f0c966!important}
+.sidebar{background:#091219!important}
+.center{background:#071016!important}
+.preview{background:#091219!important;border-left-color:#263944!important}
+.footer{background:#091219!important;border-top-color:#263944!important}
+.toolbar{border-bottom-color:#263944!important}
+/* Preserve material/texture thumbnails themselves. */
+.thumb,.thumb img,.preview-box img,.materialBigPreview img,.editorMaterialBigPreview img,.userMat img{color-scheme:normal!important}
+.preview-box{background:#121c23!important}
+.preview-box img{background:#121c23!important}
+
+/* Cabinet-specific bright surfaces. */
+.preview,.sketchupbox,.smartSnapControls,.manualNestHint,.groupHead,.sheetProfileBox,.industrialDefaults,
+.editorMaterialIntegrated,.editorMaterialToolbar,.editorMaterialSide,.materialModal,.materialBrowserSide,
+.materialModalFoot,.materialModalFilters,.smartPreview .head,.smartPreview .opts{
+  color:#e8eff3!important;border-color:#263944!important;
+}
+.sketchupbox{background:linear-gradient(145deg,#111c24,#0b141b)!important;color:#a8b7c1!important}
+.sketchupbox .big{color:#f0c966!important}
+.note,.workflowBanner,.okbox{background:#101d24!important;color:#cbd7dd!important;border-color:#31505b!important}
+.technical{background:#0e1b20!important}
+hr{border-color:#263944!important}
+
+/* Inline light utility blocks that use semantic class names. */
+.soft,.light,.light-panel,.white-panel,.whiteCard,.white-card{background:#101a22!important;color:#e8eff3!important;border-color:#2b3d49!important}
+
+/* Buttons: calm dark, cyan/gold accents only on active/primary. */
+button,.btn,.tb,.mini-btn,.apply-card,.more-card,.apply-big,.seg button{
+  background:linear-gradient(180deg,#14222c,#0d171f)!important;color:#ecf2f5!important;border-color:#304652!important;
+}
+button:hover,.btn:hover,.tb:hover,.mini-btn:hover,.apply-card:hover,.more-card:hover,.seg button:hover{
+  background:linear-gradient(180deg,#182b36,#10202a)!important;color:#fff!important;border-color:#4d8290!important;
+}
+button.active,.btn.active,.btn.primary,.btn.success,.btn.navy,.tb.active,.seg button.active,.apply-card,.apply-big{
+  background:linear-gradient(180deg,#1b2b34,#111f27)!important;color:#f4cf79!important;border-color:#a77d2f!important;
+}
+.btn.danger{background:#29191b!important;color:#ffabb2!important;border-color:#6a3038!important}
+.btn.white{background:#151f26!important;color:#edf3f6!important;border-color:#344854!important}
+
+/* Text that had hard-coded navy colors in original light theme. */
+.titlebar h2,.titlebar h3,.groupHead,.nestSheetTitle b,.preview-controls,.familyTag,
+.mat-name,.preview h3,.section-title,.scale-val,.role b,.linked-name,.side-title,.smartPreview .head{
+  color:#eef4f7!important;
+}
+.badge,.pill,.tag,.familyTag{background:#13242d!important;color:#bceff2!important;border-color:#2c5660!important}
+
+/* The integrated footer remains; make it subtle and comfortable. */
+#ajds-activity-footer{background:#070f15!important;border-top-color:#243742!important;box-shadow:0 -3px 12px rgba(0,0,0,.20)!important}
+#ajds-rgb-line{height:2px!important;opacity:.78!important;filter:none!important}
+#ajds-marquee{color:#94a6b1!important;font-weight:550!important}
+#ajds-busy-label{color:#e6edf1!important}
+
+/* Selection readability. */
+::selection{background:#245463!important;color:#fff!important}
+::-webkit-scrollbar-track{background:#071016!important}
+::-webkit-scrollbar-thumb{background:#263a46!important;border-color:#071016!important}
+::-webkit-scrollbar-thumb:hover{background:#35515e!important}
+
+@media print{
+  html,body,.page,.pad,main{background:#fff!important;color:#000!important}
+  table,th,td{background:#fff!important;color:#000!important;border-color:#bbb!important}
+}
+</style>
+
+
+<style id="aj-dark-complete-v113">
+/* AJ Studio Pro v1.1.3 — Dark Comfort Complete. VISUAL ONLY. */
+:root{
+  --ajc-bg:#090d11!important;
+  --ajc-bg2:#0d1318!important;
+  --ajc-surface:#111920!important;
+  --ajc-surface2:#172129!important;
+  --ajc-surface3:#1c2831!important;
+  --ajc-line:#30414c!important;
+  --ajc-line2:#3b4d58!important;
+  --ajc-text:#e8edf0!important;
+  --ajc-text2:#c8d1d6!important;
+  --ajc-muted:#97a6af!important;
+  --ajc-gold:#d6a84a!important;
+  --ajc-gold2:#efc86c!important;
+  --ajc-cyan:#63cbd3!important;
+  --bg:#090d11!important;--card:#111920!important;--panel:#111920!important;
+  --soft:#172129!important;--text:#e8edf0!important;--muted:#97a6af!important;--line:#30414c!important;
+}
+html,body{background:var(--ajc-bg)!important;color:var(--ajc-text)!important;color-scheme:dark!important}
+body{background-image:linear-gradient(145deg,#090d11,#0c1217 55%,#090e12)!important}
+
+/* Full-page / workspace surfaces. */
+main,.app,.workspace,.center,.content,.content-area,.contentArea,.main-content,.mainContent,
+.page,.page.active,.pad,.reportsPage,#page-project,#page-reports,#page-catalog,#page-materials,
+.sidebar,.side,.preview,.preview-pane,.preview-lab,.footer,.tabs,.tabbar,
+.materialBrowserBody,.materialBrowserSide,.materialModalFilters,.materialModalFoot,
+.editorMaterialBody,.editorMaterialSide,.catalog-layout,.split,.nesting-area,.reportsBody,.reportBody,
+.panel-body,.dialog-body,.quick-wrap,.wrap{
+  background:var(--ajc-bg)!important;color:var(--ajc-text)!important;border-color:var(--ajc-line)!important;
+}
+
+/* Calm graphite surfaces — explicitly catches the bright areas from the screenshots. */
+.card,.panel,.box,.section,.stat,.tile,.group,.editor,.linked,.library-hint,.empty,.current,
+.reqMini,.nestSheetCard,.nestLegendItem,.nestKpi,.technical,.smartPreview,.workflowBanner,
+.summary>div,.stats>div,.metrics>div,.metric,.kpi,.kpi-card,.info-card,.infoBox,.info-box,
+.info,.dims,.dim,.module,.zone,.rolebtn,.hw-card,.hw-current,.edge-list,.edge-row,.edge-footer,
+.status,.warn,.okbox,.smartSnapControls,.manualNestHint,.sheetProfileBox,.industrialDefaults,
+.reportTile,.reportsTop,.reportsTopBadge,.reportDatabase,.reportFormat,.reportIcon,
+.materialModal,.edgeEditorModal,.editorMaterialIntegrated,.editorMaterialToolbar,.editorMaterialSide,
+.materialBrowserSide,.materialModalFoot,.materialModalFilters,.smartPreview .opts,.smartPreview .canvas,
+.preview-box,.preview-placeholder,.structure,.project-save,.pmeta>div,.card-body,.more-card,.mini-add,
+.folder span:last-child,.linked,.library-hint,.role,.mat-card,.userMat,.edgeEditorSide,.edgeEditorFilters,
+[class*="Stat"],[class*="stat"],[class*="Metric"],[class*="metric"],[class*="Kpi"],[class*="kpi"]{
+  background:linear-gradient(160deg,var(--ajc-surface2),var(--ajc-surface))!important;
+  color:var(--ajc-text)!important;border-color:var(--ajc-line)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.16)!important;
+}
+
+/* Project screen — remove the large white empty canvas. */
+#page-project,#page-project>.pad,#page-project .tablewrap,#page-project table,
+#page-project tbody,#page-project thead{background:var(--ajc-bg)!important}
+
+/* Reports / CNC — all document tiles and database bar dark. */
+.reportsPage,.reportsPage .pad{background:var(--ajc-bg)!important}
+.reportsTop{background:linear-gradient(180deg,#17232c,#111920)!important}
+.reportsTopBadge{background:#162029!important;color:var(--ajc-text2)!important;border-color:var(--ajc-line2)!important}
+.reportGroupHead{color:var(--ajc-text2)!important;background:transparent!important}
+.reportGroupHead:after{background:var(--ajc-line)!important}
+.reportTile{background:linear-gradient(160deg,#172129,#111920)!important}
+.reportTile:hover{background:linear-gradient(160deg,#1b2832,#141e26)!important;border-color:#4b606d!important}
+.reportTile h3{color:var(--ajc-text)!important}
+.reportIcon{background:#1c2932!important;color:var(--ajc-gold2)!important;border:1px solid #384a55!important}
+.reportTile.production .reportIcon,.reportTile.technicalReport .reportIcon,.reportTile.machine .reportIcon,.reportTile.projectReport .reportIcon{
+  background:#1b2831!important;color:var(--ajc-gold2)!important;
+}
+.reportDatabase{background:#111920!important;color:var(--ajc-text)!important}
+.reportDatabaseTitle{color:var(--ajc-text)!important}.reportDatabaseStats{color:var(--ajc-muted)!important}
+
+/* Quick editor dimension strip — no white cards. */
+.info{background:#101820!important}.dims{background:transparent!important}
+.dim{background:#172129!important;border-color:#344752!important;color:var(--ajc-text2)!important}
+.dim span{color:var(--ajc-muted)!important}.dim b{color:var(--ajc-text)!important}
+.module{background:#111920!important}.module b{color:var(--ajc-text)!important}.module small{color:var(--ajc-muted)!important}
+.ico{background:#1a2832!important}
+
+/* Module editor / technical stack. */
+.zone{background:#151f27!important;color:var(--ajc-text2)!important;border-color:#344650!important}
+.zone.lower{background:#14231f!important;border-color:#315047!important}
+.zone.appliance{background:#15222b!important;border-color:#354b5b!important}
+.zone.upper{background:#2a2417!important;border-color:#62512d!important}
+.zone span,.zone b{color:var(--ajc-text)!important}
+.metric{background:#141e26!important}.locktag{background:#162720!important;color:#a9dfc6!important;border:1px solid #315044!important}
+.rolebtn,.hw-card,.edge-row{background:#111920!important;color:var(--ajc-text)!important}
+.rolebtn:hover,.hw-card:hover,.hw-card.sel,.edge-row:hover{background:#19252e!important;border-color:#4a6472!important}
+.edge-row.sel{background:#1b2c36!important;box-shadow:inset 4px 0 var(--ajc-gold)!important}
+.edge-row.saved{background:#14241f!important}.edge-footer{background:#0f171d!important}
+
+/* Material Editor shell: dark UI, but keep true material/texture colors in thumbnails/previews. */
+.toolbar{background:#0f171d!important;border-color:var(--ajc-line)!important}
+.sidebar{background:#0d141a!important}.center{background:#090d11!important}.preview{background:#0d141a!important}
+.folder{color:var(--ajc-text2)!important}.folder:hover{background:#172129!important}.folder.active{background:#1c2a32!important;color:var(--ajc-gold2)!important}
+.role,.mat-card{background:#111920!important}.role:hover,.mat-card:hover{background:#172129!important}
+.role.active,.mat-card.selected{background:#18252d!important;border-color:#a77d2f!important}
+.role-ico{background:#1b2932!important}.role-ico svg{stroke:var(--ajc-gold2)!important}
+.card-body{background:#111920!important}.mat-name,.preview h3,.section-title,.scale-val,.linked-name,.side-title{color:var(--ajc-text)!important}
+.meta,.role small,.preview-sub,.count,.linked-path,.preview-placeholder,.status,.current,.project-save{color:var(--ajc-muted)!important}
+.pmeta>div,.structure,.project-save,.current{background:#141e25!important;border-color:var(--ajc-line)!important}
+.footer{background:#0d141a!important}
+/* preserve actual visual samples */
+.thumb,.thumb img,.materialBigPreview,.materialBigPreview img,.editorMaterialBigPreview,.editorMaterialBigPreview img,
+.preview-box img,.userMat img,.swatch,.swatch img,[class*="swatch"],[class*="Swatch"]{color-scheme:normal!important}
+.thumb{background:#182128!important}.preview-box{background:#151e25!important}.preview-box img{background:#151e25!important}
+
+/* Headers / navigation. */
+header,.top,.topbar,.header,.head,.titlebar,.materialModalHead,.modalHead,.toolbar-top,.preview-head{
+  background:linear-gradient(180deg,#17242d,#101820)!important;color:var(--ajc-text)!important;border-color:var(--ajc-line)!important;
+}
+.tabs,.tabbar{background:#0d141a!important}.tab{background:#0d141a!important;color:#acb9c0!important}
+.tab:hover{background:#172129!important;color:var(--ajc-text)!important}.tab.active{background:#1b2730!important;color:var(--ajc-gold2)!important;border-bottom-color:var(--ajc-gold)!important}
+
+/* Inputs and tables. */
+input,select,textarea,.search,.structure-grid select,.structure-grid input{
+  background:#0d151b!important;color:var(--ajc-text)!important;border-color:#3a4c57!important;
+}
+input[readonly],input:disabled,select:disabled,textarea:disabled{background:#121a20!important;color:#a8b3ba!important;opacity:1!important}
+input::placeholder,textarea::placeholder{color:#75858e!important}option{background:#10181e!important;color:var(--ajc-text)!important}
+label,.field label{color:#c1cbd0!important}
+table,.tablewrap,tbody,thead{background:#0d141a!important;border-color:var(--ajc-line)!important}
+th{background:#17232c!important;color:var(--ajc-gold2)!important;border-color:#394b56!important}
+td{background:#111920!important;color:#dce3e7!important;border-color:#293a44!important}
+tr:nth-child(even) td{background:#131d24!important}tr:hover td{background:#1a2730!important}tr.selected td{background:#20323c!important;color:#fff!important}
+
+/* Buttons — dark with restrained gold accent. */
+button,.btn,.tb,.mini-btn,.apply-card,.more-card,.apply-big,.seg button{
+  background:linear-gradient(180deg,#19252e,#111a21)!important;color:var(--ajc-text)!important;border-color:#3b505c!important;
+}
+button:hover,.btn:hover,.tb:hover,.mini-btn:hover,.apply-card:hover,.more-card:hover,.seg button:hover{
+  background:linear-gradient(180deg,#21313b,#17232b)!important;color:#fff!important;border-color:#607580!important;
+}
+button.active,.btn.active,.btn.primary,.btn.success,.btn.navy,.tb.active,.seg button.active,.apply-card,.apply-big{
+  background:linear-gradient(180deg,#2a271d,#1b1d1b)!important;color:var(--ajc-gold2)!important;border-color:#9b7938!important;
+}
+.btn.danger{background:#2b1a1c!important;color:#ffb1b8!important;border-color:#6c353b!important}
+.btn.white{background:#172129!important;color:var(--ajc-text)!important;border-color:#3b4d58!important}
+
+/* Text hardcoded for old light theme. */
+h1,h2,h3,h4,h5,h6,strong,b,.title,.titlebar h2,.titlebar h3,.groupHead,.nestSheetTitle b,
+.preview-controls,.familyTag,.mat-name,.preview h3,.section-title,.scale-val,.role b,.linked-name,.side-title,
+.smartPreview .head,.reportTile h3,.reportDatabaseTitle,.module b,.dim b{color:var(--ajc-text)!important}
+.muted,.small.muted,.hint,.help,.subtitle,.desc,.description{color:var(--ajc-muted)!important}
+.badge,.pill,.tag,.familyTag{background:#18252d!important;color:#c7e7e9!important;border-color:#33535c!important}
+hr{border-color:var(--ajc-line)!important}
+
+/* Inline light semantic blocks and common hard-coded light classes. */
+.soft,.light,.light-panel,.white-panel,.whiteCard,.white-card{background:#141e25!important;color:var(--ajc-text)!important;border-color:var(--ajc-line)!important}
+
+/* Integrated activity footer stays subtle. */
+#ajds-activity-footer{background:#080d11!important;border-top-color:#283b45!important;box-shadow:0 -2px 9px rgba(0,0,0,.22)!important}
+#ajds-rgb-line{height:2px!important;opacity:.72!important;filter:none!important}
+#ajds-marquee{color:#8f9fa8!important}#ajds-busy-label{color:#dce4e8!important}
+
+::selection{background:#5b4722!important;color:#fff!important}
+::-webkit-scrollbar-track{background:#090d11!important}::-webkit-scrollbar-thumb{background:#283943!important;border-color:#090d11!important}
+::-webkit-scrollbar-thumb:hover{background:#3a4d58!important}
+
+@media print{
+  html,body,.page,.pad,main{background:#fff!important;color:#000!important}
+  table,th,td{background:#fff!important;color:#000!important;border-color:#bbb!important}
+}
+</style>
+
+<style id="aj-unified-anthracite-theme-v123">
+:root{
+  --bg:#1f2329 !important;
+  --card:#262b33 !important;
+  --soft:#20252c !important;
+  --panel:#262b33 !important;
+  --text:#f5f7fa !important;
+  --muted:#d5c28a !important;
+  --line:#454b54 !important;
+  --navy:#232830 !important;
+  --navy2:#2a3038 !important;
+  --blue:#c7a54a !important;
+  --teal:#b8932e !important;
+  --danger:#b74b4b !important;
+  --gold:#d4af37 !important;
+  --gold2:#e6c768 !important;
+}
+html,body{background:#1f2329 !important;color:#f5f7fa !important;}
+body,main,section,aside,header,footer,.page,.pad,.content,.side,.sidebar,.main,.mainPanel,.panel,.pane,.window,.dialog,.sheet,.tabcontent,.workspace,.editor,.editorWrap,.card,.stat,.metric,.tile,.tool,.module-card,.box,.group,.section,.preview,.tablewrap,.nestSheetCard,.reqMini,.userMat,.smartPreview,.workflowBanner,.sketchupbox,.empty,.msg,.licItem,.filter,.tab.active,.tabs,.tabbar,.tab-content,.note,.technical{background:#262b33 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+header,footer,.toolbar,.topbar,.titlebar,.brandbar,.statusbar,.controls,.head{background:#232830 !important;color:#f5f7fa !important;border-color:#454b54 !important;}
+.tabs,.tabbar,.subtabs{background:#232830 !important;border-color:#454b54 !important;}
+.tab,.filter,.badge,.familyTag,.pill,.count,.chip,.licItem .label,.muted,small,.small,label,.footer,.meta,.sub,.help,.hint,.note,.nestSheetMeta,.progressText,.msg{color:#d5c28a !important;}
+.tab.active,.filter.active,.btn.primary,.btn.navy,.tb,.titlebar h2,.stat b,.metric b,.reqMini b,.groupHead,.nestSheetTitle b,strong,b,.brand .title,.tool strong,.section h2{color:#f5f7fa !important;}
+button,.btn,.tb,.mini,.action,.tool,.filter,.tab{background:#303640 !important;color:#f5f7fa !important;border:1px solid #555c66 !important;}
+button:hover,.btn:hover,.tb:hover,.mini:hover,.action:hover,.tool:hover,.filter:hover,.tab:hover{background:#393f49 !important;border-color:#d4af37 !important;}
+.gold,.btn.success,.btn.primary,.primary,.success,.ok,.accent{background:linear-gradient(180deg,#d6b34d,#b58f2b) !important;color:#171717 !important;border-color:#e7ca75 !important;}
+input,select,textarea{background:#1a1e24 !important;color:#ffffff !important;border:1px solid #5a616b !important;}
+input::placeholder,textarea::placeholder{color:#cdbb86 !important;opacity:1 !important;}
+input:focus,select:focus,textarea:focus{outline:none !important;border-color:#d4af37 !important;box-shadow:0 0 0 1px rgba(212,175,55,.25) !important;}
+table,thead,tbody,tr,td,th{border-color:#4c525c !important;}
+table{background:#262b33 !important;color:#f5f7fa !important;}
+th{background:#232830 !important;color:#ffffff !important;}
+td{background:#262b33 !important;color:#f5f7fa !important;}
+tr:nth-child(even) td{background:#2a2f37 !important;}
+tr:hover td,tr.selected td{background:#343943 !important;}
+svg text{fill:#f5f7fa !important;}
+</style>
+
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header" id="folderHeader">DOSJET</div>
+      <div class="folder-search"><input id="folderSearchInput" type="text" placeholder="Filtro dosjet..." /></div>
+      <ul id="folderList"></ul>
+    </aside>
+    <main class="main">
+      <div class="brand-hero">
+        <div class="hero-title">
+          <div class="hero-kicker">Armend Jetishi Edition</div>
+          <div class="hero-name" id="heroName">Library Studio PRO 2</div>
+          <div class="hero-sub" id="heroSub">Menaxher profesional i bibliotekës: kërkim inteligjent, Recent/Favorites, preview i madh, Replace, Save to Library dhe editor i komponentës në një vend.</div>
+        </div>
+        <div class="hero-actions">
+          <button id="toggleSidebarBtn" class="glass-btn">☰ Dosjet</button>
+          <button id="focusSearchBtn" class="glass-btn">⌕ Kërko</button>
+          <button id="refreshBtnHero" class="glass-btn">↻ Rifresko</button>
+        </div>
+      </div>
+      <div class="top-stats">
+        <div class="stat-row">
+          <div class="pill" id="modeLabel">Mode: Komponentë</div>
+          <div class="pill" id="countPill">Komponentë: 0</div>
+          <div class="pill" id="catPill">Kategori: 0</div>
+          <div class="pill" id="favPill">Favorite: 0</div>
+          <div class="pill" id="shownPill">Shfaqur: 0</div>
+        </div>
+      </div>
+      <div class="quick-strip">
+        <button id="chipAll" class="chip-btn active">Të gjitha</button>
+        <button id="chipStandard" class="chip-btn">▣ Korpuse STANDARD</button>
+        <button id="chipGola" class="chip-btn">▤ Korpuse GOLA</button>
+        <button id="chipExternal" class="chip-btn">◇ Komponenta tjera</button>
+        <button id="chipFav" class="chip-btn">Favorite</button>
+        <button id="chipPopular" class="chip-btn">Më të përdorurat</button>
+        <button id="chipRecent" class="chip-btn">Të fundit</button>
+      </div>
+      <div class="toolbar-top">
+        <div class="seg-tabs">
+          <button id="tabComponents" class="seg-btn active">Komponentë</button>
+          <button id="tabMaterials" class="seg-btn">Materiale</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="grow"><input id="searchInput" type="text" placeholder="Kërko komponentë..." /></div>
+        <div class="w-cat"><select id="categoryFilter"><option value="">Të gjitha kategoritë</option></select></div>
+        <select id="collectionFilter" class="w-small"><option value="">Smart Collections</option></select>
+        <select id="sizeFilter" class="w-small"><option value="">Të gjitha madhësitë</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select>
+        <select id="sortFilter" class="w-sort"><option value="name">Emri A-Z</option><option value="usage">Përdorimi</option><option value="size_desc">Madhësia ↓</option><option value="size_asc">Madhësia ↑</option></select>
+        <select id="densityFilter" class="w-mini"><option value="comfortable">Cards M</option><option value="compact">Cards S</option><option value="large">Cards L</option></select>
+        <select id="themeSelect" class="w-small"><option value="midnight">Midnight</option><option value="default">Default</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="rose">Rose</option><option value="sky">Sky</option><option value="aura">Aura</option><option value="albania">Albania</option><option value="emerald">Emerald</option><option value="titanium">Titanium</option><option value="graphite">Graphite</option><option value="gold">Gold</option><option value="ice">Ice</option><option value="ruby">Ruby</option><option value="copper">Copper</option><option value="violet">Violet</option><option value="woodlab">Wood Lab</option><option value="midnightred">Midnight Red</option></select>
+        <select id="langSelect" class="w-small"><option value="sq">Shqip</option><option value="en">English</option></select>
+        <button id="refreshBtn">Përditëso</button>
+        <button id="addComponentFolderBtn" class="hidden">＋ Shto folder komponentash</button>
+        <button id="rescanComponentFoldersBtn" class="hidden">↻ Skano komponentat</button>
+        <button id="addMaterialFolderBtn" class="hidden">＋ Shto folder materialesh</button>
+        <button id="rescanMaterialFoldersBtn" class="hidden">↻ Skano folderat</button>
+        <button id="aboutBtn">ℹ️ Info</button>
+        <button id="applyMatBtn" class="hidden">APPLY MATERIAL</button>
+      </div>
+      <div id="componentRootStrip" class="material-root-strip"><span class="material-root-title">Folderët e komponentave:</span><div id="componentRootChips" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center"></div><span id="componentFolderMsg" class="material-folder-msg"></span></div>
+      <div id="materialRootStrip" class="material-root-strip"><span class="material-root-title">Folderët e materialeve:</span><div id="materialRootChips" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center"></div><span id="materialFolderMsg" class="material-folder-msg"></span></div>
+      <div class="toolbar-hint" id="toolbarHint">Tip: shtyp / për kërkim të menjëhershëm dhe përdor Cards S/M/L për pamje më të qartë.</div>
+      <div class="workspace">
+        <div class="content">
+          <div id="grid" class="grid"></div>
+          <div class="footer-note" id="footerNote"></div>
+        </div>
+        <aside class="preview-pane" id="previewPane">
+          <div class="preview-head">
+            <div class="preview-title">Preview</div>
+            <div class="preview-sub" id="previewName">Zgjidh një element</div>
+          </div>
+          <div class="preview-body">
+            <div class="preview-box" id="previewBox"><div class="thumb-empty"><div class="icon">✨</div><div>Preview</div></div><div class="preview-zoom"><button id="previewZoomOut">−</button><span id="previewZoomLabel">100%</span><button id="previewZoomIn">+</button></div></div>
+            <div class="preview-meta">
+              <div class="preview-chip"><strong id="previewMode">Komponentë</strong><span id="previewCategory">Kategori</span></div>
+              <div class="preview-chip"><strong>Dosja:</strong><span id="previewFolder">-</span></div>
+              <div class="preview-chip"><strong>Kodi:</strong><span id="previewCode">-</span></div>
+              <div class="preview-chip"><strong>Prodhuesi:</strong><span id="previewManufacturer">-</span></div>
+              <div class="preview-chip"><strong>Madhësia:</strong><span id="previewSize">-</span></div>
+              <div class="preview-chip"><strong>Përdorur:</strong><span id="previewUsage">0×</span></div>
+            </div>
+            <div class="preview-actions">
+              <button id="previewPrimaryBtn">Veprim</button>
+              <button id="previewFavoriteBtn">★ Favorite</button>
+              <button id="preview3dBtn">◫ Preview 3D</button>
+              <button id="cancel3dBtn">× Mbyll 3D</button>
+            </div>
+            <div id="componentSizeLab" class="preview-lab hidden">
+              <div><strong id="componentSizeTitle">Dimensione komponenti</strong></div>
+              <div class="row">
+                <input id="compWidth" type="number" step="1" min="1" placeholder="Gjerësia" style="width:32%">
+                <input id="compDepth" type="number" step="1" min="1" placeholder="Thellësia" style="width:32%">
+                <input id="compHeight" type="number" step="1" min="1" placeholder="Lartësia" style="width:32%">
+              </div>
+              <div class="row seg">
+                <button id="compReadSelected" class="mini-btn">Lexo selektimin</button>
+                <button id="compApplySelected" class="mini-btn">Apliko te selektimi</button>
+              </div>
+              <div class="row seg">
+                <button id="compInsertScaled" class="mini-btn">Insert me dimensione</button>
+              </div>
+              <div class="pro-name-row">
+                <input id="selectedCompName" type="text" placeholder="Emri i komponentës së selektuar">
+                <button id="renameSelectedBtn" class="mini-btn">Riemërto</button>
+              </div>
+              <div class="pro-tools">
+                <button id="openAjEditorBtn" class="mini-btn">✎ Hap AJ Cabinet Editor</button>
+                <button id="openSmartEditorBtn" class="mini-btn">⚙ Hap Smart Editor 3D</button>
+                <button id="replaceSelectedBtn" class="mini-btn">Replace Selected</button>
+                <button id="saveSelectedBtn" class="mini-btn">Ruaj në Library</button>
+                <button id="makeUniqueBtn" class="mini-btn">Make Unique</button>
+                <button id="duplicateSelectedBtn" class="mini-btn">Dupliko +100mm</button>
+                <button id="rotateSelectedBtn" class="mini-btn">Rrotullo Z 90°</button>
+                <button id="floorSelectedBtn" class="mini-btn">Vendos Z=0</button>
+              </div>
+              <div class="pro-status" id="componentSizeHint">Selektro një komponent ose grup, lexo dimensionet dhe pastaj ndryshoji.</div>
+            </div>
+            <div id="materialLiveLab" class="preview-lab hidden">
+              <div><strong>Material Manager PRO</strong></div>
+              <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <input id="matCode" placeholder="Kodi">
+                <input id="matManufacturer" placeholder="Prodhuesi">
+                <input id="matCollection" placeholder="Koleksioni">
+                <input id="matPrice" type="number" step="0.01" min="0" placeholder="Çmimi">
+              </div>
+              <div class="row"><input id="matTags" placeholder="Tag-e, ndaji me presje" style="width:100%"></div>
+              <div class="row"><button id="saveMatMeta" class="mini-btn">Ruaj metadata materialit</button></div>
+              <div class="row seg">
+                <button id="matOrientH" class="mini-btn active">Horizontal</button>
+                <button id="matOrientV" class="mini-btn">Vertical</button>
+                <button id="matModeStretch" class="mini-btn active">Stretch</button>
+                <button id="matModeReal" class="mini-btn">Real Scale</button>
+              </div>
+              <div class="row">
+                <button id="matScaleMinus" class="mini-btn">−</button>
+                <input id="matScaleRange" type="range" min="25" max="300" step="5" value="100">
+                <button id="matScalePlus" class="mini-btn">+</button>
+                <span id="matScaleLabel">100%</span>
+              </div>
+              <div class="row seg">
+                <button id="matPreset50" class="mini-btn">50%</button>
+                <button id="matPreset75" class="mini-btn">75%</button>
+                <button id="matPreset100" class="mini-btn">100%</button>
+                <button id="matPreset112" class="mini-btn">112%</button>
+                <button id="matPreset150" class="mini-btn">150%</button>
+                <button id="matPreset200" class="mini-btn">200%</button>
+                <button id="matPreset250" class="mini-btn">250%</button>
+                <button id="matPreset300" class="mini-btn">300%</button>
+              </div>
+              <div class="row seg">
+                <button id="matApplyLive" class="mini-btn">Apliko ndryshimet</button>
+                <button id="matPaintTool" class="mini-btn">Paint Tool</button>
+              </div>
+              <div class="row" style="font-size:12px;color:var(--muted)">Scale lëviz proporcionalisht gjithë strukturën. Horizontal / Vertical dhe Real Scale punojnë mbi selektimin aktual.</div>
+            </div>
+            <div class="preview-hint" id="previewHint">Te komponentët kliko për insert. Te materialet kliko kartën për select dhe Apply për aplikim.</div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- About and License Modal -->
+  <div id="aboutModal" class="modal hidden">
+    <div class="modal-content">
+      <span id="closeModal" class="close">×</span>
+      <h2>Armend Component Finder</h2>
+      <p id="aboutDescription"></p>
+      <div id="licenseInfo" style="line-height:1.55;margin-bottom:8px"></div>
+      <div style="display:flex;gap:6px;align-items:center;margin:7px 0;flex-wrap:wrap">
+        <code id="licensePcId" style="padding:6px 8px;border-radius:6px;background:#f3f5f8;border:1px solid #dde3ea;user-select:all">PC ID...</code>
+        <button id="copyPcIdBtn">Kopjo PC ID</button>
+        <button id="refreshLicenseBtn">Kontrollo licencën online</button>
+      </div>
+      <div id="licenseActivation" class="hidden">
+        <input id="licenseInput" type="text" placeholder="Ngjit kodin e licencës AL1..." />
+        <button id="activateLicenseBtn">Aktivizo</button>
+      </div>
+      <button id="closeBtn">Mbyll</button>
+      <div id="aboutFooter" style="margin-top:10px;font-size:11px;color:#666;line-height:1.4;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Array of component objects provided by Ruby.  Each object has keys:
+    // path, name, category, size_kb, thumbnail
+    const components = [];
+    // Set of favourite component paths
+    const favorites = new Set();
+    const recents = [];
+
+    // Array of material objects provided by Ruby.
+    const materials = [];
+    const folderFilterState = { query: '' };
+
+    // Object mapping file paths to usage counts.  Populated by Ruby via
+    // ``setUsageCounts``.  Keys are absolute file paths, values are
+    // integers representing how many times the item has been used.
+    const usageCounts = {};
+
+    // Current license status.  Populated by Ruby via setLicenseStatus.
+    let licenseStatus = null;
+
+    // Track current mode (components or materials)
+    let currentMode = 'components';
+    let uiPrefsLoaded = false;
+
+    let selectedMaterialPath = null;
+    let selectedMaterialCard = null;
+    let previewZoom = 1.0;
+    let materialScale = 1.0;
+    let materialOrientation = 'horizontal';
+    let materialMode = 'stretch';
+// Currently selected folder.  Empty string means all folders.  When a
+    // folder is selected via the sidebar only items within that folder are
+    // displayed.
+    let currentFolder = '';
+    let quickFilter = 'all';
+    let cabinetFamilyFilter = 'all';
+    let densityMode = localStorage.getItem('acf_density') || 'comfortable';
+
+    let previewItem = null;
+
+    // AJ Cabinet virtual components do not have a physical .SKP thumbnail.
+    // Their real preview is generated lazily by Ruby from the same parametric
+    // JSON geometry that builds the cabinet in SketchUp.
+    const thumbRequested = new Set();
+    const thumbTargets = new Map();
+    let thumbObserver = null;
+    function isAjVirtual(item){ return !!(item && String(item.path||'').startsWith('ajcabinet://')); }
+    function ensureThumbObserver(){
+      if (thumbObserver || !('IntersectionObserver' in window)) return thumbObserver;
+      thumbObserver = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+          if(!entry.isIntersecting) return;
+          const el=entry.target;
+          thumbObserver.unobserve(el);
+          const path=el.dataset.thumbPath||'';
+          const item=components.find(x=>x.path===path);
+          if(item) requestRealThumbnail(item);
+        });
+      },{root:null,rootMargin:'320px 0px',threshold:0.01});
+      return thumbObserver;
+    }
+    function registerThumbTarget(item, el){
+      if(!item || !el || !isAjVirtual(item)) return;
+      const path=item.path;
+      el.dataset.thumbPath=path;
+      if(!thumbTargets.has(path)) thumbTargets.set(path,new Set());
+      thumbTargets.get(path).add(el);
+      const obs=ensureThumbObserver();
+      if(obs) obs.observe(el); else requestRealThumbnail(item);
+    }
+    function requestRealThumbnail(item){
+      if(!item || !isAjVirtual(item) || (item.thumbnail && String(item.thumbnail).trim()!=='')) return;
+      const path=item.path;
+      if(thumbRequested.has(path)) return;
+      thumbRequested.add(path);
+      if(window.sketchup && typeof sketchup.request_component_thumbnail==='function'){
+        try{ sketchup.request_component_thumbnail(path); }
+        catch(e){ thumbRequested.delete(path); }
+      }
+    }
+    function renderThumbnailInto(el,item){
+      if(!el || !item || !item.thumbnail) return;
+      const img=document.createElement('img');
+      img.alt=item.name||'';
+      img.loading='lazy';
+      img.src=item.thumbnail;
+      img.onerror=()=>{ el.innerHTML=''; el.appendChild(createThumbFallback(item)); };
+      el.innerHTML='';
+      el.appendChild(img);
+    }
+    function componentThumbnailReady(data){
+      if(!data || !data.path) return;
+      const item=components.find(x=>x.path===data.path);
+      if(!item) return;
+      if(data.thumbnail && String(data.thumbnail).trim()!=='') item.thumbnail=data.thumbnail;
+      const targets=thumbTargets.get(data.path);
+      if(item.thumbnail && targets){
+        targets.forEach(el=>{ if(el && el.isConnected) renderThumbnailInto(el,item); });
+      }
+      if(previewItem && previewItem.path===data.path && item.thumbnail){
+        previewItem=item;
+        const box=document.getElementById('previewBox');
+        if(box){ box.innerHTML='<img alt="" src="'+String(item.thumbnail).replace(/"/g,'&quot;')+'">'; applyPreviewZoom(); }
+        const hint=document.getElementById('previewHint');
+        if(hint) hint.textContent='Preview real i korpusit • gjeneruar nga gjeometria parametrike AJ Cabinet.';
+      }
+    }
+    function ico(kind){
+      const p={
+        component:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>',
+        material:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="m4 10 5-3 6 4 5-3M7 19v-6m5 6v-5m5 5v-7"/></svg>',
+        search:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>',
+        replace:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3"/></svg>',
+        save:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 4h12l2 2v14H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg>',
+        edit:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 19h4L19 9l-4-4L5 15z"/><path d="m13 7 4 4"/></svg>',
+        copy:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="8" y="8" width="11" height="11" rx="1.5"/><path d="M5 16H4V5h11v1"/></svg>',
+        rotate:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M19 8V4l-2 2a8 8 0 1 0 2 8"/><path d="M19 4h-4"/></svg>',
+        floor:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 19h16M12 4v11m-4-4 4 4 4-4"/></svg>',
+        star:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+        clock:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>'
+      }; return '<span class="ico">'+(p[kind]||p.component)+'</span>';
+    }
+    function setRecentList(list){ recents.length=0; (list||[]).forEach(p=>recents.push(p)); renderGrid(); }
+    function applyPreviewZoom(){
+      const img=document.querySelector('#previewBox img');
+      const lbl=document.getElementById('previewZoomLabel');
+      if(lbl) lbl.textContent=Math.round(previewZoom*100)+'%';
+      if(img) img.style.transform='scale('+previewZoom.toFixed(2)+')';
+    }
+    function syncMaterialControls(){
+      document.getElementById('matScaleRange') && (document.getElementById('matScaleRange').value=Math.round(materialScale*100));
+      document.getElementById('matScaleLabel') && (document.getElementById('matScaleLabel').textContent=Math.round(materialScale*100)+'%');
+      document.getElementById('matOrientH')?.classList.toggle('active', materialOrientation==='horizontal');
+      document.getElementById('matOrientV')?.classList.toggle('active', materialOrientation==='vertical');
+      document.getElementById('matModeStretch')?.classList.toggle('active', materialMode==='stretch');
+      document.getElementById('matModeReal')?.classList.toggle('active', materialMode==='real');
+      document.getElementById('materialLiveLab')?.classList.toggle('hidden', currentMode!=='materials' || !previewItem);
+    }
+    function applyCurrentMaterialSettings(){
+      if(!window.sketchup || !selectedMaterialPath) return;
+      const stretch = materialMode !== 'real';
+      sketchup.apply_material(selectedMaterialPath, 'instance', materialOrientation, stretch, materialScale, materialMode);
+    }
+    function updatePreview(item) {
+      previewItem = item || null;
+      const name = document.getElementById('previewName');
+      const box = document.getElementById('previewBox');
+      const mode = document.getElementById('previewMode');
+      const category = document.getElementById('previewCategory');
+      const folder = document.getElementById('previewFolder');
+      const code = document.getElementById('previewCode');
+      const manufacturer = document.getElementById('previewManufacturer');
+      const size = document.getElementById('previewSize');
+      const usage = document.getElementById('previewUsage');
+      const primary = document.getElementById('previewPrimaryBtn');
+      const fav = document.getElementById('previewFavoriteBtn');
+      const hint = document.getElementById('previewHint');
+      if (!item) {
+        if (name) name.textContent = 'Zgjidh një element';
+        if (mode) mode.textContent = currentMode === 'materials' ? 'Materiale' : 'Komponentë';
+        if (category) category.textContent = 'Kategori';
+        if (folder) folder.textContent = '-';
+        if (code) code.textContent = '-';
+        if (manufacturer) manufacturer.textContent = '-';
+        if (size) size.textContent = '-';
+        if (usage) usage.textContent = '0×';
+        if (box) box.innerHTML = '<div class="thumb-empty"><div class="icon">✨</div><div>Preview</div></div>';
+        if (primary) primary.textContent = currentMode === 'materials' ? 'Apliko materialin' : 'Vendos komponentin';
+        if (hint) hint.textContent = currentMode === 'materials' ? 'Zgjidh materialin dhe përdor Apply. Mund ta përdorësh edhe butonin 🎨 për paint.' : 'Kliko komponentin për insert të shpejtë. Preview ndihmon për zgjedhje më të qartë.';
+        document.getElementById('componentSizeLab')?.classList.add('hidden');
+        applyPreviewZoom();
+        syncMaterialControls();
+        return;
+      }
+      if (name) name.textContent = item.name || 'Pa emër';
+      if (mode) mode.textContent = currentMode === 'materials' ? 'Materiale' : 'Komponentë';
+      if (category) category.textContent = item.category || 'Pa kategori';
+      if (folder) folder.textContent = item.folder || '(root)';
+      if (code) code.textContent = item.code || '-';
+      if (manufacturer) manufacturer.textContent = item.manufacturer || '-';
+      if (size) size.textContent = item.size_kb != null ? (item.size_kb + ' KB') : '-';
+      if (currentMode === 'materials') {
+        const v={matCode:item.code||'',matManufacturer:item.manufacturer||'',matCollection:item.collection||'',matPrice:(item.price||0),matTags:(item.tags||[]).join(', ')};
+        Object.keys(v).forEach(id=>{const el=document.getElementById(id);if(el)el.value=v[id]});
+      }
+      if (usage) usage.textContent = ((usageCounts[item.path] || 0) + '×');
+      if (box) {
+        if (item.thumbnail && String(item.thumbnail).trim() !== '') {
+          box.innerHTML = '<img alt="" src="' + String(item.thumbnail).replace(/"/g, '&quot;') + '">';
+        } else if (currentMode === 'components' && isAjVirtual(item)) {
+          box.innerHTML = '<div class="thumb-empty"><div class="icon">◫</div><div>Po gjenerohet preview real…</div></div>';
+          requestRealThumbnail(item);
+        } else {
+          box.innerHTML = '<div class="thumb-empty"><div class="icon">' + (currentMode === 'materials' ? '🧱' : '📦') + '</div><div>' + (item.name || 'Pa emër') + '</div></div>';
+        }
+      }
+      if (primary) primary.textContent = currentMode === 'materials' ? 'Apliko materialin' : 'Vendos komponentin';
+      if (fav) fav.textContent = favorites.has(item.path) ? '★ Hiq favorite' : '☆ Favorite';
+      if (hint) hint.textContent = currentMode === 'materials' ? 'Live preview + scale/orientim nga paneli i djathtë.' : 'Preview i madh për zgjedhje më të shpejtë para insert-it në model. Double click ose drag-style quick place.';
+      document.getElementById('componentSizeLab')?.classList.toggle('hidden', currentMode !== 'components');
+      if (currentMode === 'components') {
+        const dims=item.dimensions||{};
+        document.getElementById('compWidth').value = dims.width_mm ?? dims.width ?? '';
+        document.getElementById('compDepth').value = dims.depth_mm ?? dims.depth ?? '';
+        document.getElementById('compHeight').value = dims.height_mm ?? dims.height ?? '';
+      }
+      applyPreviewZoom();
+      syncMaterialControls();
+    }
+
+
+    function persistUiPrefs() {
+      const theme = document.getElementById('themeSelect')?.value || 'midnight';
+      const lang = document.getElementById('langSelect')?.value || 'sq';
+      try { localStorage.setItem('acf_theme', theme); localStorage.setItem('acf_lang', lang); localStorage.setItem('acf_density', densityMode); } catch (e) {}
+      if (window.sketchup && typeof sketchup.save_ui_prefs === 'function') {
+        try { sketchup.save_ui_prefs(theme, lang, currentMode); } catch (e) {}
+      }
+    }
+
+    function setMode(mode) {
+      if (window.ACF_STANDALONE_MODE) {
+        mode = window.ACF_STANDALONE_MODE;
+      }
+      currentMode = (mode === 'materials') ? 'materials' : 'components';
+      document.body.classList.toggle('aj-cf-components', currentMode === 'components');
+      document.body.classList.toggle('aj-cf-materials', currentMode === 'materials');
+      currentFolder = '';
+      clearMaterialSelection();
+      const applyBtn = document.getElementById('applyMatBtn');
+      if (currentMode === 'materials') {
+        if (applyBtn) applyBtn.classList.remove('hidden');
+      } else {
+        if (applyBtn) applyBtn.classList.add('hidden');
+      }
+      const tabC = document.getElementById('tabComponents');
+      const tabM = document.getElementById('tabMaterials');
+      if (tabC) tabC.classList.toggle('active', currentMode === 'components');
+      if (tabM) tabM.classList.toggle('active', currentMode === 'materials');
+      populateCategoryFilter();
+      populateSmartCollections();
+      syncMaterialControls();
+      populateFolderList();
+      updatePreview(null);
+      renderGrid();
+      if (uiPrefsLoaded) persistUiPrefs();
+    }
+
+    function configureStandaloneMode(mode) {
+      window.ACF_STANDALONE_MODE = (mode === 'materials') ? 'materials' : 'components';
+      const forced = window.ACF_STANDALONE_MODE;
+      const addFolderBtn = document.getElementById('addMaterialFolderBtn');
+      const rescanFolderBtn = document.getElementById('rescanMaterialFoldersBtn');
+      const rootStrip = document.getElementById('materialRootStrip');
+      const addComponentFolderBtn = document.getElementById('addComponentFolderBtn');
+      const rescanComponentFoldersBtn = document.getElementById('rescanComponentFoldersBtn');
+      const componentRootStrip = document.getElementById('componentRootStrip');
+      if (addFolderBtn) addFolderBtn.classList.toggle('hidden', forced !== 'materials');
+      if (rescanFolderBtn) rescanFolderBtn.classList.toggle('hidden', forced !== 'materials');
+      if (rootStrip) rootStrip.classList.toggle('show', forced === 'materials');
+      if (addComponentFolderBtn) addComponentFolderBtn.classList.toggle('hidden', forced !== 'components');
+      if (rescanComponentFoldersBtn) rescanComponentFoldersBtn.classList.toggle('hidden', forced !== 'components');
+      if (componentRootStrip) componentRootStrip.classList.toggle('show', forced === 'components');
+      const tabC = document.getElementById('tabComponents');
+      const tabM = document.getElementById('tabMaterials');
+      if (forced === 'components') {
+        if (tabM) tabM.style.display = 'none';
+        if (tabC) tabC.textContent = 'Komponentë';
+      } else {
+        if (tabC) tabC.style.display = 'none';
+        if (tabM) tabM.textContent = 'Materiale';
+      }
+      setMode(forced);
+    }
+
+    let componentLibraryRoots = [];
+    function setComponentLibraryRoots(roots) {
+      componentLibraryRoots = Array.isArray(roots) ? roots : [];
+      const box = document.getElementById('componentRootChips');
+      if (!box) return;
+      if (!componentLibraryRoots.length) {
+        box.innerHTML = '<span class="material-root-empty">Korpuset AJ mbeten aktive. Kliko “Shto folder komponentash” për bibliotekat e tua .SKP.</span>';
+        return;
+      }
+      box.innerHTML = componentLibraryRoots.map((r,i)=>{
+        const name = r.name || (r.path||'').split(/[\\/]/).pop() || 'Komponenta';
+        const safePath = String(r.path||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+        const count = Number.isFinite(+r.count) ? ` • ${+r.count} SKP` : '';
+        return `<span class="material-root-chip" title="${safePath}"><span>📦 ${String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;')}${count}</span><button title="Hiq folderin nga Component Finder" onclick="removeComponentRoot(${i})">×</button></span>`;
+      }).join('');
+    }
+    function removeComponentRoot(index) {
+      const r = componentLibraryRoots[index];
+      if (!r || !window.sketchup) return;
+      if (!confirm('Ta heqim këtë folder nga Component Finder?\n\nKorpuset AJ të integruara nuk preken.\n' + (r.path||''))) return;
+      try { sketchup.remove_component_folder(r.path||''); } catch(e) {}
+    }
+    function componentFolderMessage(msg) {
+      const el=document.getElementById('componentFolderMsg');
+      if(el){el.textContent=msg||'';clearTimeout(window.__compFolderT);window.__compFolderT=setTimeout(()=>el.textContent='',6000);}
+    }
+
+    let materialLibraryRoots = [];
+    function setMaterialLibraryRoots(roots) {
+      materialLibraryRoots = Array.isArray(roots) ? roots : [];
+      const box = document.getElementById('materialRootChips');
+      if (!box) return;
+      if (!materialLibraryRoots.length) {
+        box.innerHTML = '<span class="material-root-empty">Nuk ka folder të ngarkuar. Kliko “Shto folder materialesh”.</span>';
+        return;
+      }
+      box.innerHTML = materialLibraryRoots.map((r,i)=>{
+        const name = r.name || (r.path||'').split(/[\\/]/).pop() || 'Materiale';
+        const safePath = String(r.path||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+        return `<span class="material-root-chip" title="${safePath}"><span>📁 ${String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span><button title="Hiq folderin" onclick="removeMaterialRoot(${i})">×</button></span>`;
+      }).join('');
+    }
+    function removeMaterialRoot(index) {
+      const r = materialLibraryRoots[index];
+      if (!r || !window.sketchup) return;
+      if (!confirm('Ta heqim këtë folder nga Material Finder?\n\n' + (r.path||''))) return;
+      try { sketchup.remove_material_folder(r.path||''); } catch(e) {}
+    }
+    function materialFolderMessage(msg) {
+      const el=document.getElementById('materialFolderMsg');
+      if(el){el.textContent=msg||'';clearTimeout(window.__matFolderT);window.__matFolderT=setTimeout(()=>el.textContent='',5000);}
+    }
+
+    function triggerLoad(mode) {
+      if (window.ACF_STANDALONE_MODE) {
+        mode = window.ACF_STANDALONE_MODE;
+      }
+      if (!window.sketchup) return;
+      if (mode === 'materials') {
+        setMode('materials');
+        try { sketchup.load_materials(); } catch (e) {}
+      } else {
+        setMode('components');
+        try { sketchup.load_components(); } catch (e) {}
+      }
+    }
+
+    function setUiPrefs(prefs) {
+      prefs = prefs || {};
+      const theme = prefs.theme || localStorage.getItem('acf_theme') || 'midnight';
+      const lang = prefs.lang || localStorage.getItem('acf_lang') || 'sq';
+      const mode = window.ACF_STANDALONE_MODE || prefs.mode || 'components';
+      const themeSel = document.getElementById('themeSelect');
+      const langSel = document.getElementById('langSelect');
+      if (themeSel) themeSel.value = theme;
+      if (langSel) langSel.value = lang;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.setAttribute('data-density', densityMode);
+      const densitySel = document.getElementById('densityFilter'); if (densitySel) densitySel.value = densityMode;
+      setLanguage(lang);
+      uiPrefsLoaded = true;
+      setMode(mode);
+    }
+
+    /**
+     * Receive component data from Ruby and populate the UI.
+     * Called by the Ruby backend via execute_script.
+     * @param {Array<Object>} compList
+     * @param {Array<String>} favList
+     */
+    function setComponentList(compList, favList) {
+      components.length = 0;
+      compList.forEach(c => components.push(c));
+      favorites.clear();
+      if (Array.isArray(favList)) {
+        favList.forEach(p => favorites.add(p));
+      }
+      if (!__acf_bulk_mode) {
+        populateCategoryFilter();
+        populateSmartCollections();
+        syncMaterialControls();
+        populateFolderList();
+        renderGrid();
+      }
+    }
+
+    // Faster loading: allow Ruby to append items in chunks to keep the UI
+    // responsive for large libraries.
+    let __acf_bulk_mode = false;
+    function beginBulkLoad() {
+      __acf_bulk_mode = true;
+    }
+    function endBulkLoad() {
+      __acf_bulk_mode = false;
+      populateCategoryFilter();
+      populateSmartCollections();
+      syncMaterialControls();
+      populateFolderList();
+      updatePreview(null);
+      renderGrid();
+    }
+    function appendComponentList(compList) {
+      if (Array.isArray(compList)) {
+        compList.forEach(c => components.push(c));
+      }
+      // Do not re-render on every chunk.
+    }
+
+    /**
+     * Receive material data from Ruby and populate the list.  Called by
+     * execute_script when the dialog is ready and on refresh.
+     * @param {Array<Object>} matList
+     * @param {Array<String>} favList
+     */
+    function setMaterialList(matList, favList) {
+      materials.length = 0;
+      matList.forEach(m => materials.push(m));
+      favorites.clear();
+      if (Array.isArray(favList)) {
+        favList.forEach(p => favorites.add(p));
+      }
+      if (!__acf_bulk_mode) {
+        populateCategoryFilter();
+        populateSmartCollections();
+        syncMaterialControls();
+        populateFolderList();
+        renderGrid();
+      }
+    }
+
+    function appendMaterialList(matList) {
+      if (Array.isArray(matList)) {
+        matList.forEach(m => materials.push(m));
+      }
+      // Do not re-render on every chunk.
+    }
+
+    /**
+     * Receive usage count map from Ruby.  This overwrites the existing
+     * ``usageCounts`` object.  After updating the counts the grid is
+     * re-rendered so that usage badges reflect the latest data.
+     * @param {Object} counts
+     */
+    function setUsageCounts(counts) {
+      // Clear existing keys
+      for (const key in usageCounts) {
+        delete usageCounts[key];
+      }
+      if (counts && typeof counts === 'object') {
+        Object.keys(counts).forEach(key => {
+          usageCounts[key] = counts[key];
+        });
+      }
+      renderGrid();
+    }
+
+    /**
+     * Receive license status from Ruby.  Stores the status for later
+     * display in the About dialog.  The status object includes keys
+     * :valid, :expired, :trial, :type, :expiry and :remaining.
+     * @param {Object} status
+     */
+    function setLicenseStatus(status) {
+      licenseStatus = status;
+      // If about modal is open, refresh its content
+      const modal = document.getElementById('aboutModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        updateAboutContent();
+      }
+    }
+
+    /**
+     * Called when a license activation attempt completes.  Displays a
+     * message indicating success or failure.  The result object has
+     * keys :valid, and on failure :error.
+     * @param {Object} result
+     */
+    function licenseActivationResult(result) {
+      if (result.valid) {
+        alert('Licenca u aktivizua me sukses!');
+        // Hide the activation input and update modal content
+        updateAboutContent();
+      } else {
+        alert('Aktivizimi dështoi: ' + (result.error || 'e panjohur'));
+      }
+    }
+
+    /**
+     * Update the usage count for a single path.  Called by Ruby after
+     * inserting a component or applying a material.  Updates the
+     * ``usageCounts`` map and re-renders the grid to reflect the new
+     * value.
+     * @param {String} path
+     * @param {Number} count
+     */
+    function updateUsage(path, count) {
+      usageCounts[path] = count;
+      renderGrid();
+    }
+
+    /**
+     * Populate the category drop‑down with unique categories from the
+     * component list.  Keeps the previously selected category if possible.
+     */
+    function populateCategoryFilter() {
+      const select = document.getElementById('categoryFilter');
+      const selected = select.value;
+      // Clear existing options except first
+      while (select.options.length > 1) {
+        select.remove(1);
+      }
+      const list = (currentMode === 'components') ? components : materials;
+      const cats = [...new Set(list.map(c => c.category))].sort();
+      cats.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        if (cat === selected) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function populateSmartCollections(){
+      const sel=document.getElementById('collectionFilter'); if(!sel)return;
+      const list=(currentMode==='components')?components:materials;
+      const vals=[...new Set(list.map(x=>x.smart_collection||x.collection||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      const current=sel.value; sel.innerHTML='<option value="">Smart Collections</option>';
+      vals.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});
+      if(vals.includes(current))sel.value=current;
+    }
+
+    /**
+     * Populate the folder list in the sidebar.  Uses the ``folder``
+     * property of items to build a unique list.  The first entry
+     * represents all folders.  Clicking a folder updates the
+     * ``currentFolder`` and triggers a re‑render.
+     */
+    function populateFolderList() {
+      const listElement = document.getElementById('folderList');
+      if (!listElement) return;
+      // Determine unique folders from the current list
+      const list = (currentMode === 'components') ? components : materials;
+      const folders = new Set();
+      list.forEach(item => {
+        const folder = item.folder || '';
+        folders.add(folder);
+      });
+      // IMPORTANT: Preserve folder order based on the scan/load order.
+      // - The first library folder loaded should appear first.
+      // - Subsequent loaded folders should appear after the earlier ones.
+      // JavaScript Set preserves insertion order, so we must NOT sort here.
+      const sorted = Array.from(folders).filter(folder => !folderFilterState.query || (folder || '').toLowerCase().includes(folderFilterState.query));
+      // Clear existing items
+      listElement.innerHTML = '';
+      // "All" entry
+      const allItem = document.createElement('li');
+      allItem.textContent = '📁 Të gjitha (' + list.length + ')';
+      allItem.dataset.folder = '';
+      if (currentFolder === '') allItem.classList.add('active');
+      allItem.addEventListener('click', () => {
+        currentFolder = '';
+        updateFolderActive();
+        renderGrid();
+      });
+      listElement.appendChild(allItem);
+      // Individual folders
+      sorted.forEach(folder => {
+        const li = document.createElement('li');
+        const depth = (folder.match(/[\\\/]/g) || []).length;
+        const count = list.filter(x => (x.folder || '') === folder).length;
+        li.textContent = '📁 ' + (folder === '' ? '(root)' : folder.split(/[\\\/]/).pop()) + ' (' + count + ')';
+        li.dataset.folder = folder;
+        li.style.paddingLeft = (8 + depth * 14) + 'px';
+        if (folder === currentFolder) li.classList.add('active');
+        li.addEventListener('click', () => {
+          currentFolder = folder;
+          updateFolderActive();
+          renderGrid();
+        });
+        listElement.appendChild(li);
+      });
+    }
+
+    /**
+     * Updates the active class on the folder list based on
+     * ``currentFolder``.
+     */
+    function updateFolderActive() {
+      const items = document.querySelectorAll('#folderList li');
+      items.forEach(item => {
+        if (item.dataset.folder === currentFolder) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+    }
+
+    /**
+     * Render component cards based upon the current search and category filters.
+     */
+    
+    // Selected material handling (materials mode)
+    function selectMaterial(item, cardEl) {
+      // Clear previous selection highlight
+      if (selectedMaterialCard) {
+        selectedMaterialCard.classList.remove('selected');
+      }
+      selectedMaterialCard = cardEl;
+      selectedMaterialPath = item.path;
+      cardEl.classList.add('selected');
+
+      const btn = document.getElementById('applyMatBtn');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'APPLY: ' + (item.name || 'Material');
+      }
+      syncMaterialControls();
+    }
+
+    function clearMaterialSelection() {
+      if (selectedMaterialCard) {
+        selectedMaterialCard.classList.remove('selected');
+      }
+      selectedMaterialCard = null;
+      selectedMaterialPath = null;
+      const btn = document.getElementById('applyMatBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'APPLY MATERIAL';
+      }
+      syncMaterialControls();
+    }
+
+function createThumbFallback(item) {
+      const empty = document.createElement('div');
+      empty.className = 'thumb-empty';
+      const icon = document.createElement('div');
+      icon.className = 'icon';
+      icon.innerHTML = (currentMode === 'materials') ? ico('material') : ico('component');
+      const label = document.createElement('div');
+      label.textContent = item.name || 'Pa emër';
+      empty.appendChild(icon);
+      empty.appendChild(label);
+      return empty;
+    }
+
+    function refreshStats(shownCount, totalCount) {
+      const list = (currentMode === 'components') ? components : materials;
+      const categories = new Set(list.map(x => x.category).filter(Boolean));
+      const modeLabel = document.getElementById('modeLabel');
+      const countPill = document.getElementById('countPill');
+      const catPill = document.getElementById('catPill');
+      const favPill = document.getElementById('favPill');
+      const shownPill = document.getElementById('shownPill');
+      if (modeLabel) modeLabel.textContent = 'Mode: ' + (currentMode === 'components' ? 'Komponentë' : 'Materiale');
+      if (countPill) countPill.textContent = (currentMode === 'components' ? 'Komponentë: ' : 'Materiale: ') + totalCount;
+      if (catPill) catPill.textContent = 'Kategori: ' + categories.size;
+      if (favPill) favPill.textContent = 'Favorite: ' + favorites.size;
+      if (shownPill) shownPill.textContent = 'Shfaqur: ' + shownCount;
+      const footer = document.getElementById('footerNote');
+      if (footer) {
+        const folderTxt = currentFolder ? ('Dosja aktive: ' + currentFolder + ' • ') : '';
+        const famTxt = currentMode==='components' && cabinetFamilyFilter!=='all' ? ('Familja: '+(cabinetFamilyFilter==='standard'?'STANDARD':cabinetFamilyFilter==='gola'?'GOLA':'Tjera')+' • ') : '';
+        footer.textContent = famTxt + folderTxt + shownCount + ' / ' + totalCount + ' rezultate';
+      }
+    }
+
+function familyOf(item){
+      const p=String(item?.path||'');
+      if(p.startsWith('ajcabinet://gola/')) return 'gola';
+      if(p.startsWith('ajcabinet://catalog/')) return 'standard';
+      return 'external';
+    }
+
+    function setCabinetFamilyFilter(mode){
+      cabinetFamilyFilter=mode||'all';
+      ['chipStandard','chipGola','chipExternal'].forEach(id=>document.getElementById(id)?.classList.remove('active'));
+      if(cabinetFamilyFilter==='standard')document.getElementById('chipStandard')?.classList.add('active');
+      if(cabinetFamilyFilter==='gola')document.getElementById('chipGola')?.classList.add('active');
+      if(cabinetFamilyFilter==='external')document.getElementById('chipExternal')?.classList.add('active');
+      currentFolder=''; updateFolderActive(); renderGrid();
+    }
+
+function renderGrid() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const cat   = document.getElementById('categoryFilter').value;
+      const smart = document.getElementById('collectionFilter')?.value || '';
+      const size  = document.getElementById('sizeFilter').value;
+      const sort  = document.getElementById('sortFilter').value;
+      const grid  = document.getElementById('grid');
+      grid.innerHTML = '';
+      thumbTargets.clear();
+      if (thumbObserver) thumbObserver.disconnect();
+      const list  = (currentMode === 'components') ? components : materials;
+      let filtered = list.filter(item => {
+        const dims = item.dimensions ? Object.values(item.dimensions).join(' ') : '';
+        const haystack = ((item.name||'')+' '+(item.code||'')+' '+(item.manufacturer||'')+' '+(item.category||'')+' '+(item.folder||'')+' '+(item.smart_collection||item.collection||'')+' '+((item.tags||[]).join(' '))+' '+dims).toLowerCase();
+        const matchName = haystack.includes(query);
+        const matchCat  = !cat || item.category === cat;
+        const matchSmart = !smart || (item.smart_collection||item.collection||'') === smart;
+        let matchSize = true;
+        const sizeKB  = item.size_kb;
+        if (size === 'small') matchSize = sizeKB != null && sizeKB < 500;
+        else if (size === 'medium') matchSize = sizeKB != null && sizeKB >= 500 && sizeKB <= 5000;
+        else if (size === 'large') matchSize = sizeKB != null && sizeKB > 5000;
+        const matchFolder = !currentFolder || item.folder === currentFolder;
+        const matchFamily = currentMode !== 'components' || cabinetFamilyFilter === 'all' || familyOf(item) === cabinetFamilyFilter;
+        const matchQuick = quickFilter === 'all' ? true : (quickFilter === 'favorites' ? favorites.has(item.path) : (quickFilter === 'recent' ? recents.includes(item.path) : ((usageCounts[item.path] || 0) > 0)));
+        return matchName && matchCat && matchSmart && matchSize && matchFolder && matchFamily && matchQuick;
+      });
+      filtered.sort((a, b) => {
+        if (quickFilter === 'recent') return recents.indexOf(a.path) - recents.indexOf(b.path);
+        if (sort === 'usage') return (usageCounts[b.path] || 0) - (usageCounts[a.path] || 0) || (a.name || '').localeCompare(b.name || '');
+        if (sort === 'size_desc') return (b.size_kb || 0) - (a.size_kb || 0);
+        if (sort === 'size_asc') return (a.size_kb || 0) - (b.size_kb || 0);
+        return (a.name || '').localeCompare(b.name || '');
+      });
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        if (currentMode === 'materials') card.classList.add('material-card'); else card.classList.add('component-card');
+        card.draggable = currentMode === 'components';
+        card.addEventListener('dblclick', () => { if(currentMode==='components' && window.sketchup && licenseStatus && licenseStatus.valid){ sketchup.load_component(item.path); }});
+        card.addEventListener('dragstart', (ev) => { if(currentMode==='components'){ ev.dataTransfer.setData('text/plain', item.path); ev.dataTransfer.effectAllowed='copy'; card.dataset.dragPath=item.path; } });
+        card.addEventListener('dragend', (ev) => { if(currentMode==='components' && ev.dataTransfer && ev.dataTransfer.dropEffect==='none' && window.sketchup && licenseStatus && licenseStatus.valid){ try{sketchup.load_component(item.path)}catch(e){} } });
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.card.selected').forEach(el => el.classList.remove('selected'));
+          card.classList.add('selected');
+          updatePreview(item);
+          if (!licenseStatus || !licenseStatus.valid) { showAbout(); return; }
+          if (window.sketchup && currentMode === 'materials') {
+            selectMaterial(item, card);
+          }
+        });
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'thumb-wrap ' + (currentMode === 'materials' ? 'material-thumb' : 'component-thumb');
+        if (item.thumbnail && String(item.thumbnail).trim() !== '') {
+          const img = document.createElement('img');
+          img.alt = item.name || '';
+          img.loading = 'lazy';
+          img.src = item.thumbnail;
+          img.onerror = () => { thumbWrap.innerHTML = ''; thumbWrap.appendChild(createThumbFallback(item)); };
+          thumbWrap.appendChild(img);
+        } else if (currentMode === 'components' && isAjVirtual(item)) {
+          const loading = document.createElement('div');
+          loading.className = 'thumb-empty';
+          loading.innerHTML = '<div class="icon">◫</div><div>Preview…</div>';
+          thumbWrap.appendChild(loading);
+          registerThumbTarget(item, thumbWrap);
+        } else {
+          thumbWrap.appendChild(createThumbFallback(item));
+        }
+        card.appendChild(thumbWrap);
+
+        const info = document.createElement('div');
+        info.className = 'info';
+        const nameSpan = document.createElement('div');
+        nameSpan.className = 'name';
+        nameSpan.innerHTML = (currentMode === 'materials' ? ico('material') : ico('component')) + '<span></span>';
+        nameSpan.querySelector('span:last-child').textContent = item.name || '';
+        info.appendChild(nameSpan);
+        if (currentMode === 'materials') {
+          const catSpan = document.createElement('div');
+          catSpan.className = 'category';
+          catSpan.textContent = item.category || '';
+          info.appendChild(catSpan);
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.textContent = [item.code,item.manufacturer,item.smart_collection||item.collection,item.folder,(item.size_kb != null ? item.size_kb+' KB' : '')].filter(Boolean).join(' • ');
+          info.appendChild(meta);
+        }
+
+        if (currentMode === 'components') {
+          const actions = document.createElement('div');
+          actions.className = 'comp-actions';
+          const insertBtn = document.createElement('button');
+          insertBtn.className = 'btn-insert';
+          insertBtn.textContent = 'Insert';
+          insertBtn.addEventListener('click', (ev) => { ev.stopPropagation(); if (!licenseStatus || !licenseStatus.valid) { showAbout(); return; } if (window.sketchup) sketchup.load_component(item.path); });
+          const previewBtn = document.createElement('button');
+          previewBtn.className = 'btn-preview-card';
+          previewBtn.textContent = 'Preview';
+          previewBtn.addEventListener('click', (ev) => { ev.stopPropagation(); document.querySelectorAll('.card.selected').forEach(el => el.classList.remove('selected')); card.classList.add('selected'); updatePreview(item); });
+          const dimsBtn = document.createElement('button');
+          dimsBtn.className = 'btn-dims-card';
+          dimsBtn.title = 'Edito dimensionet para insert-it';
+          dimsBtn.setAttribute('aria-label','Edito dimensionet');
+          dimsBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            document.querySelectorAll('.card.selected').forEach(el => el.classList.remove('selected'));
+            card.classList.add('selected');
+            updatePreview(item);
+            const lab=document.getElementById('componentSizeLab'); if(lab) lab.classList.remove('hidden');
+            const w=document.getElementById('compWidth'); if(w){w.focus();w.select?.();}
+            lab?.scrollIntoView?.({behavior:'smooth',block:'nearest'});
+          });
+          actions.appendChild(insertBtn);
+          actions.appendChild(dimsBtn);
+          actions.appendChild(previewBtn);
+          info.appendChild(actions);
+        }
+
+        if (currentMode === 'materials') {
+          const actions = document.createElement('div');
+          actions.className = 'mat-actions';
+          const row = document.createElement('div');
+          row.className = 'mat-row';
+          const scopeSel = document.createElement('select');
+          scopeSel.className = 'mat-scope';
+          scopeSel.innerHTML = '<option value="instance">Instance</option><option value="definition">Definition</option>';
+          const orientWrap = document.createElement('div');
+          orientWrap.className = 'mat-orient';
+          const btnH = document.createElement('button'); btnH.type='button'; btnH.className='mat-orient-btn active'; btnH.textContent='H';
+          const btnV = document.createElement('button'); btnV.type='button'; btnV.className='mat-orient-btn'; btnV.textContent='V';
+          let currentOrient='horizontal';
+          btnH.addEventListener('click',(ev)=>{ev.stopPropagation();currentOrient='horizontal';btnH.classList.add('active');btnV.classList.remove('active');});
+          btnV.addEventListener('click',(ev)=>{ev.stopPropagation();currentOrient='vertical';btnV.classList.add('active');btnH.classList.remove('active');});
+          const stretchWrap=document.createElement('label'); stretchWrap.className='mat-stretch';
+          const stretchChk=document.createElement('input'); stretchChk.type='checkbox'; stretchChk.checked=true;
+          const stretchTxt=document.createElement('span'); stretchTxt.textContent='Stretch';
+          stretchWrap.appendChild(stretchChk); stretchWrap.appendChild(stretchTxt);
+          orientWrap.appendChild(btnH); orientWrap.appendChild(btnV); orientWrap.appendChild(stretchWrap);
+          row.appendChild(scopeSel); row.appendChild(orientWrap);
+          const applyBtn=document.createElement('button'); applyBtn.className='btn-apply'; applyBtn.textContent='APPLY';
+          applyBtn.addEventListener('click',(ev)=>{ev.stopPropagation(); if (!licenseStatus || !licenseStatus.valid) { showAbout(); return; } materialOrientation=currentOrient; materialMode=stretchChk.checked ? 'stretch' : 'real'; materialScale=1.0; selectedMaterialPath=item.path; syncMaterialControls(); if (window.sketchup) sketchup.apply_material(item.path, scopeSel.value, currentOrient, stretchChk.checked, materialScale, materialMode);});
+          actions.appendChild(row); actions.appendChild(applyBtn); info.appendChild(actions);
+        }
+
+        card.appendChild(info);
+        const usageVal = usageCounts[item.path] || 0;
+        const usage = document.createElement('div'); usage.className='usage'; usage.textContent=usageVal + '×'; card.appendChild(usage);
+        const star = document.createElement('div'); const isFav = favorites.has(item.path); star.className = isFav ? 'star fav' : 'star notfav'; star.textContent = isFav ? '★' : '☆'; star.addEventListener('click',(ev)=>{ev.stopPropagation(); if(window.sketchup){ sketchup.toggle_favorite(item.path); }}); card.appendChild(star);
+        if (currentMode === 'components') { const dragBadge=document.createElement('div'); dragBadge.className='drag-badge'; dragBadge.textContent='Drag'; card.appendChild(dragBadge); }
+        if (currentMode === 'materials') {
+          const paint = document.createElement('div'); paint.className='paint-btn'; paint.textContent='🎨'; paint.title='Paint surfaces'; paint.addEventListener('click',(ev)=>{ev.stopPropagation(); if (!licenseStatus || !licenseStatus.valid) { showAbout(); return; } if(window.sketchup){sketchup.paint_material(item.path);}}); card.appendChild(paint);
+        }
+        grid.appendChild(card);
+      });
+      refreshStats(filtered.length, list.length);
+      if (!previewItem || !filtered.some(x => previewItem && x.path === previewItem.path)) {
+        updatePreview(filtered[0] || null);
+      }
+    }
+
+    /**
+     * Called by Ruby to update favourite state of a single component.
+     * @param {String} path
+     * @param {Boolean} state
+     */
+    function setQuickFilter(mode) {
+      quickFilter = mode || 'all';
+      ['chipAll','chipFav','chipPopular','chipRecent'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+      if (quickFilter === 'favorites') document.getElementById('chipFav')?.classList.add('active');
+      else if (quickFilter === 'popular') document.getElementById('chipPopular')?.classList.add('active');
+      else if (quickFilter === 'recent') document.getElementById('chipRecent')?.classList.add('active');
+      else document.getElementById('chipAll')?.classList.add('active');
+      renderGrid();
+    }
+
+    function setSmartCollection(name) {
+      const sel = document.getElementById('collectionFilter');
+      if (!sel) return;
+      sel.value = name || '';
+      quickFilter = 'all';
+      ['chipAll','chipFav','chipPopular','chipRecent'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+      document.getElementById('chipAll')?.classList.add('active');
+      renderGrid();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar')?.classList.toggle('collapsed');
+    }
+
+    function updateFavoriteState(path, state) {
+      if (state) {
+        favorites.add(path);
+      } else {
+        favorites.delete(path);
+      }
+      renderGrid();
+    }
+
+    /**
+     * Show the About dialog.  Displays a description of the plugin,
+     * credits and current license status.  You can extend this to use
+     * a custom modal instead of alert() for a nicer UI.
+     */
+    function updateAboutContent() {
+      // Description text
+      const desc = 'Ky plugin ju lejon të kërkoni, filtroni dhe futni komponentë dhe materiale 3D nga bibliotekat tuaja lokale.';
+      document.getElementById('aboutDescription').textContent = desc;
+      // License info
+      const infoDiv = document.getElementById('licenseInfo');
+      const pcId = document.getElementById('licensePcId');
+      const activation = document.getElementById('licenseActivation');
+      if (pcId) pcId.textContent = (licenseStatus && licenseStatus.pc_id) ? licenseStatus.pc_id : 'PC ID...';
+      if (infoDiv) {
+        if (licenseStatus && licenseStatus.valid) {
+          const expiry = licenseStatus.expiry ? new Date(licenseStatus.expiry).toLocaleString() : 'Pa skadim';
+          const remaining = Number.isFinite(Number(licenseStatus.remaining)) ? (' • '+licenseStatus.remaining+' ditë') : '';
+          const source = licenseStatus.remote ? 'Google Drive / PC ID' : 'Kod lokal i nënshkruar';
+          infoDiv.innerHTML = '<b>Licenca AKTIVE:</b> '+(licenseStatus.type||'-')+'<br>Skadimi: '+expiry+remaining+'<br>Burimi: '+source+
+            (licenseStatus.customer ? '<br>Klienti: '+licenseStatus.customer : '');
+          if (activation) activation.classList.add('hidden');
+        } else {
+          infoDiv.innerHTML = '<b>Licenca JO AKTIVE.</b><br>' + ((licenseStatus && licenseStatus.error) || 'Kontrollo PC ID-në ose aktivizo me kod.');
+          if (activation) activation.classList.remove('hidden');
+        }
+      }
+
+      // Footer with author info
+      const footer = document.getElementById('aboutFooter');
+      if (footer) {
+        footer.innerHTML = '<strong>Punuar nga:</strong> Armend Jetishi – Ferizaj, Kosovë (2025)<br/>' +
+                           '<strong>Mbështetje teknike:</strong> Tel: +383 48 222 271 – Email: armend.jetishi1@gmail.com';
+      }
+
+    }
+
+    function showAbout() {
+      updateAboutContent();
+      document.getElementById('aboutModal').classList.remove('hidden');
+    }
+
+    function hideAbout() {
+      document.getElementById('aboutModal').classList.add('hidden');
+    }
+
+    // Attach event listeners to filter inputs
+    
+    const folderSearchInput = document.getElementById('folderSearchInput');
+    if (folderSearchInput) {
+      folderSearchInput.addEventListener('input', () => {
+        folderFilterState.query = folderSearchInput.value.toLowerCase();
+        populateFolderList();
+      });
+    }
+
+    document.getElementById('chipAll').innerHTML = ico('search') + 'Të gjitha';
+    document.getElementById('chipStandard').innerHTML = ico('component') + 'Korpuse STANDARD';
+    document.getElementById('chipGola').innerHTML = ico('component') + 'Korpuse GOLA';
+    document.getElementById('chipExternal').innerHTML = ico('component') + 'Komponenta tjera';
+    document.getElementById('chipFav').innerHTML = ico('star') + 'Favorite';
+    document.getElementById('chipPopular').innerHTML = ico('component') + 'Më të përdorurat';
+    document.getElementById('chipRecent').innerHTML = ico('clock') + 'Të fundit';
+    document.getElementById('replaceSelectedBtn').innerHTML = ico('replace') + 'Replace Selected';
+    document.getElementById('saveSelectedBtn').innerHTML = ico('save') + 'Ruaj në Library';
+    document.getElementById('makeUniqueBtn').innerHTML = ico('edit') + 'Make Unique';
+    document.getElementById('duplicateSelectedBtn').innerHTML = ico('copy') + 'Dupliko +100mm';
+    document.getElementById('rotateSelectedBtn').innerHTML = ico('rotate') + 'Rrotullo Z 90°';
+    document.getElementById('floorSelectedBtn').innerHTML = ico('floor') + 'Vendos Z=0';
+
+    document.getElementById('searchInput').addEventListener('input', renderGrid);
+    document.getElementById('collectionFilter')?.addEventListener('change', renderGrid);
+    document.getElementById('categoryFilter').addEventListener('change', renderGrid);
+    document.getElementById('sizeFilter').addEventListener('change', renderGrid);
+    document.getElementById('sortFilter').addEventListener('change', renderGrid);
+    document.getElementById('densityFilter').addEventListener('change', () => { densityMode = document.getElementById('densityFilter').value || 'comfortable'; document.documentElement.setAttribute('data-density', densityMode); persistUiPrefs(); renderGrid(); });
+    document.getElementById('chipAll').addEventListener('click', () => { setQuickFilter('all'); setCabinetFamilyFilter('all'); });
+    document.getElementById('chipStandard').addEventListener('click', () => setCabinetFamilyFilter('standard'));
+    document.getElementById('chipGola').addEventListener('click', () => setCabinetFamilyFilter('gola'));
+    document.getElementById('chipExternal').addEventListener('click', () => setCabinetFamilyFilter('external'));
+    document.getElementById('chipFav').addEventListener('click', () => setQuickFilter('favorites'));
+    document.getElementById('chipPopular').addEventListener('click', () => setQuickFilter('popular'));
+    document.getElementById('chipRecent').addEventListener('click', () => setQuickFilter('recent'));
+    document.getElementById('toggleSidebarBtn').addEventListener('click', toggleSidebar);
+    document.getElementById('focusSearchBtn').addEventListener('click', () => document.getElementById('searchInput').focus());
+    document.getElementById('refreshBtnHero').addEventListener('click', () => document.getElementById('refreshBtn').click());
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      if (window.sketchup) {
+        sketchup.refresh(currentMode);
+      }
+    });
+    document.getElementById('addComponentFolderBtn').addEventListener('click', () => { if(window.sketchup && typeof sketchup.add_component_folder==='function') sketchup.add_component_folder(); });
+    document.getElementById('rescanComponentFoldersBtn').addEventListener('click', () => { if(window.sketchup && typeof sketchup.rescan_component_folders==='function') sketchup.rescan_component_folders(); });
+    document.getElementById('addMaterialFolderBtn').addEventListener('click', () => { if(window.sketchup && typeof sketchup.add_material_folder==='function') sketchup.add_material_folder(); });
+    document.getElementById('rescanMaterialFoldersBtn').addEventListener('click', () => { if(window.sketchup && typeof sketchup.rescan_material_folders==='function') sketchup.rescan_material_folders(); });
+    document.getElementById('aboutBtn').addEventListener('click', showAbout);
+    document.getElementById('previewPrimaryBtn').addEventListener('click', () => {
+      if (!previewItem || !window.sketchup) return;
+      if (!licenseStatus || !licenseStatus.valid) { showAbout(); return; }
+      if (currentMode === 'materials') {
+        selectedMaterialPath = previewItem.path;
+        applyCurrentMaterialSettings();
+      } else {
+        sketchup.load_component(previewItem.path);
+      }
+    });
+    document.getElementById('previewFavoriteBtn').addEventListener('click', () => {
+      if (!previewItem || !window.sketchup) return;
+      sketchup.toggle_favorite(previewItem.path);
+    });
+    document.getElementById('compInsertScaled').addEventListener('click', () => {
+      if (!previewItem || currentMode !== 'components' || !window.sketchup) return;
+      const w = document.getElementById('compWidth')?.value || '';
+      const d = document.getElementById('compDepth')?.value || '';
+      const h = document.getElementById('compHeight')?.value || '';
+      sketchup.insert_scaled_component(previewItem.path, w, d, h);
+    });
+    document.getElementById('compReadSelected').addEventListener('click', () => {
+      if (!window.sketchup || typeof sketchup.read_selected_component_dims !== 'function') return;
+      sketchup.read_selected_component_dims();
+    });
+    document.getElementById('compApplySelected').addEventListener('click', () => {
+      if (!window.sketchup || typeof sketchup.apply_component_dims_to_selected !== 'function') return;
+      const w = document.getElementById('compWidth')?.value || '';
+      const d = document.getElementById('compDepth')?.value || '';
+      const h = document.getElementById('compHeight')?.value || '';
+      sketchup.apply_component_dims_to_selected(w, d, h);
+    });
+    document.getElementById('openAjEditorBtn').addEventListener('click',()=>{ if(window.sketchup && typeof sketchup.open_aj_cabinet_editor === 'function') sketchup.open_aj_cabinet_editor(); });
+    document.getElementById('openSmartEditorBtn').addEventListener('click',()=>{ if(window.sketchup && typeof sketchup.open_smart_component_editor === 'function') sketchup.open_smart_component_editor(); });
+    document.getElementById('replaceSelectedBtn').addEventListener('click',()=>{ if(previewItem && window.sketchup) sketchup.replace_selected_component(previewItem.path); });
+    document.getElementById('saveSelectedBtn').addEventListener('click',()=>{ if(window.sketchup) sketchup.save_selected_component(); });
+    document.getElementById('makeUniqueBtn').addEventListener('click',()=>{ if(window.sketchup) sketchup.selection_action('make_unique',''); });
+    document.getElementById('duplicateSelectedBtn').addEventListener('click',()=>{ if(window.sketchup) sketchup.selection_action('duplicate',''); });
+    document.getElementById('rotateSelectedBtn').addEventListener('click',()=>{ if(window.sketchup) sketchup.selection_action('rotate_z_90',''); });
+    document.getElementById('floorSelectedBtn').addEventListener('click',()=>{ if(window.sketchup) sketchup.selection_action('floor_z0',''); });
+    document.getElementById('renameSelectedBtn').addEventListener('click',()=>{ if(window.sketchup){ const n=document.getElementById('selectedCompName')?.value||''; sketchup.selection_action('rename',n); } });
+    document.getElementById('applyMatBtn').addEventListener('click', () => {
+      // License check
+      if (!licenseStatus || !licenseStatus.valid) {
+        showAbout();
+        return;
+      }
+      if (!selectedMaterialPath) return;
+      if (window.sketchup) {
+        // Default: horizontal + stretch
+        applyCurrentMaterialSettings();
+      }
+    });
+
+    // Texture fit/rotate buttons were removed in v14. Texture is auto-fitted
+    // when applying a material.
+    document.getElementById('tabComponents').addEventListener('click', () => { if (!window.ACF_STANDALONE_MODE) setMode('components'); });
+    document.getElementById('tabMaterials').addEventListener('click', () => { if (!window.ACF_STANDALONE_MODE) setMode('materials'); });
+    document.getElementById('themeSelect').addEventListener('change', () => {
+      const value = document.getElementById('themeSelect').value;
+      if (value === 'default') {
+        document.documentElement.setAttribute('data-theme', 'default');
+      } else {
+        document.documentElement.setAttribute('data-theme', value);
+      }
+      persistUiPrefs();
+    });
+
+        document.getElementById('previewZoomIn').addEventListener('click',()=>{ previewZoom=Math.min(2.5, previewZoom+0.1); applyPreviewZoom(); });
+    document.getElementById('previewZoomOut').addEventListener('click',()=>{ previewZoom=Math.max(0.5, previewZoom-0.1); applyPreviewZoom(); });
+    document.getElementById('matOrientH').addEventListener('click',()=>{ materialOrientation='horizontal'; syncMaterialControls(); applyCurrentMaterialSettings(); });
+    document.getElementById('matOrientV').addEventListener('click',()=>{ materialOrientation='vertical'; syncMaterialControls(); applyCurrentMaterialSettings(); });
+    document.getElementById('matModeStretch').addEventListener('click',()=>{ materialMode='stretch'; syncMaterialControls(); applyCurrentMaterialSettings(); });
+    document.getElementById('matModeReal').addEventListener('click',()=>{ materialMode='real'; syncMaterialControls(); applyCurrentMaterialSettings(); });
+    document.getElementById('matScaleMinus').addEventListener('click',()=>{ materialScale=Math.max(0.25, +(materialScale-0.05).toFixed(2)); syncMaterialControls(); applyCurrentMaterialSettings(); });
+    document.getElementById('matScalePlus').addEventListener('click',()=>{ materialScale=Math.min(3.0, +(materialScale+0.05).toFixed(2)); syncMaterialControls(); applyCurrentMaterialSettings(); });
+    document.getElementById('matScaleRange').addEventListener('input',()=>{ materialScale=(document.getElementById('matScaleRange').valueAsNumber||100)/100; syncMaterialControls(); });
+    document.getElementById('matScaleRange').addEventListener('change',()=>{ applyCurrentMaterialSettings(); });
+    [['matPreset50',0.50],['matPreset75',0.75],['matPreset100',1.00],['matPreset112',1.12],['matPreset150',1.50],['matPreset200',2.00],['matPreset250',2.50],['matPreset300',3.00]].forEach(([id,val])=>{ const el=document.getElementById(id); if(el){ el.addEventListener('click',()=>{ materialScale=val; syncMaterialControls(); applyCurrentMaterialSettings(); }); } });
+    document.getElementById('matApplyLive').addEventListener('click',()=>{ applyCurrentMaterialSettings(); });
+    document.getElementById('matPaintTool').addEventListener('click',()=>{ if(selectedMaterialPath && window.sketchup){ sketchup.paint_material(selectedMaterialPath); } });
+    document.getElementById('preview3dBtn')?.addEventListener('click',()=>{if(previewItem&&currentMode==='components'&&window.sketchup)sketchup.preview_component_3d(previewItem.path)});
+    document.getElementById('cancel3dBtn')?.addEventListener('click',()=>{if(window.sketchup)sketchup.cancel_component_preview_3d()});
+    document.getElementById('saveMatMeta')?.addEventListener('click',()=>{if(!previewItem||currentMode!=='materials'||!window.sketchup)return;const payload={code:document.getElementById('matCode').value,manufacturer:document.getElementById('matManufacturer').value,collection:document.getElementById('matCollection').value,price:Number(document.getElementById('matPrice').value)||0,tags:document.getElementById('matTags').value.split(',').map(x=>x.trim()).filter(Boolean)};sketchup.save_material_metadata(previewItem.path,JSON.stringify(payload))});
+    document.getElementById('previewPane').addEventListener('dragover',(ev)=>{ if(currentMode==='components'){ ev.preventDefault(); ev.dataTransfer.dropEffect='copy'; } });
+    document.getElementById('previewPane').addEventListener('drop',(ev)=>{ if(currentMode==='components'){ ev.preventDefault(); const path=ev.dataTransfer.getData('text/plain'); if(path && window.sketchup){ sketchup.load_component(path); } } });
+
+    // Expose callback functions for Ruby
+
+    window.SketchUp = {
+      setComponentList: setComponentList,
+      setMaterialList: setMaterialList,
+      beginBulkLoad: beginBulkLoad,
+      endBulkLoad: endBulkLoad,
+      appendComponentList: appendComponentList,
+      appendMaterialList: appendMaterialList,
+      updateFavoriteState: updateFavoriteState,
+      setUsageCounts: setUsageCounts,
+      setRecentList: setRecentList,
+      updateUsage: updateUsage,
+      paint_material: function(path) {
+        if (window.sketchup) {
+          sketchup.paint_material(path);
+        }
+      },
+      setLicenseStatus: setLicenseStatus,
+      licenseActivationResult: licenseActivationResult,
+      setUiPrefs: setUiPrefs,
+      configureStandaloneMode: configureStandaloneMode,
+      setComponentLibraryRoots: setComponentLibraryRoots,
+      componentFolderMessage: componentFolderMessage,
+      setMaterialLibraryRoots: setMaterialLibraryRoots,
+      materialFolderMessage: materialFolderMessage,
+      setQuickFilter: setQuickFilter,
+      setSmartCollection: setSmartCollection,
+      materialMetadataSaved: function(data){ const hint=document.getElementById('previewHint'); if(hint) hint.textContent=(data&&data.ok)?'Metadata e materialit u ruajt.':'Gabim: '+((data&&data.message)||'i panjohur'); },
+      fillComponentDims: function(data) {
+        const w = document.getElementById('compWidth');
+        const d = document.getElementById('compDepth');
+        const h = document.getElementById('compHeight');
+        const hint = document.getElementById('componentSizeHint');
+        if (w && data && data.width !== undefined) w.value = data.width;
+        if (d && data && data.depth !== undefined) d.value = data.depth;
+        if (h && data && data.height !== undefined) h.value = data.height;
+        const n = document.getElementById('selectedCompName'); if (n && data && data.name !== undefined) n.value = data.name || '';
+        if (hint && data && data.note !== undefined) hint.textContent = data.note || '';
+      },
+      componentDimsApplied: function(data) {
+        const hint = document.getElementById('componentSizeHint');
+        if (hint && data && data.note !== undefined) hint.textContent = data.note || '';
+      },
+      componentThumbnailReady: componentThumbnailReady,
+      selectionActionResult: function(data) {
+        const hint = document.getElementById('componentSizeHint');
+        if (hint && data && data.note !== undefined) hint.textContent = data.note || '';
+        if (window.sketchup && typeof sketchup.read_selected_component_dims === 'function') {
+          try { sketchup.read_selected_component_dims(); } catch(e) {}
+        }
+      }
+    };
+
+    // Notify the backend that the dialog is ready to receive data.
+    // IMPORTANT: HtmlDialog can load from cache so fast that DOMContentLoaded
+    // may already have fired before this listener is attached. To avoid a
+    // "second open shows nothing" state, we run init immediately when the
+    // document is already ready.
+    function acf_boot() {
+      if (window.__acf_booted) return;
+      window.__acf_booted = true;
+
+      // Language selector
+      try {
+        const langSel = document.getElementById('langSelect');
+        if (langSel && !langSel.__acf_bound) {
+          langSel.__acf_bound = true;
+          langSel.addEventListener('change', () => {
+            setLanguage(langSel.value);
+            persistUiPrefs();
+          });
+        }
+      } catch (e) {}
+
+      if (window.sketchup) {
+        try { sketchup.ready(); } catch (e) {}
+        // Request license status after initialization (requires Ruby callback)
+        try {
+          if (typeof sketchup.get_license_status === 'function') {
+            sketchup.get_license_status();
+          }
+        } catch (e) {}
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', acf_boot);
+    } else {
+      acf_boot();
+    }
+
+    // Modal event handlers for About dialog
+    document.getElementById('closeModal').addEventListener('click', hideAbout);
+    document.getElementById('closeBtn').addEventListener('click', hideAbout);
+    document.getElementById('copyPcIdBtn').addEventListener('click', () => {
+      const value = document.getElementById('licensePcId').textContent || '';
+      if (navigator.clipboard) navigator.clipboard.writeText(value);
+    });
+    document.getElementById('refreshLicenseBtn').addEventListener('click', () => {
+      if (window.sketchup && typeof sketchup.refresh_license_status === 'function') sketchup.refresh_license_status();
+    });
+
+    document.getElementById('activateLicenseBtn').addEventListener('click', () => {
+      const code = document.getElementById('licenseInput').value.trim();
+      if (!code) return;
+      try {
+        if (typeof sketchup !== 'undefined' && typeof sketchup.activate_license === 'function') {
+          sketchup.activate_license(code);
+        } else if (window.sketchup && typeof window.sketchup.activate_license === 'function') {
+          window.sketchup.activate_license(code);
+        } else {
+          alert('Callback i licencës nuk u gjet në SketchUp.');
+        }
+      } catch (e) {
+        alert('Gabim gjatë aktivizimit të licencës: ' + e);
+      }
+    });
+ 
+    // --- Language (sq/en) ---------------------------------------------------
+    const FOLDER_ALIASES = {
+      sq: {},
+      en: {
+        'DOLLAPA ME DYER ME XHAM':'GLASS DOOR CABINETS',
+        'DORZA PER MOBILE':'FURNITURE HANDLES',
+        'FIOKA PER MBREND DOLLAPEVE':'INNER CABINET DRAWERS',
+        'FRIGORIFER TË JASHTËM':'EXTERNAL FRIDGE',
+        'FURRA+MIKROVEL':'OVEN+MICROWAVE',
+        'KACA FRIGO PA DORZA':'HANDLELESS FRIDGE UNITS'
+      }
+    };
+
+    const I18N = {
+      sq: {
+        folders: "Dosjet",
+        search_components: "Kërko komponentë...",
+        search_materials: "Kërko materiale...",
+        all_categories: "Të gjitha kategoritë",
+        mode_components: "Komponentë",
+        mode_materials: "Materiale",
+        apply_material: "APPLY MATERIAL",
+        sizes_all: "Të gjitha madhësitë",
+        sizes_small: "Të vogla (<500KB)",
+        sizes_medium: "Mesatare (500KB–5MB)",
+        sizes_large: "Të mëdha (>5MB)",
+        refresh: "Përditëso",
+        info: "ℹ️ Info",
+        language: "Gjuha",
+        plugin_desc: "Armend Library Studio PRO 2 është browser profesional për komponenta dhe materiale në SketchUp. Shërben për kërkim të shpejtë, preview të madh, insert të komponentëve, aplikim materialesh me scale/orientim dhe kontroll më praktik për mobilieri. Krijuar nga Armend Jetishi.",
+        dim_title: "Dimensione komponenti",
+        width: "Gjerësia",
+        depth: "Thellësia",
+        height: "Lartësia",
+        insert_scaled: "Insert me dimensione",
+        dim_hint: "Vendos dimensionet që dëshiron dhe kliko insert."
+      },
+      en: {
+        folders: "Folders",
+        search_components: "Search components...",
+        search_materials: "Search materials...",
+        all_categories: "All categories",
+        mode_components: "Components",
+        mode_materials: "Materials",
+        apply_material: "APPLY MATERIAL",
+        sizes_all: "All sizes",
+        sizes_small: "Small (<500KB)",
+        sizes_medium: "Medium (500KB–5MB)",
+        sizes_large: "Large (>5MB)",
+        refresh: "Refresh",
+        info: "ℹ️ Info",
+        language: "Language",
+        plugin_desc: "Armend Library Studio PRO 2 is a professional SketchUp browser for components and materials. It provides fast search, large preview, component insert, material application with scale and orientation controls, and practical furniture workflow tools. Created by Armend Jetishi.",
+        dim_title: "Component dimensions",
+        width: "Width",
+        depth: "Depth",
+        height: "Height",
+        insert_scaled: "Insert with dimensions",
+        dim_hint: "Enter the target dimensions and click insert."
+      }
+    };
+
+    function translateFolderName(name, lang) {
+      if (!name) return name;
+      const map = (FOLDER_ALIASES[lang] || {});
+      if (map[name]) return map[name];
+      const dictSqToEn = {
+        'DOLLAPA':'CABINETS','DOLLAP':'CABINET','ME':'WITH','DYER':'DOORS','XHAM':'GLASS','DORZA':'HANDLES','PER':'FOR',
+        'MOBILE':'FURNITURE','FIOKA':'DRAWERS','MBREND':'INNER','FRIGORIFER':'FRIDGE','JASHTËM':'EXTERNAL','JASHTEM':'EXTERNAL',
+        'FURRA':'OVEN','MIKROVEL':'MICROWAVE','KACA':'TALL UNIT','FRIGO':'FRIDGE','PA':'WITHOUT','NALT':'TALL','POSHT':'BASE',
+        'KLASIKE':'CLASSIC','DORZ':'HANDLE','STANDARD':'STANDARD','THJESHT':'SIMPLE','KOMPAKT':'COMPACT','FRONT':'FRONT'
+      };
+      const dictEnToSq = Object.fromEntries(Object.entries(dictSqToEn).map(([k,v])=>[v,k]));
+      const dict = lang === 'en' ? dictSqToEn : dictEnToSq;
+      return String(name).split(/(\s+|_|-)/).map(part => {
+        const key = part.toUpperCase();
+        return dict[key] || map[part] || part;
+      }).join('');
+    }
+
+    function applyTranslatedFolderLabels(lang) {
+      document.querySelectorAll('#folderList .folder-name').forEach(el => {
+        const raw = el.getAttribute('data-raw-name') || el.textContent;
+        el.setAttribute('data-raw-name', raw);
+        el.textContent = translateFolderName(raw, lang);
+      });
+    }
+
+    function setLanguage(lang) {
+      const L = I18N[lang] || I18N.sq;
+      try { localStorage.setItem("acf_lang", lang); } catch(e) {}
+      const folderHeader = document.getElementById("folderHeader");
+      if (folderHeader) folderHeader.textContent = L.folders;
+
+      const searchInput = document.getElementById("searchInput");
+      if (searchInput) {
+        searchInput.placeholder = (currentMode === "materials") ? L.search_materials : L.search_components;
+      }
+
+      const cat = document.getElementById("categoryFilter");
+      if (cat && cat.options && cat.options.length > 0) cat.options[0].text = L.all_categories;
+
+      const tabC = document.getElementById('tabComponents');
+      const tabM = document.getElementById('tabMaterials');
+      if (tabC) tabC.textContent = L.mode_components;
+      if (tabM) tabM.textContent = L.mode_materials;
+
+      const applyBtn = document.getElementById("applyMatBtn");
+      if (applyBtn) applyBtn.textContent = L.apply_material;
+
+      const size = document.getElementById("sizeFilter");
+      if (size && size.options && size.options.length >= 4) {
+        size.options[0].text = L.sizes_all;
+        size.options[1].text = L.sizes_small;
+        size.options[2].text = L.sizes_medium;
+        size.options[3].text = L.sizes_large;
+      }
+
+      const refreshBtn = document.getElementById("refreshBtn");
+      if (refreshBtn) refreshBtn.textContent = L.refresh;
+
+      const infoBtn = document.getElementById("aboutBtn");
+      if (infoBtn) infoBtn.textContent = L.info;
+
+      const langSelect = document.getElementById("langSelect");
+      if (langSelect) {
+        langSelect.value = lang;
+        langSelect.title = L.language;
+      }
+      const desc = document.getElementById('aboutDescription'); if (desc) desc.textContent = L.plugin_desc;
+      const cst = document.getElementById('componentSizeTitle'); if (cst) cst.textContent = L.dim_title;
+      const cw = document.getElementById('compWidth'); if (cw) cw.placeholder = L.width;
+      const cd = document.getElementById('compDepth'); if (cd) cd.placeholder = L.depth;
+      const ch = document.getElementById('compHeight'); if (ch) ch.placeholder = L.height;
+      const ci = document.getElementById('compInsertScaled'); if (ci) ci.textContent = L.insert_scaled;
+      const cr = document.getElementById('compReadSelected'); if (cr) cr.textContent = L.read_selection || 'Lexo selektimin';
+      const ca = document.getElementById('compApplySelected'); if (ca) ca.textContent = L.apply_selection || 'Apliko te selektimi';
+      const cih = document.getElementById('componentSizeHint'); if (cih) cih.textContent = L.dim_hint;
+      const ptitle=document.querySelector('.preview-title'); if(ptitle) ptitle.textContent = (lang==='en'?'Studio Preview':'Studio Preview');
+      const pfb=document.querySelector('.preview-chip strong#previewMode'); if(pfb && !previewItem){ pfb.textContent = lang==='en'?'Components':'Komponentë'; }
+      const p1=document.getElementById('previewPrimaryBtn'); if(p1) p1.textContent = currentMode==='materials' ? (lang==='en'?'Apply material':'Apliko materialin') : (lang==='en'?'Insert component':'Fut komponentin');
+      const p2=document.getElementById('previewFavoriteBtn'); if(p2) p2.textContent = lang==='en'?'★ Favorite':'★ Favorite';
+      const lh=document.querySelector('#materialLiveLab strong'); if(lh) lh.textContent = lang==='en'?'Live Material Lab':'Live Material Lab';
+      const mh=document.getElementById('matOrientH'); if(mh) mh.textContent = lang==='en'?'Horizontal':'Horizontal';
+      const mv=document.getElementById('matOrientV'); if(mv) mv.textContent = lang==='en'?'Vertical':'Vertical';
+      const ms=document.getElementById('matModeStretch'); if(ms) ms.textContent = lang==='en'?'Stretch':'Stretch';
+      const mr=document.getElementById('matModeReal'); if(mr) mr.textContent = lang==='en'?'Real Scale':'Real Scale';
+      const ma=document.getElementById('matApplyLive'); if(ma) ma.textContent = lang==='en'?'Apply changes':'Apliko ndryshimet';
+      const mp=document.getElementById('matPaintTool'); if(mp) mp.textContent = lang==='en'?'Paint Tool':'Paint Tool';
+      const ht=document.getElementById('toolbarHint'); if(ht) ht.textContent = lang==='en' ? 'Tip: use / for instant search and Cards S/M/L for a clearer view.' : 'Tip: shtyp / për kërkim të menjëhershëm dhe përdor Cards S/M/L për pamje më të qartë.';
+      const heroSub = document.getElementById('heroSub'); if(heroSub) heroSub.textContent = lang==='en' ? 'Elegant and functional version on a stable base: large preview, clear controls, and more professional navigation for components and materials.' : 'Menaxher profesional i bibliotekës: kërkim inteligjent, Recent/Favorites, preview i madh, Replace, Save to Library dhe editor i komponentës në një vend.';
+      applyTranslatedFolderLabels(lang);
+      renderGrid();
+    }
+
+ </script>
+
+<script id="aj-design-system-js-v110">
+(function(){
+  if(window.__AJ_DESIGN_SYSTEM_V110__) return; window.__AJ_DESIGN_SYSTEM_V110__=true;
+  const MARQUEE='AJ STUDIO PRO v1.1.1 • Krijuar nga Armend Jetishi • Ferizaj, Kosovë • +38348222271 • armend.jetishi1@gmail.com';
+  function cleanLabel(el){
+    if(!el) return 'Veprim';
+    let s=(el.getAttribute?.('aria-label')||el.getAttribute?.('title')||el.innerText||el.value||el.id||'Veprim').toString().replace(/\s+/g,' ').trim();
+    return s.length>88?s.slice(0,85)+'…':s;
+  }
+  function mount(){
+    if(!document.body||document.getElementById('ajds-activity-footer')) return;
+    const f=document.createElement('div');f.id='ajds-activity-footer';f.innerHTML='<div id="ajds-rgb-line"></div><div id="ajds-footer-idle"><span id="ajds-marquee"></span></div><div id="ajds-footer-busy"><span id="ajds-busy-dot"></span><span id="ajds-busy-label">Aktivitet</span><span id="ajds-busy-wave"></span></div>';
+    document.body.appendChild(f); const m=document.getElementById('ajds-marquee'); if(m)m.textContent=MARQUEE;
+  }
+  let timer=null;
+  function activity(label,ms){
+    mount(); if(!document.body) return; document.body.classList.add('ajds-busy');
+    const el=document.getElementById('ajds-busy-label'); if(el) el.textContent=label||'Duke punuar…';
+    clearTimeout(timer); timer=setTimeout(()=>{document.body?.classList.remove('ajds-busy')}, Math.max(650,ms||1100));
+  }
+  window.AJDesignSystem={activity:activity,idle:()=>document.body?.classList.remove('ajds-busy')};
+  const clickSel='button,.btn,.mini-btn,.chip-btn,.seg-btn,[role="button"],a[data-action],input[type="button"],input[type="submit"]';
+  document.addEventListener('click',e=>{const el=e.target?.closest?.(clickSel);if(el&&!el.disabled)activity(cleanLabel(el),1150)},true);
+  document.addEventListener('dblclick',e=>{const el=e.target?.closest?.('.card,.component-card,[data-action]');if(el)activity('Duke hapur • '+cleanLabel(el),1250)},true);
+  document.addEventListener('change',e=>{const el=e.target;if(el&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))activity('Duke aplikuar • '+cleanLabel(el),800)},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+AJ STUDIO PRO v1.8.3 — CORNER LIBRARY REAL FIX
+
+- Component Finder: 4 modele KËND MURI L (650/700, majtas/djathtas).
+- Component Finder: 4 modele KËND MURI I VERBËR (800/900, majtas/djathtas).
+- Modeli SKP i përdoruesit për korpusin e poshtëm blind-corner me lajsnë lidhëse është futur fizikisht në RBZ.
+- SKP master shfaqet si komponent real dhe vendoset pa konvertim në template tjetër.
+- Thumbnail fizik gjenerohet lazy për masterët SKP të integruar.
+- Modelet e murit janë të editueshme nga Corner Cabinet Editor PRO.

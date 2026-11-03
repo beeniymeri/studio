@@ -1,0 +1,9 @@
+AJ STUDIO PRO v1.8.30 — Garderoba PRO Dimension Labels + PDF View Report
+
+- CAD zone labels now show width (W), height (H), and depth (D) in millimetres.
+- Active-zone header also displays W × H × D.
+- Added “RUAJ PAMJEN PDF” action to open a printable report containing the current CAD SVG view, cabinet envelope dimensions, a zone dimension table (X/Z/W/H/D), and a CAD element table.
+- In the report window, use “Printo / Ruaj si PDF” and choose “Save as PDF” in the system print dialog.
+- Existing zone editing and model apply flow retained.
+
+Validation note: Ruby syntax, embedded JavaScript syntax, and archive integrity are checked. Runtime behavior must still be verified in SketchUp; PDF creation uses the HTML print dialog rather than a direct binary PDF writer.

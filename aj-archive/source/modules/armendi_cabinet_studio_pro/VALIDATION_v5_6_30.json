@@ -1,0 +1,35 @@
+{
+  "version": "5.6.30",
+  "fix": "INDUSTRIAL_TOP_BOTTOM_PARENT_BOUNDS_ONE_EDGE",
+  "math_regression": {
+    "checks": 1024,
+    "failures": 0,
+    "thickness_mm": [
+      16,
+      18,
+      19,
+      22
+    ],
+    "heights_mm": [
+      576,
+      720,
+      900,
+      2100
+    ],
+    "widths_mm": [
+      300,
+      450,
+      600,
+      900
+    ]
+  },
+  "static_validation": {
+    "ruby_files": 26,
+    "ruby_syntax_errors": 0,
+    "json_files": 8116,
+    "json_parse_errors": 0,
+    "javascript_blocks": 13,
+    "javascript_syntax_errors": 0
+  },
+  "runtime_note": "SketchUp runtime is not available in this environment; parent-bounds transformation behavior must be verified in SketchUp."
+}

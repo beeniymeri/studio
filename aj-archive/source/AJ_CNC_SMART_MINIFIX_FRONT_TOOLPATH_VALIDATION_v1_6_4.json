@@ -1,0 +1,111 @@
+{
+  "build": "1.6.4",
+  "checks": [
+    {
+      "name": "Ruby syntax all source files",
+      "pass": true,
+      "detail": "57 files; bad=0"
+    },
+    {
+      "name": "JavaScript syntax all inline blocks",
+      "pass": true,
+      "detail": "54 blocks; bad=0"
+    },
+    {
+      "name": "Build marker 1.6.4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Frozen operation registry extended safely",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Smart Minifix callback wired",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Three linked Minifix roles",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Connector recipe library",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Geometry AUTO edge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Front model metadata bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Manual front model selector",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Front toolpath operations",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "2D PATH preview",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3D PATH live simulation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "PATH DXF export",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Pocket generic ISO blocked safely",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Front model catalog detected",
+      "pass": true,
+      "detail": "201 models"
+    },
+    {
+      "name": "Functional change scope",
+      "pass": true,
+      "detail": "2 CNC functional files changed from v1.6.3"
+    },
+    {
+      "name": "CAM import test package integrity",
+      "pass": true,
+      "detail": "8 files"
+    }
+  ],
+  "passed": 18,
+  "total": 18,
+  "ruby_files": 57,
+  "js_blocks": 54,
+  "front_models": 201,
+  "connector_recipes": 5,
+  "machine_profiles": 96,
+  "cam_programs": 16,
+  "tools": 42,
+  "operation_types": 42,
+  "limitations": [
+    "SketchUp runtime was not available in this container; HtmlDialog callbacks and entity transforms require in-app verification.",
+    "No physical CNC test was performed.",
+    "Native proprietary postprocessors remain blocked until machine/CAM samples are verified.",
+    "FRONT_POCKET exports boundary geometry but generic ISO intentionally does not invent pocket-clearing strategy."
+  ]
+}

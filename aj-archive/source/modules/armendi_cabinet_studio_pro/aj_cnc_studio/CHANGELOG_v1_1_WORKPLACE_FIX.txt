@@ -1,0 +1,17 @@
+AJ CNC MACHINING STUDIO PRO — v1.1 Workplace Resolver Fix
+AJ STUDIO PRO package: 1.5.5
+
+FIXED
+- CNC editor no longer depends only on legacy model_cabinet_instances / Cut List to discover cabinets.
+- Added direct SketchUp Workplace resolver for AJ ComponentInstances, older AJ definitions, nested cabinets and group-based cabinet containers.
+- Added geometry fallback: real AJ part entities are listed even when the production-template resolver returns no rows.
+- Parts are now presented as KORPUS -> PJESË hierarchy in the CNC editor.
+- Part identity, AJ-CNC-IR metadata and barcode mapping remain attached to the real SketchUp part entity.
+- Focus/apply/delete/validate use the new workplace cabinet resolver.
+- Removed the wrong Saw Machine Export Center link from CNC Machining Studio.
+- Added dedicated AJ CNC MACHINE HUB containing only CNC machining-center/router profiles.
+- Selecting a CNC profile in CNC Machine Hub activates that profile in Machining Studio.
+
+SAFETY
+- Existing saw/panel-saw Machine Export Center remains unchanged and separate in Cut List/Nesting.
+- CNC profiles marked bridge/draft are not presented as native machine-tested postprocessors.

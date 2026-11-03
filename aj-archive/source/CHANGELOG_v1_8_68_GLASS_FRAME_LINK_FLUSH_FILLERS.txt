@@ -1,0 +1,4 @@
+AJ STUDIO PRO v1.8.68
+- Glass door animation: extend matching-front transform propagation to tagged glass frame stiles/rails and glass panes when their target_part matches the animated door code.
+- Wardrobe decorative fillers: add explicit flush mode choices: flush with carcass and flush with fronts/doors, alongside existing outside/inside modes.
+- Validation: Ruby syntax checked for wardrobe_designer_pro.rb and aj_cabinet/main.rb. Not runtime-tested inside SketchUp.

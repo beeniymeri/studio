@@ -1,0 +1,34 @@
+{
+  "version": "5.5.1",
+  "build": "COLUMN_EDITOR_PRO_FIX",
+  "ruby_files_syntax_ok": 25,
+  "json_files_valid": 8081,
+  "column_editor": {
+    "separate_from_dimensions": true,
+    "lower_front_dimension_control": true,
+    "appliance_stack_moves_without_scaling": true,
+    "upper_front_auto_compensation": true,
+    "total_height_locked": true,
+    "live_delta_preview": true,
+    "presets_mm": [
+      650,
+      715,
+      720,
+      800
+    ],
+    "minimum_upper_front_mm": 100,
+    "dedicated_icon": true
+  },
+  "static_reference_test": {
+    "template": "OM-600",
+    "lower_front_from_mm": 645,
+    "lower_front_to_mm": 715,
+    "delta_mm": 70,
+    "stack_bottom_from_mm": 650,
+    "stack_bottom_to_mm": 720,
+    "upper_front_from_mm": 467,
+    "upper_front_to_mm": 397,
+    "total_height_mm": 2100
+  },
+  "inherits": "v5.5.0 optimizer / cut list / nesting pro"
+}

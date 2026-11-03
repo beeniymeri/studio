@@ -1,0 +1,13 @@
+{
+  "version": "5.6.55",
+  "date": "2026-09-01",
+  "ruby_files": 27,
+  "fix": "Component Finder + Garderoba PRO direct component optimizer bridge",
+  "checks": {
+    "ruby_syntax": true,
+    "rbz_integrity": true,
+    "generated_metadata_instance_and_definition": true,
+    "component_finder_source_preservation": true,
+    "direct_generated_rows_merge": true
+  }
+}

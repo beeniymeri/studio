@@ -1,0 +1,13 @@
+{
+  "version": "5.6.70",
+  "build_date": "2026-09-06",
+  "feature": "Nesting Smart Snap / Auto Align",
+  "checks": {
+    "ruby_syntax": "ok (29 files)",
+    "javascript_syntax": "ok (node --check)",
+    "rbz_archive": "ok (zip test after packaging)"
+  },
+  "notes": [
+    "Static validation only; final interaction must be tested inside SketchUp HtmlDialog."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "version": "4.7.1",
+  "edition": "GLASS GLOBAL + MATERIAL THUMBNAIL FIX",
+  "catalog_models": 3522,
+  "gola_models": 4500,
+  "glass_standard_parametric_models": 199,
+  "glass_standard_all_black_framed": true,
+  "glass_gola_models": 352,
+  "glass_gola_all_black_framed": true,
+  "converted_legacy_standard_files": 40,
+  "converted_legacy_standard_glass_panels": 64,
+  "converted_legacy_gola_files": 72,
+  "converted_legacy_gola_glass_panels": 116,
+  "material_preview_transport": "Ruby data:image lazy loading via IntersectionObserver",
+  "material_file_uri_dependency_for_cards": false,
+  "glass_frame_material": "Profil alumini / E zezë mat / 40 mm",
+  "glass_material": "Xham i tymosur / Smoked-Tinted Black",
+  "glass_and_frame_sheet_nesting": false,
+  "auto_abs_on_glass_or_frame": false,
+  "ruby_files_syntax_checked": 26,
+  "json_files_parsed": 8043,
+  "javascript_syntax": "node --check OK"
+}

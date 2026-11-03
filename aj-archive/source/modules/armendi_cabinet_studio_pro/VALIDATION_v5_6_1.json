@@ -1,0 +1,34 @@
+{
+  "version": "5.6.1",
+  "build_date": "2026-08-26",
+  "focus": "GOLA structural panel thickness safe rebuild",
+  "fixes": [
+    "All role-tagged structural GOLA panels use selected panel thickness.",
+    "Dependent side/bottom/top/stretcher/shelf anchors are recalculated while external cabinet W/H/D stays locked.",
+    "Exact GOLA reference SKP masters are not globally scaled; only structural panel instances are resized by role.",
+    "GOLA aluminium, fronts, HDF backs, glass, hardware, legs and plinth are excluded from global carcass thickness scaling.",
+    "Cut dimensions for reference-master structural panels are synchronized after thickness changes."
+  ],
+  "regression": {
+    "gola_json_presets_checked": 4500,
+    "target_thicknesses_mm": [
+      16,
+      18,
+      19,
+      22
+    ],
+    "structural_panel_cases_checked": 111796,
+    "mathematical_geometry_errors": 0
+  },
+  "static_validation": {
+    "ruby_files": 26,
+    "ruby_syntax_errors": 0,
+    "json_files": 8088,
+    "json_parse_errors": 0,
+    "inline_javascript_blocks": 9,
+    "javascript_syntax_errors": 0,
+    "svg_files": 52,
+    "svg_xml_errors": 0
+  },
+  "runtime_note": "SketchUp runtime is not available in this environment; install the RBZ and test representative GOLA cabinets before production."
+}

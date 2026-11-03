@@ -1,0 +1,17 @@
+{
+  "version": "5.6.69",
+  "feature": "Nesting per-panel manual rotation ignoring grain",
+  "manual_rotate_button": true,
+  "manual_rotation_ignores_grain": true,
+  "automatic_grain_lock_preserved": true,
+  "collision_check": true,
+  "trim_check": true,
+  "kerf_check": true,
+  "export_rotation_metadata": true,
+  "rotated_edge_orientation": true,
+  "status": "static validation passed",
+  "ruby_files_checked": 29,
+  "ruby_syntax": "ok",
+  "javascript_syntax": "ok",
+  "archive_test": "ok"
+}

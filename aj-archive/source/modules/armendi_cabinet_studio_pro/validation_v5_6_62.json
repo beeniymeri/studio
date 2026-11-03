@@ -1,0 +1,16 @@
+{
+  "version": "5.6.62",
+  "built": "2026-09-03",
+  "base": "v5.6.61 MANUAL NESTING MOUSE MOVE ROTATE",
+  "features": [
+    "Door Editor PRO Industrial",
+    "Corner Cabinet Editor PRO",
+    "Garderoba PRO main-system Material Finder bridge"
+  ],
+  "static_validation": {
+    "ruby_syntax": "OK",
+    "javascript_syntax": "OK",
+    "root_loader": "OK"
+  },
+  "runtime_note": "SketchUp API live behavior must be validated inside SketchUp."
+}

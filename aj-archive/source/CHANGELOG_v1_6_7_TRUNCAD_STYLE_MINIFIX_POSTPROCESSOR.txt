@@ -1,0 +1,29 @@
+AJ STUDIO PRO v1.6.7
+BUILD: AJ_CNC_TRUNCAD_STYLE_MINIFIX_POSTPROCESSOR_V167
+
+NEW
+- SMART MINIFIX: place one connector by mouse in PANEL 2D.
+- SMART MINIFIX: continuous multi-place mouse mode.
+- Ghost preview with FACE CAM ↔ EDGE indication.
+- Mouse snap: FREE / 1 / 5 / 32 mm.
+- User Minifix recipes saved persistently to AppData.
+- TrunCAD/CAM Reference Folder importer in Postprocessor Learning Lab.
+- Reference pack SHA256/source tracking and filename-based sample-role classification.
+- Active part preserved across CNC refresh.
+
+IMPROVED
+- Each manually placed Minifix receives unique connection/group identity.
+- Face CAM + horizontal EDGE BORE + mate PILOT stay linked.
+- 2D view draws linked FACE ↔ EDGE relation.
+- Machine Hub displays reference-pack/source metadata.
+
+SAFETY / ACCURACY
+- TrunCAD proprietary application/postprocessor code is not copied or executed.
+- Reference imports accept output/config/sample formats only.
+- Native machine-ready generation still requires verified mapping, CAM verification and machine test.
+
+TESTS
+- 57 Ruby files syntax PASS.
+- CNC Studio JS syntax PASS.
+- Machine Hub JS syntax PASS.
+- 19/19 v1.6.7 static feature checks PASS.

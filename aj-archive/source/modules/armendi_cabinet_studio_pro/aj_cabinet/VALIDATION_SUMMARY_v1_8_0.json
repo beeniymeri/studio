@@ -1,0 +1,56 @@
+{
+  "version": "1.8.0",
+  "generated_at": "2026-08-10",
+  "catalog_standard": 2979,
+  "catalog_gola": 2500,
+  "catalog_total": 5479,
+  "gola_profile_systems": [
+    {
+      "code": "SCILM_8006_8007_8101",
+      "label": "SCILM 8006 Upper + 8007 Central + 8101 Vertical 18 mm"
+    },
+    {
+      "code": "SCILM_FLAT_8021_8022",
+      "label": "SCILM Flat 8021 Upper + 8022 Central + 8101 Vertical 18 mm"
+    },
+    {
+      "code": "AJ_REFERENCE_57_73",
+      "label": "AJ Reference 57×26 / 73×26 (fotot + DWG)"
+    },
+    {
+      "code": "AJ_REFERENCE_C60",
+      "label": "AJ Reference C 60×24.3"
+    },
+    {
+      "code": "AJ_FLAT_SMOOTH_57_73",
+      "label": "AJ GOLA Flat Smooth — pa vija 57×26 / 73×26"
+    }
+  ],
+  "hardware_counts": {
+    "hinges": 17,
+    "drawers": 44,
+    "mechanisms": 30
+  },
+  "features": [
+    "GOLA Flat Smooth pa vija",
+    "GOLA/alumini përjashtohet nga nesting i pllakave",
+    "Editor i panelit/frontit me kantim T/B/L/R",
+    "Auto ABS dhe raporte ABS",
+    "Operacion LED groove për CNC/prodhim",
+    "Zvogëlim parametrik i shpinës",
+    "Raport nesting, montimi, paketimi, prodhimi",
+    "Banak, panel muri dhe lavapjatë me operacion prerjeje",
+    "Nesting MaxRects me auto strategji/orientim, kerf, trim dhe fibër",
+    "Etiketa panelesh me kantet dhe operacionet"
+  ],
+  "validation": {
+    "ruby_syntax": "OK",
+    "javascript_syntax": "OK",
+    "catalog_json_errors": 0,
+    "callback_missing": 0
+  },
+  "notes": [
+    "Kanali LED ruhet si operacion CNC/frezim me dimensione; nuk pret boolean fizikisht gjeometrinë 3D në këtë version.",
+    "Preset-et e hardware me dimensione zero janë familje katalogu; dimensionet CNC kërkojnë artikullin konkret."
+  ]
+}

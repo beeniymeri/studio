@@ -1,0 +1,22 @@
+{
+  "version": "5.6.23",
+  "features": {
+    "cnc_groove_uses_front_material": true,
+    "brown_cnc_shadow_removed": true,
+    "dynamic_shelf_uses_body_material": true,
+    "dynamic_shelf_individual_edge_rows": true,
+    "dynamic_shelf_width_from_real_side_bounds": true
+  },
+  "shelf_database_audit": {
+    "catalog_cases": 2655,
+    "gola_cases": 7819,
+    "total_cases": 10474,
+    "all_side_clearance_1mm": true,
+    "all_depth_clearance_10mm": true,
+    "side_clearance_min_mm": 1.0,
+    "side_clearance_max_mm": 1.0,
+    "depth_clearance_min_mm": 10.0,
+    "depth_clearance_max_mm": 10.0
+  },
+  "runtime_sketchup_tested": false
+}

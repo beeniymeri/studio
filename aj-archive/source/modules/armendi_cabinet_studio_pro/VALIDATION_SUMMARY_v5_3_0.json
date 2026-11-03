@@ -1,0 +1,37 @@
+{
+  "version": "5.3.0",
+  "hardware_database_meta": {
+    "version": "5.3.0",
+    "title": "AJ Global Hardware Database",
+    "scope": "hinges_drawers_mechanisms",
+    "hinges": {
+      "count": 93,
+      "manufacturers": 15,
+      "countries": 9
+    },
+    "drawers": {
+      "count": 119,
+      "manufacturers": 15,
+      "countries": 9
+    },
+    "mechanisms": {
+      "count": 132,
+      "manufacturers": 15,
+      "countries": 8
+    },
+    "safety_note": "Family-level presets do not invent drilling/CNC dimensions. Exact article data and manufacturer technical sheet take precedence."
+  },
+  "total_presets": 344,
+  "ui_filters": [
+    "search",
+    "manufacturer",
+    "country",
+    "category",
+    "quick_country"
+  ],
+  "validation_policy": [
+    "family-level presets avoid invented CNC dimensions",
+    "official source URLs included when known",
+    "Proline market presets contain no fabricated technical dimensions"
+  ]
+}

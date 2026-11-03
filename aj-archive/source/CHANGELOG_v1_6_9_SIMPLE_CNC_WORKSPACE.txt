@@ -1,0 +1,10 @@
+AJ STUDIO PRO v1.6.9
+- CNC Studio hapet në SIMPLE MODE.
+- Workflow i ri: PJESA > PUNIMI > POZICIONI > SIMULIMI > EKSPORTI.
+- U fsheh kompleksiteti industrial nga pamja e përditshme; rikthehet me AVANCUAR.
+- U reduktuan komandat kryesore në 8 procese + AUTO KORPUS.
+- Machine/output u zhvendos pranë proceseve; CAM/Postprocessor mbetet Advanced.
+- Minifix Simple Mode: panel çift + recetë + Auto/Mouse; parametrat teknikë në Advanced.
+- System32 quick = Smart System32 në dy ansoret.
+- Menteshat quick = mekanizmi real nga SketchUp.
+- Funksionet ekzistuese të v1.6.8 ruhen.

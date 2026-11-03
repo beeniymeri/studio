@@ -1,0 +1,10 @@
+AJ STUDIO PRO v1.7.1
+- Fixed physical panel resolver for CNC mouse machining.
+- Added entity_pid identity throughout CNC part selection and SMART MINIFIX target selection.
+- Fixed repeated-code panel ambiguity.
+- Added unique cabinet-registry keys with backward migration.
+- SMART MINIFIX must persist CAM_HOUSING + EDGE_BORE + MATE_PILOT (3/3).
+- Immediate UI merge after mouse placement; no visual delay waiting for refresh.
+- Added 2D EDGE DETAIL cross-section.
+- Added live 3D EDGE -> CAM horizontal-bore visualization during simulator CUT.
+- Root and CNC build version updated to 1.7.1.

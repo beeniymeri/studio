@@ -1,0 +1,53 @@
+# Status W4 — offers, project, library, floors, sinks, nesting UI, suite
+
+New modules: `modules/suite.js`, `offer-tools.js`, `offer-import.js`, `offer-register.js`, `legacy-import.js`, `sinks.js`, `floor-presets.js`, `nest-manual.js`, `arrange.js`, `arc-detect.js`. Changed: `project.js`, `nesting.js`, `floors.js`, `library-tools.js`, `wardrobe.js` (drafts only), `worktop-pro.js` (sink-library cut-outs, board → worktop), `structure-editor.js` (verification pass), plus small hooks in `main.js` (File › Open asks `REGISTRY.importers`), `core/room.js` (`ROOM_HOOKS.ceiling`) and `ui/reports.js` (Quick offer button on the Quote tab).
+
+**For other teams — activity bar:** `app.busy(label, work)` → Promise (`work` = promise or function, sync work runs after the bar paints; red on error, re-throws). Manual control: `app.busy.begin(label)` → `{ progress(pct, label?), end(ok) }`. Or `import { busy } from '../modules/suite.js'`.
+
+Verified with `node --check` on every touched file, `test2.mjs` (1824 items, 0 bad), `mods_test.mjs`, `resize_test.mjs`, the other round-1 scripts, and new Node tests `w4_offer / w4_import / w4_legacy / w4_sinks / w4_floor / w4_nest / w4_misc / w4_wt / w4_html .mjs` in the scratchpad (`three_stub.mjs` lets `ui/reports.js` load in Node). No browser run — the dialogs were checked by rendering their HTML in Node and an identifier scan, not clicked.
+
+| ID | Status | Note |
+|---|---|---|
+| OF-01 | ✅ | Offer register in this browser (`offer-register.js`): every issued version (number, version, date, client, project, status, total) is recorded; projects are kept in IndexedDB with a preview; tabs Offers / Projects / Clients; backup + restore as one .json. |
+| OF-02 | ✅ | There is no server: one function (`offerLines`) with 2-decimal rounding and clamps feeds screen, print, versions and the register. |
+| OF-03 | ✅ | Cost per line (furniture = Quote rates, extra lines have their own cost) shown only in the app's "Internal — never printed" block; print and slip never show cost, profit or margin. |
+| OF-04 | ✅ | Two different figures with different labels: "Markup on cost" (profit ÷ cost; offer setting "Markup on cost %" applies to the furniture lines) and "Gross margin (profit ÷ net)". `project.js`. |
+| OF-05 | ✅ | (unchanged) PRJ-/OF- yearly numbering. |
+| OF-06 | ✅ | Versions = immutable snapshots (≤ 30, oldest drop out): "Issue version", quick offer; table with Print (prints the snapshot), Compare (line-by-line + totals vs now), Restore (terms and extra lines). The current state is archived automatically before an edit of an issued offer and before a restore. `project.js` + `offer-tools.js`. |
+| OF-07 | ✅ | Import feed: axis mapping presets (W/D/H as named, W/H/D, SketchUp X = depth / Y = width, H/W/D) + size unit (mm, cm, m, inch). `offer-import.js`. |
+| OF-08 | ✅ | Feed from outside the model: paste or file — CSV/TSV (delimiter detected, quoted cells), or JSON `{items:[{name, path, code, qty, price, size:[x,y,z] \| bbox}]}`; columns mapped (header guessed in en/sq/de); rows become offer lines or units placed in the model. |
+| OF-09 | ✅ | Catalogue match with a confidence score (exact code 100/95 %, sizes + name words, a bare code fragment capped at 55 %); ≥ 85 % pre-ticked, the rest need a manual tick; match changeable per row (top 3 or "free line"). |
+| OF-10 | ✅ | Net after discount row added to screen and print. |
+| OF-12 | ✅ | One ledger function (`offer-tools.js ledger`): offer total charged, advance + payments credited, refunds debited, oldest first — used by the Offer tab, the print and the payment slip. |
+| OF-13 | ✅ | One print template, labels in English / Albanian / German (incl. the model-derived line names and units) × 3 themes (navy, graphite, forest green). PDF via the browser print. |
+| OF-14 | ✅ | Currency on every amount (advance, balance, ledger, slip); the logo is stored as image data in the browser, no file paths. |
+| OFR-01 | ✅ | Browser store: projects (IndexedDB, full file + preview), offers (register), clients (from the register), payments (in the project), company settings; backup/restore file. Products are the PROFIN catalogue + extra lines. |
+| OFR-02 | ✅ | Payment slips numbered FP-yyyy-nnnn (yearly max + 1) when the payment is saved. |
+| OFR-05 | ✅ | Account statement (ledger) on screen and on the offer print; A5 payment slip print (received from, amount, type, offer total, paid so far, balance). |
+| OFR-06 | ✅ | Projects list with preview image in the Offer register; "Open project" loads the kept project. |
+| UI-20 | ✅ | Quick offer: one click on the Quote tab (or Offer tab / Tools) — numbers, today's date + validity, VAT, status Sent, a version, register entry and print. Same engine as the full offer (transport and installation are offer prices now). |
+| CAB2-044 | ✅ | `legacy-import.js`: V5 project files (Tools › Import previous-plugin project, or File › Open). Units mapped by template code family (base/drawers/wall/tall/sink/oven/island/open/corner/L-corner/wardrobe, appliance housings), fronts from the code (doors, drawers, drawer+door, flaps, glass, open, pull-out), stored W×H×D, body/front/back/plinth decors → PROFIN boards, thicknesses, handles (50 old models → PROFIN handles + finish), handleless channel, legs/plinth, position/rotation from the 4×4 transform (inches → mm; mirrored copies rebuilt on the same footprint). Project/client data; latest offer → current offer, older offers → versions. Import report per unit (exact / approximated / not imported + what was not carried over: part edits, hardware set-up, texture assignments, fillers) with a .txt download. Old codes are kept only in `def.importedFrom`, never shown. |
+| SNK-02 | ✅ | Sink library (`sinks.js`, Tools › Sink library): 19 parametric sinks in 4 categories (stainless inset, granite composite, ceramic, undermount) with SVG top-view thumbnails, search and category chips. Folder scan / thumbnail cache are not needed (procedural). |
+| SNK-03 | ✅ | Sink inspector: model, width / depth with "Keep the ratio", scale % of the model size, reset, finish (8), cut-out inset from the rim. Origin = middle of the front edge, so resizing stays centred; the Worktop PRO cut-out follows. |
+| SNK-04 | ◐ | Cut-out = sink footprint inset by the sink's own "cut-out inset" (library sinks) or 20/15 mm (old families); no marker / inner-loop detection (no imported meshes). |
+| SNK-05 | ✅ | A placed sink / hob turns to face the nearest base-unit front (≤ 1800 mm, horizontal distance + 0.2·Δz) about its own centre; R during placement overrides. |
+| FLR-10 | ✅ | `floor-presets.js`: 124 named presets in 11 categories (laminate, parquet, herringbone, chevron, vinyl, porcelain, stone, marble, mosaic, carpet, outdoor) = finish × format (size, pattern, joint, €/m², m²/box), 10 new floor finishes, size presets per pattern, own presets (save / delete / export / import .json). In Floor Studio (Preset + Size preset selects). The old 365 entries were mostly texture variants of the same formats; their textures are not available, so finishes × formats replace them. |
+| FLR-11 | ✅ | Floor tab → "Download HTML report" (stand-alone page: plan image, quantities, cut pieces, skirting, cost); stats are stored with the parameters when Floor Studio applies. |
+| FLR-01 | ◐ | Room polygon now also closes template rooms (2 mm inside-corner offset); still no free faces, holes or 4-point tool. |
+| RB-07 | ✅ | Ceiling follows the closed room outline too (`ROOM_HOOKS.ceiling` in `room.js`, used by `floors.js`); L/U rooms no longer get rectangular slabs. |
+| ARC-03 | ✅ | Overlap check: after every change, windows/doors that overlap on the same wall give a warning (`openingOverlaps` in `floors.js`). |
+| UI-19 | ✅ | Sheet layout tab → "✋ Edit by hand" per sheet (`nest-manual.js`): drag with smart snap (trim lines, neighbour edges, kerf-offset edges; two-axis snaps preferred), collision check with kerf, drop springs back when invalid, turn (R, grain respected), park (Del), move to another sheet, add an empty sheet, live used % / saw cuts. Saved per sheet in `room.nestManual`; `nesting.js` keeps those sheets and optimises the rest, so exports/labels use the same layout; invalidated automatically when the cut list or sheet size changes; "Back to the optimiser". |
+| WAR-19 | ✅ | Wardrobe drafts (`wardrobe.js`): save / load / delete named drafts in the browser, export / import `.wardrobe.json` (`PROFIN_WARDROBE_DRAFT` v1) with the limits ≤ 5 MB, ≤ 3000 elements, ≤ 200 zones and size checks. |
+| CTL-03 | ✅ | Centre-Z align added (`arrange.js`, multi-selection). |
+| CTL-04 | ✅ | Parallelize: the others turn parallel to the first selected, or one item parallel to the nearest wall, about its own centre (size and handedness kept); "Back to the wall" also slides it against the wall face. |
+| CTL-05 | ✅ | Chain copy front / back / down and AUTO (first free side: right, left, top) besides the existing left/right/up. |
+| SUITE-04 | ✅ | Tools › Icon theme: line, bold, filled, colour, duotone toolbar icons with live previews; labels on/off; remembered in the browser. |
+| SUITE-05 | ✅ | Global activity bar `app.busy()` (12 % → creeping to 56 % → 100 %, hides after 1.15 s, red on error, parallel tasks counted). Used for render shader compile, GLB export, sheet re-optimising, legacy import. |
+| CAB-060 | ✅ | Library bridge: Tools › Export library items (pick items → `PROFIN_LIBRARY` .json) / Import library items (validated: known kinds, group children present, name clashes renamed). `library-tools.js`. |
+| CF-06 | ✅ | Arrow keys move through the Add list while typing in the search, Enter places the highlighted item, Esc clears. |
+| CF-10 | ◐ | Unchanged: 200-row cap with filters (virtual scrolling needs `panels.js`). |
+| RAD-06 | ✅ | `arc-detect.js`: select ≥ 3 standing boards → "Boards → curved board" when their centres fit one circle (least squares, max(3 mm, 1.5 % R)) and they are tangent (±12°), same thickness / height / level; becomes a parametric `arcBoard` (radius, thickness, height, angles, segments) with its developed length in the cut list. Clear reasons when it is not a curve. |
+| WT-02 | ✅ | Two-point worktop: draw the slab with the Board tool (two corners + thickness) → "Make it a worktop" (inspector / command `board-to-worktop`) gives a real worktop with cut-outs, edges, upstands. |
+| WT-01 / WT-03 | ◐ | Unchanged (board thickness instead of the old presets; no 4-point free slab). |
+| RK-09 | ✅ | Smart resize verifies the result (group must measure the asked size ±0.8 mm when there are no warnings); otherwise the op throws and is rolled back. |
+| RK-07, RB-10, ARC-04, WL-06, DEC-03, DEC-05, FLR-02/04/07/09 | ◐ | Not changed in this round. |

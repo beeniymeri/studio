@@ -1,0 +1,15 @@
+AJ STUDIO PRO v1.6.5 — CNC Production Control / Process Planner
+
+- NEW: PRODUCTION CONTROL modal in CNC Machining Studio.
+- NEW: Data Control preflight for parts, barcodes, materials, dimensions and operations.
+- NEW: Per-machine Machine Process Profile persisted by machine_id.
+- NEW: 11 ordered process groups with ON/OFF filtering.
+- NEW: Tool mode, Machine Tool ID, comp, entry/exit, direction, feed/plunge/RPM controls.
+- NEW: advanced process params: allowance, Z offset, milling step, slot-as-pocket, drill cycles/speed/threshold.
+- NEW: coordinate system, origin, rotation and mirror metadata with machine X/Y queue preview.
+- NEW: machine-unit routing: fixed drill head / horizontal head / ATC hinge / ATC router.
+- NEW: layer/tag audit with AJCNC standard + ABF-compatible aliases.
+- NEW: process queue and production profile integrated into safe export ordering/filtering.
+- NEW export files: MACHINE_PROCESS_PROFILE.json, PREFLIGHT.csv, PROCESS_QUEUE.csv, LAYER_AUDIT.csv, PART_ATTRIBUTES.csv.
+- FIX: root build metadata updated from stale 1.5.7 to 1.6.5.
+- SAFETY: proprietary native formats remain blocked until verified postprocessor/adapter exists.

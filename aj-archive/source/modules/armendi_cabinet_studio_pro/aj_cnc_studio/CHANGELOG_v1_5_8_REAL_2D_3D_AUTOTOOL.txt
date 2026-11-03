@@ -1,0 +1,13 @@
+AJ CNC Studio v1.5.8 — REAL PANEL 2D/3D + AUTO TOOL + AUTO PLAN + PROCESS SIMULATOR
+
+- Pamje e panelit 2D me vizatim të proceseve: drilling, Minifix, hinge cup, groove, pocket, GOLA, edge machining, contour.
+- Pamje pseudo-3D/isometrike e panelit me trashësi dhe operacione mbi/nga skajet.
+- Simulator PLAY me animim progresiv të veglës dhe heqjes së materialit për çdo operacion.
+- HUD i simulatorit tregon procesin, veglën dhe thellësinë aktive.
+- AUTO TOOL: zgjedh automatikisht burgjinë/frezën sipas tipit të operacionit dhe dimensionit; MANUAL mbetet i disponueshëm.
+- AUTO POSITION: pozicionet automatike mbahen brenda dimensioneve reale të panelit dhe mbeten të editueshme.
+- Zgjedhje paneli në 3 mënyra: lista, PJESA PARA/TJETËR, ose selektim direkt nga SketchUp.
+- AUTO PLAN për korpus me preview/aplikim: shelf holes, Minifix, hinges, back groove, GOLA sipas roleve.
+- Test CNC package: AJIR + DXF + CSV dhe generic ISO vetëm kur formati i zgjedhur e lejon; i shënuar TEST ONLY.
+- DXF veçmas për TOP/BOTTOM/LEFT/RIGHT/FRONT/BACK + FACE_DXF_MAP.csv.
+- Native proprietary formats mbeten të bllokuara pa postprocessor/sample real të verifikuar.

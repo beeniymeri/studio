@@ -1,0 +1,12 @@
+{
+  "aj_cabinet_production_system/main.rb": "OK",
+  "aj_cabinet_production_system.rb": "OK",
+  "aj_cabinet_production_system/ui/index.html": "OK",
+  "aj_cabinet_production_system/ui/quick_editor.html": "OK",
+  "version_3_0_1": true,
+  "offset_backend_0_2000": true,
+  "left_exact_start": true,
+  "right_exact_start": true,
+  "dynamic_labels_main": true,
+  "dynamic_labels_quick": true
+}

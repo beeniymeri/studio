@@ -1,0 +1,24 @@
+AJ Cabinet SketchUp v1.9.3 — integrimi nga sistemi Windows v0.17.3
+
+NESTING
+- i gjithë projekti, jo vetëm korpusi aktiv
+- grupim material/dekor/trashësi dhe mënyra industriale me material/ngjyrë SketchUp
+- kerf + trim fizik
+- fibra / mos rrotullo
+- AUTO: MaxRects + Guillotine, 4 renditje, 3 heuristika MaxRects, dy orientime pllake
+- zgjedhje sipas overflow, numrit të pllakave, humbjes, mbetjes së madhe dhe fragmentimit
+- CSV: Project ID, Cabinet/Poz., PID, sheet, X/Y, dimensione, rotacion, rend prerje, algoritëm/strategji
+
+RAPORT MONTIMI
+- hapa parametrikë sipas roleve reale të pjesëve
+- BOM hardware
+- lidhës planifikimi: max(2, ceil(gjatësia/250)) për nyje, kur aplikohet
+- checklist final
+
+RAPORT PAKETIMI
+- ndarje Trupi/Shpina/Fronte/Xham/Profile/Pajisje
+- Package ID PKG-<Project>-P<poz>-<nr>
+- peshë e vlerësuar sipas densitetit fillestar të materialit
+- dimensione të jashtme me mbrojtje 20 mm, 10 mm faqe, 2 mm separator
+- 6% tarë + 0.4 kg fikse
+- SSCC bosh për t’u plotësuar vetëm kur kompania ka proces GS1

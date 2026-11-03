@@ -1,0 +1,31 @@
+// Manufacturers' sink and hob models, converted from SketchUp to Collada (library/models/<id>.dae, its
+// textures in library/models/<id>/, a 256 px picture in library/models/<id>.png). Sizes are the model's
+// outer size in mm (width × depth × height, tap included). Placed by js/modules/product-models.js.
+export const PRODUCT_MODELS = [
+  ['basin-01', 'sink', 'Stainless sink with tap', [421, 530, 437]],
+  ['basin-02', 'sink', 'Black granite sink with drainer and tap', [1000, 523, 689]],
+  ['basin-03', 'sink', 'Stainless sink with drainer and tap', [450, 800, 524]],
+  ['basin-04', 'sink', 'Black sink with basket and tap', [633, 561, 660]],
+  ['basin-05', 'sink', 'Stainless sink with tap', [504, 600, 445]],
+  ['basin-06', 'sink', 'Square stainless sink with tap', [480, 480, 434]],
+  ['basin-07', 'sink', 'Black sink with drainer and pull-out tap', [800, 495, 630]],
+  ['basin-08', 'sink', 'Black sink with tap', [516, 480, 546]],
+  ['basin-09', 'sink', 'Black granite sink with tap', [480, 510, 552]],
+  ['basin-10', 'sink', 'Stainless sink with drainer', [1250, 500, 150]],
+  ['basin-11', 'sink', 'Round stainless sink', [449, 449, 150]],
+  ['basin-12', 'sink', 'Stainless sink', [480, 500, 150]],
+  ['basin-13', 'sink', 'Stainless sink', [520, 460, 150]],
+  ['basin-14', 'sink', 'Stainless sink', [560, 550, 150]],
+  ['basin-15', 'sink', 'Stainless 1½-bowl sink', [600, 500, 150]],
+  ['basin-16', 'sink', 'Stainless sink', [620, 460, 150]],
+  ['basin-17', 'sink', 'Stainless sink with drainer', [700, 500, 150]],
+  ['basin-18', 'sink', 'Stainless 1½-bowl sink', [760, 500, 150]],
+  ['basin-19', 'sink', 'Stainless sink with drainer', [900, 500, 150]],
+  ['basin-20', 'sink', 'Black sink on a white base with tap', [838, 559, 626]],
+  ['basin-21', 'sink', 'Stainless sink with spring tap', [467, 520, 697]],
+  ['basin-22', 'sink', 'Stainless sink with tap', [467, 431, 437]],
+  ['basin-23', 'sink', 'Stainless sink with drainer and tap', [530, 850, 437]],
+  ['hob-24', 'hob', 'Induction hob 60', [592, 522, 58]],
+  ['hob-25', 'hob', 'Induction hob 58 with frame', [576, 516, 60]],
+  ['hob-26', 'hob', 'Ceramic hob 58', [575, 504, 5]],
+].map(([id, kind, name, size]) => ({ id, kind, name, size, file: `library/models/${id}.dae`, thumb: `library/models/${id}.png` }));

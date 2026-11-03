@@ -1,0 +1,27 @@
+{
+  "version": "5.6.38",
+  "build_date": "2026-08-30",
+  "engine": "SOURCE_DVH_INDUSTRIAL_V5638",
+  "scope": "GOLA appliance/tall-column vertical resize",
+  "static_regression": {
+    "gola_appliance_variants": 72,
+    "mapped_visible_parts": 650,
+    "fixed_parts_checked": 278,
+    "stretch_parts_checked": 288,
+    "failures": 0
+  },
+  "target_examples": {
+    "FR-560_at_2400": {
+      "lower_front_mm": 715.0,
+      "middle_front_mm": 1055.0,
+      "top_front_auto_mm": 620.0
+    },
+    "OM-560_at_2400": {
+      "lower_front_mm": 645.0,
+      "oven_niche_mm": 585.0,
+      "microwave_niche_mm": 380.0,
+      "top_front_auto_mm": 767.0
+    }
+  },
+  "runtime_sketchup_tested": false
+}

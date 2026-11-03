@@ -1,0 +1,10 @@
+# local tools and editor state
+.claude/
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# original SketchUp packages (95 MB and 43 MB): the code and data are unpacked in aj-archive/source
+aj-archive/packages/*.rbz

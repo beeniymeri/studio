@@ -1,0 +1,22 @@
+{
+  "version": "5.5.3",
+  "feature": "NESTING SUBSTRATE TYPE FILTER",
+  "ruby_files_inside_extension": 25,
+  "json_files": 8083,
+  "js_syntax": "OK",
+  "ruby_syntax": "OK",
+  "regression": {
+    "Pllake_melamine": "iverpllak",
+    "Iverpllak_melamin": "iverpllak",
+    "MDF_i_veshur": "mdf",
+    "HDF_material_shpine": "hdf",
+    "role_fallback_front": "mdf",
+    "role_fallback_back": "hdf"
+  },
+  "nesting_rules": [
+    "Tipi fizik filtrohet para dekorit/ngjyres dhe trashesise",
+    "Iverpllak/Melamin, MDF dhe HDF nuk perzihen ne te njejtin grup nesting",
+    "Brenda tipit grupimi industrial mbetet finish real + trashesi",
+    "Filtri i dekorit/ngjyres rifreskohet sipas tipit te zgjedhur"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "build": "1.6.0",
+  "checks": {
+    "build_1_6_0": true,
+    "mechanism_opening_side": true,
+    "hardware_config_link": true,
+    "hardware_geometry_link": true,
+    "no_hinge_guess_autoplan": true,
+    "stale_hinge_cleanup": true,
+    "sync_callback": true,
+    "hinge_cup_tool_auto": true,
+    "quick_ui": true,
+    "hardware_link_ui": true,
+    "play_button": true,
+    "pause_button": true,
+    "stop_button": true,
+    "atc_magazine_visual": true,
+    "tool_return_stage": true,
+    "tool_pick_stage": true,
+    "move_cut_retract": true,
+    "finish_home": true,
+    "pause_resume": true
+  },
+  "passed": 19,
+  "total": 19,
+  "all_passed": true,
+  "notes": [
+    "Ruby syntax, JS syntax and archive integrity are checked separately during packaging.",
+    "Physical machine/controller execution is not claimed without verified postprocessor and machine test."
+  ]
+}

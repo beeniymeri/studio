@@ -1,0 +1,17 @@
+{
+  "version": "5.6.57",
+  "wardrobe_internal_version": "5.5.0",
+  "ruby_files_checked": 27,
+  "ruby_syntax_errors": 0,
+  "javascript_syntax": "OK",
+  "quick_editor_unchanged": true,
+  "features": {
+    "drawer_side_thickness_manual": true,
+    "drawer_back_thickness_manual": true,
+    "drawer_bottom_thickness_manual": true,
+    "internal_drawer_front_material": true,
+    "material_list_from_sketchup_model": true,
+    "per_part_material_bom_priority": true,
+    "cutlist_optimizer_sync": true
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "product": "AJ STUDIO PRO / AJ CNC Studio",
+  "version": "1.7.0",
+  "build": "CNC_BIESSE_STYLE_GOLA_MINIFIX_3D",
+  "timestamp_utc": "2026-09-15T10:40:10Z",
+  "ruby_files_checked": 57,
+  "ruby_failures": [],
+  "javascript_check": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "checks": {
+    "version_root": true,
+    "version_cnc": true,
+    "gola_real_profile_default": true,
+    "gola_profile_points_ir": true,
+    "gola_outline_dxf": true,
+    "gola_external_cutting": true,
+    "dedicated_gola_card": true,
+    "gola_mouse_orbit_3d": true,
+    "gola_live_profile_tool": true,
+    "gola_manual_tool": true,
+    "minifix_2d_face_edge_link": true,
+    "minifix_3d_face_edge_link": true,
+    "edge_bore_3d": true,
+    "simple_workspace": true,
+    "ruby_all_syntax": true,
+    "javascript_syntax": true,
+    "gola_geometry_all_corners": true
+  },
+  "gola_geometry_checks": {
+    "TOP_LEFT": {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          560.0,
+          0
+        ],
+        [
+          560.0,
+          720.0
+        ],
+        [
+          25.0,
+          720.0
+        ],
+        [
+          25.0,
+          675.0
+        ],
+        [
+          0,
+          675.0
+        ]
+      ],
+      "area_mm2": 402075.0,
+      "expected_area_mm2": 402075.0,
+      "pass": true
+    },
+    "TOP_RIGHT": {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          560.0,
+          0
+        ],
+        [
+          560.0,
+          675.0
+        ],
+        [
+          535.0,
+          675.0
+        ],
+        [
+          535.0,
+          720.0
+        ],
+        [
+          0,
+          720.0
+        ]
+      ],
+      "area_mm2": 402075.0,
+      "expected_area_mm2": 402075.0,
+      "pass": true
+    },
+    "BOTTOM_LEFT": {
+      "points": [
+        [
+          0,
+          45.0
+        ],
+        [
+          25.0,
+          45.0
+        ],
+        [
+          25.0,
+          0
+        ],
+        [
+          560.0,
+          0
+        ],
+        [
+          560.0,
+          720.0
+        ],
+        [
+          0,
+          720.0
+        ]
+      ],
+      "area_mm2": 402075.0,
+      "expected_area_mm2": 402075.0,
+      "pass": true
+    },
+    "BOTTOM_RIGHT": {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          535.0,
+          0
+        ],
+        [
+          535.0,
+          45.0
+        ],
+        [
+          560.0,
+          45.0
+        ],
+        [
+          560.0,
+          720.0
+        ],
+        [
+          0,
+          720.0
+        ]
+      ],
+      "area_mm2": 402075.0,
+      "expected_area_mm2": 402075.0,
+      "pass": true
+    }
+  },
+  "runtime_not_claimed": [
+    "SketchUp HtmlDialog runtime",
+    "physical CNC execution",
+    "native machine postprocessor validation"
+  ],
+  "all_checks_pass": true
+}

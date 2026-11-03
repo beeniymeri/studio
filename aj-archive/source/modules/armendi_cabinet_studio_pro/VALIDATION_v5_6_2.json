@@ -1,0 +1,17 @@
+{
+  "version": "5.6.2",
+  "fix": "HINGE_RIGHT_SIDE_AXIS_SAFE",
+  "source_base": "5.6.1",
+  "checks": {
+    "standard_two_door_800": {
+      "left_door_cup_x_mm": 24.5,
+      "left_plate_x_mm": 18.0,
+      "right_door_cup_x_mm": 775.5,
+      "right_plate_x_mm": 778.0,
+      "plate_depth_zone_y_mm": 20.0,
+      "expected": "right hardware remains at right carcass side near cabinet front"
+    },
+    "axis_detection": "X/Y horizontal axis selected from front bounding-box spans",
+    "gola_rotated_support": true
+  }
+}

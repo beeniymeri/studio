@@ -1,0 +1,25 @@
+{
+  "version": "4.9.0",
+  "name": "ARMENDI CABINET STUDIO PRO — MECHANISM EDITOR + MATERIAL FOLDER MANAGER",
+  "changes": {
+    "mechanism_editor": true,
+    "hardware_families": {
+      "hinges": 40,
+      "drawers": 70,
+      "mechanisms": 43
+    },
+    "material_folder_manager": true,
+    "dedicated_material_libraries": true,
+    "material_root_names_in_sidebar": true,
+    "material_rescan_on_empty_cache": true
+  },
+  "validation": {
+    "ruby_files": 26,
+    "ruby_syntax": "OK",
+    "html_js_files": 9,
+    "javascript_syntax": "OK",
+    "json_files": 8045,
+    "json_parse": "OK",
+    "sketchup_runtime_test": "REQUIRED_IN_SKETCHUP"
+  }
+}

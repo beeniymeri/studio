@@ -1,0 +1,46 @@
+{
+  "version": "5.6.25",
+  "build": "2026-08-29",
+  "fix": "LINKED_TOP_BOTTOM_SIDE_COMPENSATION",
+  "rules": {
+    "bottom_between": "side z-min extends to cabinet outer z-min",
+    "bottom_outside": "side z-min = outer z-min + actual bottom thickness",
+    "top_between": "side z-max extends to cabinet outer z-max",
+    "top_outside": "side z-max = outer z-max - actual top thickness",
+    "external_height_locked": true,
+    "front_back_untouched": true,
+    "traverse_independent": true,
+    "smart_resize_state_synced": true
+  },
+  "math_regression_720_18_18": [
+    {
+      "bottom": "between",
+      "top": "between",
+      "side_length_mm": 720
+    },
+    {
+      "bottom": "outside",
+      "top": "between",
+      "side_length_mm": 702
+    },
+    {
+      "bottom": "between",
+      "top": "outside",
+      "side_length_mm": 702
+    },
+    {
+      "bottom": "outside",
+      "top": "outside",
+      "side_length_mm": 684
+    }
+  ],
+  "static_validation": {
+    "ruby_files": 26,
+    "ruby_syntax_errors": 0,
+    "json_files_before_this_manifest": 8111,
+    "json_parse_errors": 0,
+    "inline_javascript_blocks": 11,
+    "javascript_syntax_errors": 0
+  },
+  "runtime_note": "SketchUp runtime not available in packaging environment."
+}

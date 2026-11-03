@@ -1,0 +1,16 @@
+{
+  "version": "4.8.0",
+  "name": "MODULAR EDITOR",
+  "checks": {
+    "version_4_8_0": true,
+    "module_editor_file": true,
+    "hub_buttons": true,
+    "separate_material_finder": true,
+    "role_material_apply": true,
+    "integrated_material_hidden": true,
+    "handle_offsets": true,
+    "transform_controls": true,
+    "production_roles": true
+  },
+  "all_ok": true
+}

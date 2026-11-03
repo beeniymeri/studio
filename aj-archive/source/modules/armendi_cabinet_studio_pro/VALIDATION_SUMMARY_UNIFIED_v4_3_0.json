@@ -1,0 +1,19 @@
+{
+  "name": "ARMENDI CABINET STUDIO PRO",
+  "version": "4.3.0",
+  "feature": "real_component_preview",
+  "preview_sources": [
+    "AJ catalog parametric boxes",
+    "GOLA compact CAD parts",
+    "7 wardrobe reference SKP masters"
+  ],
+  "component_count": 7986,
+  "lazy_loading": true,
+  "memory_cache_limit": 600,
+  "ruby_files_checked": 26,
+  "ruby_syntax": "ok",
+  "javascript_syntax": "ok",
+  "catalog_templates_missing": 0,
+  "zip_integrity": "ok",
+  "runtime_note": "SketchUp API runtime must be verified inside SketchUp."
+}

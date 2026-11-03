@@ -1,0 +1,19 @@
+{
+  "version": "5.6.42",
+  "status": "PASS",
+  "checks": {
+    "gola_columns_scanned": 72,
+    "all_have_auto_top_front": true,
+    "om560_appliance_heights_mm": [
+      585.0,
+      380.0
+    ],
+    "om560_user_state_top_front_2100_mm": 350.0,
+    "om560_user_state_top_front_2400_mm": 650.0,
+    "root_resolver_present": true,
+    "column_snapshot_lock_present": true,
+    "native_bridge_marker_present": true,
+    "editor_rebind_present": true
+  },
+  "note": "Static/data regression; SketchUp runtime API is not available in this container."
+}

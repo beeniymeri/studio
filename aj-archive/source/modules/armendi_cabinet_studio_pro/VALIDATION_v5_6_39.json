@@ -1,0 +1,36 @@
+{
+  "version": "5.6.39",
+  "build_date": "2026-08-30",
+  "engine": "ABSOLUTE_TOP_FRONT_LOCK_V5639",
+  "scope": "Column Editor + total-height resize for oven/microwave GOLA and standard tall columns",
+  "video_regression": {
+    "cabinet": "G25-OM-560-WHITE / source OM-560",
+    "base_height_mm": 2100,
+    "edited_height_mm": 2400,
+    "lower_front_mm": 715,
+    "oven_mm": 585,
+    "microwave_mm": 380,
+    "top_raise_setting_mm": 47,
+    "expected_top_front_at_2100_mm": 350.0,
+    "expected_top_front_at_2400_mm": 650.0,
+    "expected_top_front_delta_mm": 300.0,
+    "expected_actual_gap_above_stack_mm": 45.0,
+    "result": "PASS"
+  },
+  "catalog_regression": {
+    "gola_appliance_variants_checked": 72,
+    "unique_appliance_sources_checked": 20,
+    "sources_with_real_upper_auto_front": 16,
+    "sources_without_upper_auto_front_fallback_to_legacy": [
+      "OV-560",
+      "OV-600",
+      "OV-650",
+      "OV-BASE-600"
+    ],
+    "height_delta_invariant_failures": 0
+  },
+  "syntax": {
+    "ruby_files": "PASS"
+  },
+  "runtime_sketchup_tested": false
+}

@@ -1,0 +1,14 @@
+{
+  "version": "5.6.50",
+  "wardrobe_engine": "Industrial V4 Hierarchical Zones",
+  "features": [
+    "recursive vertical/horizontal sub-zones",
+    "shelf openings as editable sub-zones",
+    "drawer box depth and side clearances",
+    "drawer custom front heights",
+    "drawer side height/runner clearance/bottom thickness",
+    "rod manual length/left-right offsets/front depth/diameter",
+    "manual X/Z/W/H per leaf zone"
+  ],
+  "protected_systems": ["quick editor panel", "GOLA", "column editor", "production", "safe performance engine"]
+}

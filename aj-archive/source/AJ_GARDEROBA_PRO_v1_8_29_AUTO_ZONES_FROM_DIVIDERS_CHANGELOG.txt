@@ -1,0 +1,16 @@
+AJ STUDIO PRO v1.8.29 — Garderoba PRO Auto Zones From Dividers
+
+Changes:
+- Placing a full-height vertical divider now automatically splits the currently active bay into two editable child zones.
+- The divider becomes a managed zone boundary rather than a duplicate free-standing divider.
+- Each resulting zone is immediately selectable for independent shelves, shelf series, drawers, rods, and other zone tools.
+- Supports mouse placement and the + Ndarje V command.
+- Rejects splits that would leave either side narrower than 80 mm or attempts to split a zone that already has active children.
+- Existing non-divider elements assigned to the parent are assigned to the child containing their center; shelves are resized to the child bay width.
+- Preserves the existing AJ STUDIO PRO package and existing modules.
+
+Validation:
+- Ruby syntax checks: passed for all 57 Ruby files.
+- Embedded wardrobe JavaScript syntax check with Node.js: passed.
+- RBZ archive integrity check: pending at build time; verified separately before delivery.
+- Not tested inside a live SketchUp session; Cut List/Nesting/CNC end-to-end not validated.

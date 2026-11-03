@@ -1,0 +1,13 @@
+{
+  "version": "5.6.77",
+  "base": "5.6.76",
+  "change": "decorative side panel on vertical GOLA side aligns to actual GOLA outer bound",
+  "safety": {
+    "gola_geometry_changed": false,
+    "carcass_geometry_changed": false,
+    "filler_cut_dimensions_changed": false,
+    "opposite_side_filler_changed": false,
+    "uses_actual_generated_gola_bounds": true,
+    "never_pulls_filler_inside_carcass": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": "5.6.54",
+  "base": "5.6.53",
+  "quick_editor_unchanged": true,
+  "wardrobe_parts_real_components": true,
+  "component_finder_wardrobe_bridge": true,
+  "drawer_box_assembly": true,
+  "drawer_front_inset": true,
+  "drawer_box_inset": true,
+  "door_cad": true,
+  "managed_fronts_opt_in": true,
+  "unused_generated_definition_cleanup": true
+}

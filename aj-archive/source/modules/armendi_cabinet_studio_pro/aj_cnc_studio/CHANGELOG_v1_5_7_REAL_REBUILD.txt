@@ -1,0 +1,11 @@
+AJ CNC Studio v1.5.7 REAL REBUILD
+- Static Base64 data bootstrap in both HtmlDialogs (fixes ready callback race / 0 CNC shell)
+- ES5-compatible CNC UIs
+- Production resolver + geometry fallback + cabinet part registry
+- 96 CNC profiles + 16 CAM programs
+- 39 machining operations + 42 tools
+- AUTO/MANUAL face and machine tool ID
+- Simulator data-driven by operation kind
+- Machine Hub machine/CAM tabs
+- Safe export only; unverified proprietary formats remain blocked
+- Validation reads entity or cabinet registry identically

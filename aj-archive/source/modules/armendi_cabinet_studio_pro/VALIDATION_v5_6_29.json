@@ -1,0 +1,30 @@
+{
+  "version": "5.6.29",
+  "feature": "BACK_PANEL_GROOVE_CALCULATOR",
+  "ruby_files": 26,
+  "ruby_syntax_errors": 0,
+  "json_files": 8115,
+  "json_errors": 0,
+  "javascript_blocks": 12,
+  "javascript_errors": 0,
+  "regression": {
+    "catalog": {
+      "back_templates": 3536,
+      "cases": 70720,
+      "invalid_calculations": 0
+    },
+    "gola": {
+      "back_templates": 4484,
+      "cases": 89680,
+      "invalid_calculations": 0
+    }
+  },
+  "notes": [
+    "PA KANAL => back panel W x H external",
+    "ME KANAL => clear opening + 2 x groove depth on X/Z",
+    "Groove depth clamped to body thickness - 2 mm",
+    "BACK_GROOVE operations persisted on SideLeft/SideRight/Bottom/Top",
+    "Back cut dimensions persisted to part_overrides_json"
+  ],
+  "runtime_note": "SketchUp runtime is not available in this environment; geometric transform must be verified in SketchUp."
+}

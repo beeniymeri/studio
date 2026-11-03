@@ -1,0 +1,29 @@
+AJ STUDIO PRO v1.7.3 — CNC TOOLBAR ICON + MINIFIX HEALTH 3/3
+
+BASE
+- Built directly from AJ_STUDIO_PRO_v1_7_2_CNC_MINIFIX_3X3_FRONT_FACE_PRO.rbz.
+- All existing v1.7.2 modules retained.
+
+CNC TOOLBAR
+- New CNC Machining toolbar identity: cnc_machining.svg.
+- Added dedicated raster icons: 16 / 24 / 32 / 48 / 64 px.
+- Toolbar resolver now prefers exact-size PNG on Windows/SketchUp, with SVG fallback.
+- Small and large toolbar icons are resolved independently.
+- CNC Machining command explicitly uses the new CNC icon pack.
+
+MINIFIX 3/3
+- Added MINIFIX HEALTH 3/3 read-only audit inside CNC Studio.
+- Reports COMPLETE / INCOMPLETE connections.
+- Detects missing CAM_HOUSING / EDGE_BORE / MATE_PILOT.
+- Detects duplicate roles and orphan Minifix operations without Connection ID.
+- Reports physical entity_pid for each linked operation.
+- Re-validates Minifix geometry for the selected machine profile.
+
+ENTITY SAFETY
+- Fixed remaining linked MOVE grouping that still grouped by displayed part code.
+- Linked Minifix MOVE now groups/returns parts by physical CNC row identity / entity_pid.
+- Smart Minifix persistence grouping now uses cnc_row_identity instead of Ruby object_id.
+- AUTO Minifix cleanup is version-independent (SMART_MINIFIX_AUTO_V*), preventing stale automatic connections after future upgrades.
+
+BUILD
+- AJ CNC Studio build: 1.7.3

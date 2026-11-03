@@ -1,0 +1,24 @@
+{
+  "version": "1.6.6",
+  "checks": {
+    "cnc_build_1_6_6": true,
+    "root_version_1_6_6": true,
+    "back_groove_long_side_default": true,
+    "back_groove_auto_axis_logic": true,
+    "smart_minifix_edge_bore": true,
+    "smart_minifix_move_backend": true,
+    "move_callback": true,
+    "cad_move_ui": true,
+    "linked_move_ui": true,
+    "edge_visualization_3d": true,
+    "back_groove_edit_fields": true,
+    "ruby_syntax_all": true,
+    "javascript_syntax": true
+  },
+  "passed": 13,
+  "total": 13,
+  "ruby_files_checked": 57,
+  "js_blocks_checked": 1,
+  "runtime_sketchup_tested": false,
+  "physical_cnc_tested": false
+}

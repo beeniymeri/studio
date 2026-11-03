@@ -1,0 +1,14 @@
+{
+  "version": "5.6.36",
+  "fix": "COLUMN_EDITOR_RESTORED_FROM_V5_6_34",
+  "module_editor_exact_v5_6_34_sha256": "8d9fa54543920fc0d9899313c60eca9eae145e2383e59e029b0cc05a4ae647e5",
+  "summary_cut_list_preserved": true,
+  "column_dialog_fresh_preferences_key": "AJCabinetColumnEditor_RESTORED_v534_v536",
+  "ruby_files": 26,
+  "ruby_syntax_errors": 0,
+  "json_files": 8122,
+  "json_parse_errors": 0,
+  "inline_js_blocks": 12,
+  "js_syntax_errors": 0,
+  "runtime_sketchup_tested": false
+}

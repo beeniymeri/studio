@@ -1,0 +1,17 @@
+{
+  "version": "5.6.46",
+  "base": "5.6.44",
+  "checks": {
+    "selection_observer_preserved": true,
+    "quick_editor_preserved_plus_wardrobe_module": true,
+    "wardrobe_only_panel_visibility": true,
+    "vertical_zones": true,
+    "horizontal_shelves": true,
+    "fixed_horizontal_partitions": true,
+    "zone_drawers_auto": true,
+    "clothes_rail": true,
+    "presets": 12,
+    "ruby_syntax_files": 27,
+    "javascript_syntax": "OK"
+  }
+}

@@ -1,0 +1,25 @@
+AJ STUDIO PRO v1.8.26 — GARDEROBA PRO INDUSTRIAL CONSOLIDATED
+Build date: 2026-10-16
+Base package: AJ STUDIO PRO v1.8.24 toolbar/CAD wizard archive
+
+Integrated changes
+- Retained the unified GARDEROBA PRO command in the main AJ Studio Pro toolbar.
+- Krijo nga zero wizard now supports hinged, sliding, glass/aluminium-frame and no-door configuration paths.
+- Hinged doors use user-selected count (2-6) and independent left/right side gap, between-door gap, top gap and bottom gap.
+- Sliding configuration creates two offset leaves plus upper/lower track geometry and production metadata.
+- Glass/aluminium configuration creates frame stiles/rails and an inset glass panel per door; glass material alpha is set when supported by the SketchUp material API.
+- Filler/lajsne settings now carry independent side heights/depths and top width/depth, in addition to their protrusion/height values.
+- Optional four adjustable cylindrical feet can be generated with user-defined height; foot components are tagged as non-nestable hardware.
+- Corrected new-wardrobe CAD envelope calculation: the interior editor now uses the carcass's declared W/H/D and panel/back thickness instead of the overall definition bounds, which can include protruding doors and fillers.
+- Door/filler/foot configuration is persisted as component metadata and the CAD layout/settings JSON.
+- Extension version incremented to 5.6.107; WardrobeDesignerPro module version incremented to 5.6.81.
+
+Validation performed
+- Ruby syntax checks for changed Ruby files.
+- Node JavaScript syntax check for the embedded Garderoba PRO UI script.
+- Archive integrity test after packaging.
+
+Limitations that remain
+- This is a substantial consolidated development build, not a machine-certified production release. The plugin was not executed inside SketchUp in this environment.
+- Sliding rails/leaves and glass frames are parametric geometric representations; exact commercial hardware clearances/profiles and manufacturer-specific fittings still require user-selected system dimensions and in-SketchUp validation.
+- CNC postprocessors and all downstream Cut List/Nesting/production paths were not end-to-end tested in SketchUp. Validate sample models and cut reports before shop production.

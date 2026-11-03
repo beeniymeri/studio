@@ -1,0 +1,11 @@
+{
+  "version": "5.6.10",
+  "focus": "STRUCTURE_EDITOR_PHYSICAL_APPLY",
+  "fixes": [
+    "local-axis resize for rotated Top/Bottom/Side panels",
+    "physical post-condition verification after structure apply",
+    "no full-cabinet scaling",
+    "AJ part override sync after structural change"
+  ],
+  "runtime_sketchup_tested": false
+}

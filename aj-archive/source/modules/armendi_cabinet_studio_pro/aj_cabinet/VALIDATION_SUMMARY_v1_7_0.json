@@ -1,0 +1,37 @@
+{
+  "version": "1.7.0",
+  "catalog_standard_count": 2979,
+  "catalog_gola_count": 2500,
+  "total_models": 5479,
+  "quick_editor": true,
+  "user_material_library": "JPG/JPEG/PNG persistent in LocalAppData",
+  "gola_finishes": [
+    "ANOD",
+    "BLACK",
+    "GOLD",
+    "ANTH",
+    "WHITE",
+    "CHAMP",
+    "FRONT"
+  ],
+  "gola_front_extension_default_mm": 10,
+  "gola_front_extension_range_mm": [
+    0,
+    25
+  ],
+  "roles_user_texture": [
+    "body",
+    "front",
+    "back",
+    "plinth",
+    "filler",
+    "gola"
+  ],
+  "checks": {
+    "ruby_syntax": "OK",
+    "javascript_syntax": "OK",
+    "callbacks_missing": 0,
+    "json_errors": 0,
+    "duplicate_html_ids": 0
+  }
+}

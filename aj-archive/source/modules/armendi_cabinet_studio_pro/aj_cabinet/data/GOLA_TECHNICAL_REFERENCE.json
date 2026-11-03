@@ -1,0 +1,27 @@
+{
+  "system": "AJ GOLA Standard Clean",
+  "version": "1.8.2",
+  "default_family": "AJ_STANDARD_CLEAN",
+  "rule_sq": "Të gjitha korpuset horizontale GOLA përdorin të njëjtën familje gjeometrike të pastër, pa brinjë/vija të brendshme. Finiši (alumin, e zezë, gold, antracit, e bardhë, shampanjë ose sipas frontit) ndryshon vetëm materialin vizual dhe jo seksionin e profilit.",
+  "horizontal_profiles": {
+    "upper_clean": {
+      "code": "AJ-GOLA-U57-CLEAN",
+      "profile_mm": [57.0, 19.6],
+      "side_machining_mm": [57.0, 19.6],
+      "inside_corner_radius_mm": 5.0,
+      "mount": "nën banak / upper; futet në prerjen e anësores"
+    },
+    "central_clean": {
+      "code": "AJ-GOLA-C60-CLEAN",
+      "profile_mm": [60.0, 24.3],
+      "side_machining_mm": [60.0, 24.3],
+      "inside_corner_radius_mm": 4.6,
+      "mount": "mes dy fronteve/sirtarëve; futet në prerjen e anësores"
+    }
+  },
+  "vertical_profile": {
+    "code": "AJ-GOLA-V-CLEAN",
+    "mount": "jashtë anësores për frigorifer/kolonë; majtas ose djathtas",
+    "visible_internal_ribs": false
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": "1.9.0",
+  "generated_at": "2026-08-10",
+  "standard_catalog_count": 3479,
+  "gola_catalog_count": 2500,
+  "total_models": 5979,
+  "new_handle_ready_variants": 500,
+  "handle_ready_distribution": {
+    "H03": 100,
+    "H26": 100,
+    "H37": 100,
+    "H14": 100,
+    "H42": 100
+  },
+  "parametric_handle_models": 50,
+  "handle_codes_unique": true,
+  "json_errors": [],
+  "ui_callbacks_used": 72,
+  "ruby_callbacks_registered": 79,
+  "missing_ui_callbacks": [],
+  "latest_user_gola_reference": {
+    "path": "reference_models/G25_BZ_300_1D_ANOD_USER_LATEST_REFERENCE.skp",
+    "size_bytes": 49370,
+    "sha256": "8b00dd3d6579ed7cfe160f416275c3aa1eca82bd8d9c246a2764744b75c08e1c",
+    "usage": "reference_only; current GOLA placement engine intentionally unchanged in v1.9.0"
+  },
+  "project_json_format": "AJ_CABINET_SKETCHUP_PROJECT_V5",
+  "runtime_note": "Static validation only; final SketchUp geometry/UI must be tested in SketchUp."
+}

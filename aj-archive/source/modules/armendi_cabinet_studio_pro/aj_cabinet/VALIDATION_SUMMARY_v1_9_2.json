@@ -1,0 +1,22 @@
+{
+  "version": "1.9.2",
+  "catalog_standard_count": 3479,
+  "gola_count": 4500,
+  "total_models": 7979,
+  "handle_database_count": 50,
+  "user_reference_master_sha256": "8b00dd3d6579ed7cfe160f416275c3aa1eca82bd8d9c246a2764744b75c08e1c",
+  "axis_standard": "X=GJERESI; Y=THELLESI; Z=LARTESI",
+  "critical_fixes": [
+    "GOLA legacy coordinates X=depth/Y=width are mapped to canonical X=width/Y=depth at geometry creation.",
+    "GOLA assembly receives the same XY normalization as the cabinet body.",
+    "Notched side panels are normalized to canonical axes after machining geometry is created.",
+    "Latest user-uploaded G25-BZ-300-1D-ANOD SKP replaces the stale reference master and is used automatically for the exact 300x720x560 model.",
+    "50 handle models are loaded from data/handles.json.",
+    "Enabled handles become real SketchUp components; recursive front lookup and visible-geometry fallback are enabled."
+  ],
+  "static_validation": {
+    "ruby_syntax": "OK",
+    "json_parse_errors": 0,
+    "ui_callbacks_missing": 0
+  }
+}

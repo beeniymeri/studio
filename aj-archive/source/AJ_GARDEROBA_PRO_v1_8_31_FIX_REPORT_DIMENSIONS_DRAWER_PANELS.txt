@@ -1,0 +1,5 @@
+AJ STUDIO PRO v1.8.31 — Garderoba PRO fixes
+- PDF/report action no longer opens a new browser window, avoiding SketchUp WebDialog popup blocking. It downloads a standalone HTML report that can be opened and printed/saved as PDF.
+- CAD preview now labels each shelf and divider with W/H/D dimensions; drawer blocks show W/H/D and count.
+- Drawer internal boxes in side_panels mode account for both panel thicknesses plus runner clearances, shortening the drawer box width to fit inside the side panels.
+Validation: Ruby syntax and archive integrity are checked. Actual SketchUp runtime, PDF print workflow, and Cut List/Nesting/CNC end-to-end behavior are not runtime-tested here.

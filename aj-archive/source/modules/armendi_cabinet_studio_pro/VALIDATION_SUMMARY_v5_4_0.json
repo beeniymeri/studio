@@ -1,0 +1,19 @@
+{
+  "version": "5.4.0",
+  "ruby_files": 26,
+  "html_files": 10,
+  "json_files": 8072,
+  "catalog_standard_count": 3543,
+  "aventos_dedicated_presets": 21,
+  "gola_template_count": 4500,
+  "features": [
+    "Shelf count editor 0-20",
+    "Unified STANDARD/GOLA modular editors",
+    "Editable GOLA legs/plinth/materials",
+    "GOLA structural white default previews",
+    "Column zone editor for oven/microwave stacks",
+    "AVENTOS dedicated cabinet presets",
+    "Technical Exploded report",
+    "A3 Shop Drawing PRO report"
+  ]
+}

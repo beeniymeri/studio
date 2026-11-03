@@ -1,0 +1,29 @@
+{
+  "version": "5.5.0",
+  "build": "INDUSTRIAL_OPTIMIZER_CUTLIST_NESTING_PRO",
+  "reference_inputs": {
+    "sketchcut_pdf": "testt.pdf (4 pages: results, parts, nesting sheets)",
+    "reference_plugin": "LP_AJ_INDUSTRIAL_1_4_2N_NESTPDF_HEADER_FIX.rbz"
+  },
+  "implemented": [
+    "MaxRects BSSF/BAF/BLSF multi-order",
+    "Guillotine PRO with short_axis/long_axis/min_area/max_area splits",
+    "Panel Saw / full-band guillotine mode",
+    "Extreme deterministic multi-start candidates",
+    "Industrial score includes sheets, waste, cut length estimate, reusable remnant, fragmentation and rotations",
+    "Material/color-based nesting preview",
+    "Cut List + Nesting PRO print: Results + Parts + one nesting page per sheet",
+    "Kerf, independent trim L/R/T/B, grain lock, 90-degree rotation, offcuts, reusable remnants, ABS visualization",
+    "CSV and DXF export preserved"
+  ],
+  "validation": {
+    "ruby_files": 26,
+    "html_inline_js": 9,
+    "json_files": 8080,
+    "zip_integrity": "OK"
+  },
+  "notes": [
+    "Cut length is a geometric estimate from merged internal part-edge segments; final saw-machine path depends on machine/postprocessor.",
+    "Runtime SketchUp API behavior must be tested in SketchUp."
+  ]
+}

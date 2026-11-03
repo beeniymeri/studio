@@ -1,0 +1,20 @@
+{
+  "version": "5.1.0",
+  "features": {
+    "material_editor_linked_folders": true,
+    "material_folder_persistence": true,
+    "material_preview_data_uri": true,
+    "role_material_application": ["body", "front", "back", "plinth", "filler", "gola"],
+    "license_types": ["3D", "3M", "12M", "24M", "PERM"],
+    "legacy_license_verification": true,
+    "license_file_activation": true,
+    "google_drive_update_center": true,
+    "material_folders_synced_to_component_finder": true,
+    "action_specific_icons": true
+  },
+  "security": {
+    "client_contains_private_license_key": false,
+    "license_signature": "RSA-SHA256",
+    "generator_is_separate_admin_only_package": true
+  }
+}

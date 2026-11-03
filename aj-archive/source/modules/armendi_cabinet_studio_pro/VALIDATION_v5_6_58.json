@@ -1,0 +1,20 @@
+{
+  "version": "5.6.58",
+  "date": "2026-09-02",
+  "feature": "BIESSE SELCO / OSI XML CutList export",
+  "scope": [
+    "machine export profile",
+    "Biesse XML writer",
+    "Machine Export UI"
+  ],
+  "direct_program_xml": false,
+  "reason": "Executable OSI PROGRAM XML requires proprietary Chk on final Cut; not fabricated.",
+  "tests": {
+    "ruby_syntax": "26/26 OK",
+    "machine_export_javascript": "node --check OK",
+    "xml_well_formed": "sample parsed with XML parser OK",
+    "rbz_zip_integrity": "OK (unzip -t)",
+    "quick_editor_unchanged": "SHA256 d8ae5bdb77729d82c2d87b52fa2ab9e442520129bf35c9b966f112cd9a1ab981 == v5.6.57",
+    "part_quick_editor_unchanged": "SHA256 cc05636decc253f605ee51b2c545af64707f0aa654fd082125e45e08bcff4bc9 == v5.6.57"
+  }
+}

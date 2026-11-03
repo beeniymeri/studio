@@ -1,0 +1,257 @@
+// Kitchen wizard: generates a complete kitchen (room, units, worktops, appliances, lights, decor)
+// from a handful of choices. Also home of the style and worktop helpers shared with the app.
+
+import { CATALOG, fromCatalog, accessoryDef, panelDef } from './catalog.js';
+import { rectangleWalls, rid } from './room.js';
+import { STYLES, board } from './materials.js';
+
+export const LAYOUTS = {
+  I: { label: 'Straight', sides: ['back'] },
+  L: { label: 'L-shape', sides: ['back', 'right'] },
+  U: { label: 'U-shape', sides: ['left', 'back', 'right'] },
+  galley: { label: 'Galley', sides: ['back', 'front'] },
+  Iisland: { label: 'Straight + island', sides: ['back'], island: true },
+  Lisland: { label: 'L-shape + island', sides: ['back', 'right'], island: true },
+};
+
+const byCode = (code) => CATALOG.find((c) => c.code === code);
+const depthOf = (spec) => spec.d + (spec.backMode === 'groove' ? 0 : spec.type === 'island' ? spec.t : spec.bt);
+
+export function applyStyle(spec, style) {
+  if (!style) return spec;
+  spec.mat.front = spec.type === 'wall' && spec.zones?.some((z) => z.kind === 'glass') ? style.body : style.front;
+  spec.mat.body = style.body;
+  spec.mat.drawer = style.body === 'C-ANTH' ? 'C-ANTH' : 'C-DRAWER';
+  spec.handle.code = style.handle;
+  spec.handle.finish = style.finish;
+  spec.handleless = { ...spec.handleless, on: !!style.gola, finish: style.finish === 'M-BLACK' ? 'M-BLACK' : 'M-ALU' };
+  return spec;
+}
+
+/** Fill a length with standard unit widths (largest first); the remainder becomes a filler. */
+export function fillWidths(L, widths = [600, 500, 450, 400, 300]) {
+  const out = [];
+  let left = Math.round(L);
+  while (left >= widths.at(-1)) {
+    const w = widths.find((x) => x <= left);
+    out.push(w);
+    left -= w;
+  }
+  if (left >= 20) out.push(left);
+  return out;
+}
+
+/** Worktop over cabinets that share one rotation: returns { spec, pos, rot }. */
+export function worktopFor(cabs, { mat = 'W-QUARTZ', over = 20, back = 0 } = {}) {
+  const rot = cabs[0].rot;
+  const c = Math.cos((-rot * Math.PI) / 180), s = Math.sin((-rot * Math.PI) / 180);
+  const mn = [Infinity, Infinity], mx = [-Infinity, -Infinity];
+  let top = 0;
+  for (const i of cabs) {
+    const sp = i.spec;
+    top = Math.max(top, i.pos[2] + (sp.plinth || 0) + sp.h);
+    const cr = Math.cos((i.rot * Math.PI) / 180), sr = Math.sin((i.rot * Math.PI) / 180);
+    for (const x of [0, sp.w]) for (const y of [-(sp.ft + 2), depthOf(sp)]) {
+      const wx = i.pos[0] + x * cr - y * sr, wy = i.pos[1] + x * sr + y * cr;
+      const lx = wx * c - wy * s, ly = wx * s + wy * c;
+      mn[0] = Math.min(mn[0], lx); mx[0] = Math.max(mx[0], lx); mn[1] = Math.min(mn[1], ly); mx[1] = Math.max(mx[1], ly);
+    }
+  }
+  const lx = mn[0], ly = mn[1] - over;
+  const cr = Math.cos((rot * Math.PI) / 180), sr = Math.sin((rot * Math.PI) / 180);
+  const t = board(mat)?.t || 30;
+  return { spec: { w: Math.round(mx[0] - mn[0]), d: Math.round(mx[1] - mn[1] + over + back), t, mat, splash: 0 }, pos: [lx * cr - ly * sr, lx * sr + ly * cr, top].map((v) => Math.round(v * 10) / 10), rot };
+}
+
+export function generateKitchen(o) {
+  const W = +o.width || 3600, Dp = +o.depth || 3000, H = +o.height || 2600;
+  const style = STYLES.find((s) => s.id === o.style) || STYLES[0];
+  const layout = LAYOUTS[o.layout] || LAYOUTS.I;
+  const walls = rectangleWalls(W, Dp, H, 100, style.walls);
+  const [backW, , frontW, leftW] = walls;
+  const room = { walls, openings: [], floorMat: style.floor, wallMat: style.walls, height: H, ceiling: true, showWalls: true };
+  const items = [], worktops = [];
+  const wtMat = style.worktop;
+  const wtT = board(wtMat)?.t || 30;
+  const top = 820 + wtT;
+  const wallZ = 1450, wallH = o.wallH || 720;
+  const has = (side) => layout.sides.includes(side);
+
+  const cab = (code, over = {}) => {
+    const it = byCode(code);
+    const d = fromCatalog(it);
+    Object.assign(d.spec, over);
+    applyStyle(d.spec, style);
+    if (d.spec.type === 'wall') d.spec.led = true;
+    return d;
+  };
+  const filler = (w, h) => panelDef({ code: `FILL-${w}`, name: `Filler ${w}`, spec: { w, d: 18, h, mat: style.front, label: 'Filler' } });
+  // place along a side; s = distance along the run from its start corner
+  // (back: from the left corner · right/left: from the back corners · front: from the right corner)
+  const frames = {
+    back: { rot: 0, at: (s, back) => [s, -back] },
+    right: { rot: 270, at: (s, back) => [W - back, -s] },
+    front: { rot: 180, at: (s, back) => [W - s, -Dp + back] },
+    left: { rot: 90, at: (s, back, w) => [back, -(s + w)] },
+  };
+  const put = (side, s, def, z = 0, run) => {
+    const f = frames[side];
+    // fillers sit in the front plane of the run: base units are 564 deep, wall units 324, fronts 20 in front
+    const back = def.kind === 'cabinet' ? depthOf(def.spec) : z > 0 ? 344 : 584;
+    const [x, y] = f.at(s, back, def.spec.w);
+    const rec = { def, pos: [x, y, z], rot: f.rot };
+    items.push(rec);
+    run?.push(rec);
+    return rec;
+  };
+  const placeRun = (side, s0, s1, codes, z, run) => {
+    let s = s0;
+    for (const c of codes) {
+      if (typeof c === 'number') {
+        // filler strip in the front plane; base fillers count for the worktop extent
+        const rec = put(side, s, filler(c, z ? wallH : 820), z, null);
+        if (!z && run) run.push({ pos: [...frames[side].at(s, 564, c), 0], rot: rec.rot, def: { spec: { w: c, h: 720, d: 560, plinth: 100, ft: 18, bt: 4 } } });
+        s += c;
+        continue;
+      }
+      const d = cab(c);
+      put(side, s, d, z, run);
+      s += d.spec.w;
+    }
+    return s;
+  };
+  const baseCodes = (L) => fillWidths(L).map((w) => (w >= 300 && [300, 400, 450, 500, 600].includes(w) ? (w >= 400 ? `D${w}-3` : `B${w}-1D`) : w));
+  const altBase = (L, i) => fillWidths(L).map((w, k) => ([300, 400, 450, 500, 600].includes(w) ? ((k + i) % 2 ? `D${w}-3` : `B${w}-${w <= 500 ? 1 : 2}D`) : w));
+  const wallCodes = (L) => fillWidths(L, [600, 500, 450, 400, 300]).map((w) => ([300, 400, 450, 500, 600].includes(w) ? `W${w}-${wallH}` : w));
+
+  const sideLen = { back: W, front: W, left: Dp, right: Dp };
+  const CORNER = 1000, DEPTH = 604;
+  const runs = {};
+
+  // ---- back run (always present)
+  {
+    const run = (runs.back = []);
+    let s0 = has('left') ? CORNER : 0;
+    const s1 = W;
+    if (has('left')) { const d = cab('CB1000-L'); put('back', 0, d, 0, run); }
+    // tall units at the start (or at the end of the right run for U)
+    if (!has('left') && o.talls) {
+      for (const code of ['TF600', 'TOM600']) { const d = cab(code); put('back', s0, d, 0, null); s0 += 600; }
+    }
+    const rightCorner = has('right') ? CORNER : 0;
+    const usable = s1 - rightCorner - s0;
+    const sinkW = usable >= 2600 ? 800 : 600;
+    const hobOnBack = usable >= sinkW + 800 + 1200;
+    const sinkS = s0 + Math.round((usable * (hobOnBack ? 0.38 : 0.5) - sinkW / 2) / 50) * 50;
+    const hobS = hobOnBack ? Math.min(s1 - rightCorner - 800 - 300, sinkS + sinkW + 600) : null;
+    // segments: [s0, sinkS) dishwasher+fill · sink · [.., hobS) fill · hob · [.., end) fill
+    const leftLen = sinkS - s0;
+    if (leftLen >= 600) { placeRun('back', s0, sinkS - 600, altBase(leftLen - 600, 0), 0, run); put('back', sinkS - 600, cab('DW600'), 0, run); }
+    else placeRun('back', s0, sinkS, altBase(leftLen, 0), 0, run);
+    put('back', sinkS, cab(`S${sinkW}`), 0, run);
+    let s = sinkS + sinkW;
+    if (hobOnBack) {
+      placeRun('back', s, hobS, altBase(hobS - s, 1), 0, run);
+      put('back', hobS, cab('HB800-3'), 0, run);
+      s = hobS + 800;
+    }
+    placeRun('back', s, s1 - rightCorner, altBase(s1 - rightCorner - s, 0), 0, run);
+    if (has('right')) put('back', s1 - CORNER, cab('CB1000-R'), 0, run);
+    worktops.push(worktopFor(run.map((r) => ({ pos: r.pos, rot: r.rot, spec: r.def.spec })), { mat: wtMat }));
+
+    // window above the sink, sink + tap accessories
+    const winW = 1000;
+    room.openings.push({ id: rid('O'), wall: backW.id, type: 'window', at: sinkS + sinkW / 2 - winW / 2, w: winW, h: 1050, sill: 1250 });
+    items.push({ def: accessoryDef(sinkW === 800 ? 'sink80' : 'sink60', style.worktop === 'W-GRANITE' ? 3 : 1), pos: [sinkS, -552, top], rot: 0 });
+    items.push({ def: accessoryDef('tap', ['M-BRASS', 'M-BRONZE'].includes(style.finish) ? 4 : style.finish === 'M-BLACK' ? 1 : 0), pos: [sinkS + sinkW / 2, -45, top], rot: 0 });
+    let hobX = null;
+    if (hobOnBack) {
+      hobX = hobS;
+      items.push({ def: accessoryDef('hob', 1), pos: [hobS + 10, -562, top], rot: 0 });
+      items.push({ def: accessoryDef('hood', style.finish === 'M-BLACK' ? 5 : 2), pos: [hobS, -500, 1600], rot: 0 });
+    }
+    // wall units: skip the window zone and the hood zone
+    if (o.wallUnits) {
+      const ws0 = has('left') ? 0 : o.talls ? 1200 : 0;
+      const blocks = [[sinkS + sinkW / 2 - winW / 2 - 150, sinkS + sinkW / 2 + winW / 2 + 150]];
+      if (hobX != null) blocks.push([hobX, hobX + 800]);
+      blocks.sort((a, b) => a[0] - b[0]);
+      let cur = ws0;
+      for (const [a, b] of blocks) { if (a - cur >= 300) placeRun('back', cur, a, wallCodes(a - cur), wallZ); cur = Math.max(cur, b); }
+      if (W - cur >= 300) placeRun('back', cur, W, wallCodes(W - cur), wallZ);
+    }
+    items.push({ def: accessoryDef('products', 0), pos: [s0 + 80, -430, top], rot: 0 });
+  }
+
+  // ---- side runs
+  for (const side of ['right', 'left', 'front']) {
+    if (!has(side)) continue;
+    const run = (runs[side] = []);
+    const L = sideLen[side];
+    let s = side === 'front' ? 0 : DEPTH;           // start after the back run's depth (corner)
+    let end = L - (side === 'front' ? 0 : 900);       // keep a passage at the room front
+    if (side === 'right' && has('left') && o.talls) { end -= 1200; }
+    const hobHere = !runs.back.some((r) => r.def.code === 'HB800-3') && side !== 'left';
+    if (hobHere && end - s >= 800) {
+      const hs = s + Math.round((end - s - 800) / 2 / 50) * 50;
+      placeRun(side, s, hs, altBase(hs - s, 1), 0, run);
+      const rec = put(side, hs, cab('HB800-3'), 0, run);
+      // hob and hood positions in the hob unit's own frame
+      const a = (rec.rot * Math.PI) / 180;
+      const local = (lx, ly) => [rec.pos[0] + lx * Math.cos(a) - ly * Math.sin(a), rec.pos[1] + lx * Math.sin(a) + ly * Math.cos(a)];
+      const hob = local(10, 2), hood = local(0, 64);
+      items.push({ def: accessoryDef('hob', 1), pos: [hob[0], hob[1], top], rot: rec.rot });
+      items.push({ def: accessoryDef('hood', 1), pos: [hood[0], hood[1], 1600], rot: rec.rot });
+      s = hs + 800;
+    }
+    placeRun(side, s, end, altBase(end - s, 0), 0, run);
+    if (side === 'right' && has('left') && o.talls) { let ts = end; for (const code of ['TOM600', 'TF600']) { put('right', ts, cab(code), 0, null); ts += 600; } }
+    if (run.length) worktops.push(worktopFor(run.map((r) => ({ pos: r.pos, rot: r.rot, spec: r.def.spec })), { mat: wtMat }));
+    if (o.wallUnits && side !== 'front') {
+      // wall units start after the back wall units' depth and skip the hood zone
+      const hob = run.find((r) => r.def.code === 'HB800-3');
+      const sHob = hob ? (side === 'right' ? -hob.pos[1] : -hob.pos[1] - 800) : null;
+      const startS = 324, stop = end;
+      if (sHob != null) {
+        if (sHob - startS >= 300) placeRun(side, startS, sHob, wallCodes(sHob - startS), wallZ);
+        if (stop - (sHob + 800) >= 300) placeRun(side, sHob + 800, stop, wallCodes(stop - sHob - 800), wallZ);
+      } else if (stop - startS >= 300) placeRun(side, startS, stop, wallCodes(stop - startS), wallZ);
+    }
+  }
+
+  // ---- island
+  if (layout.island) {
+    const len = Math.min(2400, Math.max(1200, Math.floor((W - 1800) / 600) * 600));
+    const x0 = Math.round((W - len) / 2 / 10) * 10;
+    const frontY = -DEPTH - 1100;
+    const run = [];
+    const codes = len >= 2400 ? ['ID600-3', 'I1200', 'ID600-3'] : len >= 1800 ? ['ID600-3', 'I1200'] : ['I1200'];
+    let x = x0 + len;
+    for (const c of codes) {
+      const d = cab(c);
+      const rec = { def: d, pos: [x, frontY - 20, 0], rot: 180 };
+      items.push(rec); run.push(rec);
+      x -= d.spec.w;
+    }
+    const wt = worktopFor(run.map((r) => ({ pos: r.pos, rot: r.rot, spec: r.def.spec })), { mat: wtMat, over: 20, back: 300 });
+    worktops.push(wt);
+    const seatY = frontY - 20 - 618 - 300;
+    for (let i = 0; i < Math.round(len / 650); i++) items.push({ def: accessoryDef('stool', ['M-BRASS', 'M-BRONZE'].includes(style.finish) ? 4 : style.finish === 'M-BLACK' ? 2 : 0), pos: [x0 + 120 + i * 650, seatY - 300, 0], rot: 0 });
+    const cy = frontY - 20 - (618 + 300) / 2 + 10;
+    for (let i = 0; i < 3; i++) items.push({ def: accessoryDef('pendant', style.finish === 'M-BRASS' ? 1 : 0), pos: [x0 + len / 2 - 150 + (i - 1) * 750, cy - 150, H], rot: 0 });
+    items.push({ def: accessoryDef('fruit', 3), pos: [x0 + len / 2 - 150, cy - 150, top], rot: 0 });
+  } else {
+    // dining table instead of an island when there is room
+    if (Dp >= 3200 && !has('front')) {
+      const tx = W / 2 - 800, ty = -Dp + 700;
+      items.push({ def: accessoryDef('table', 0), pos: [tx, ty, 0], rot: 0 });
+      for (const [dx, dy, r] of [[250, -350, 0], [900, -350, 0], [450, 1250, 180], [1100, 1250, 180]]) items.push({ def: accessoryDef('chair', 0), pos: [tx + dx, ty + dy, 0], rot: r });
+      items.push({ def: accessoryDef('pendant', 3), pos: [tx + 200, ty + 425, H], rot: 0 });
+    }
+  }
+
+  // ---- door & decor
+  room.openings.push({ id: rid('O'), wall: has('left') ? frontW.id : leftW.id, type: 'door', at: has('left') ? W / 2 - 450 : 200, w: 900, h: 2100, sill: 0 });
+  items.push({ def: accessoryDef('plant', 0), pos: [W - 520, -Dp + 300, 0], rot: 0 });
+  return { room, items, worktops };
+}

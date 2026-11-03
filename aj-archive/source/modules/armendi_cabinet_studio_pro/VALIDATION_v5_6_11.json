@@ -1,0 +1,14 @@
+{
+  "version": "5.6.11",
+  "scope": "plugin_update_version_detection",
+  "checks": [
+    "Updater current_version uses ARMENDI CABINET STUDIO PRO host version",
+    "Current 5.6.10 + only 5.6.10 in folder => update_available false",
+    "Current 5.6.10 + 5.6.11 in folder => update_available true",
+    "Multiple RBZ files => highest semantic version selected",
+    "Explicit vX_Y_Z takes priority over dates/build numbers in filename",
+    "Toolbar UPDATE and Settings UPDATE both enforce pre-install version check"
+  ],
+  "ruby_syntax_files_ok": 26,
+  "json_files_ok_before_this_validation": 8097
+}

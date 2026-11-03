@@ -1,0 +1,27 @@
+{
+  "code": "WR-07",
+  "category": "Dollapa dhome gjumi — Master SKP",
+  "name": "Dollap 50 cm",
+  "description": "Model master i integruar direkt nga skedari SketchUp i përdoruesit. Gjeometria vendoset si komponent real.",
+  "cabinet_type": "Dollap dhome gjumi",
+  "reference_wardrobe_code": "WR-07",
+  "spec": {
+    "material": "Melamine",
+    "decor": "Sipas masterit",
+    "front_material": "MDF",
+    "front_decor": "Sipas masterit",
+    "back_material": "HDF 3mm",
+    "back_decor": "Sipas masterit"
+  },
+  "base_dims": [
+    500,
+    2200,
+    600
+  ],
+  "boxes": [],
+  "parts": [],
+  "hardware": [],
+  "warnings": [
+    "Master SKP: dimensionet bazë lexohen nga gjeometria reale gjatë vendosjes."
+  ]
+}

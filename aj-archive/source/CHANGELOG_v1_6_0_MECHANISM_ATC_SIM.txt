@@ -1,0 +1,10 @@
+AJ STUDIO PRO — CNC Machining Studio v1.6.0
+
+- Hinge CNC now resolves actual SketchUp mechanism side from opening_side / hardware config / generated HardwareHinge.
+- Wrong-side stale AUTO/SYNC hinge operations are removed before mechanism resync; manual hinge ops are preserved.
+- Hinge cup recipe reads actual preset values when available and AUTO TOOL selects hinge bit.
+- Added fast workflow buttons and visible mechanism linkage per part.
+- Added independent PLAY / PAUSE / STOP.
+- Added ATC live visual sequence: return tool -> pick tool -> move -> cut/drill -> retract -> return -> home.
+- Added visual gantry, spindle, tool magazine, highlighted requested tool and live process phase.
+- Existing AJ STUDIO PRO modules remain unchanged outside CNC Studio main/UI.

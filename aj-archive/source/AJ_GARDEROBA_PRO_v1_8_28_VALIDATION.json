@@ -1,0 +1,17 @@
+{
+  "package": "AJ_STUDIO_PRO_v1_8_28_GARDEROBA_QUICK_EDIT_CAD_DIMENSIONS.rbz",
+  "ruby_syntax": "passed (57 Ruby files)",
+  "javascript_syntax": "passed (node --check)",
+  "archive_integrity": "passed (unzip -tq)",
+  "sketchup_runtime_test": false,
+  "cut_list_nesting_cnc_end_to_end_test": false,
+  "features": [
+    "dedicated quick-edit dialog when selecting an element",
+    "drawer count and construction mode editing",
+    "drawer box dimensions and panel thickness controls",
+    "optional 36 mm side panels with editable depth and height",
+    "shelf, divider, rod and door quick-edit parameters",
+    "clickable CAD W/H/D labels and proportional resize of CAD layout",
+    "save to CAD or save and apply to SketchUp"
+  ]
+}

@@ -1,0 +1,7 @@
+AJ STUDIO PRO v1.6.8
+- Fixed Smart Minifix placement being cancelled by machine edge capability validation.
+- Guaranteed linked CAM_HOUSING + EDGE_BORE + MATE_PILOT persistence.
+- Added real U/V/T geometry validation for Minifix coordinates.
+- Added horizontal drilling metadata and HORIZONTAL_DRILLING setup requirement.
+- Added post-write readback verification before SketchUp operation commit.
+- Added explicit UI confirmation for saved EDGE bore.

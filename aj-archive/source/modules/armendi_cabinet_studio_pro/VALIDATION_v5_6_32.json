@@ -1,0 +1,19 @@
+{
+  "version": "5.6.32",
+  "feature": "COLUMN_EDITOR_EDIT_THEN_APPLY",
+  "ruby_files": 26,
+  "ruby_errors": 0,
+  "json_files": 8118,
+  "json_errors": 0,
+  "inline_js_blocks": 12,
+  "javascript_errors": 0,
+  "column_delta_cases": 2187,
+  "column_delta_failures": 0,
+  "notes": [
+    "Lower door, oven and microwave fields are editable before apply",
+    "Top front is AUTO compensation",
+    "Single apply sends all edited values",
+    "Total column height is preserved by delta compensation",
+    "Static validation only; SketchUp runtime unavailable"
+  ]
+}

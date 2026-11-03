@@ -1,0 +1,167 @@
+{
+  "version": "5.6.22",
+  "feature": "CNC_INDUSTRIAL_MULTIPASS_PROFILE_ENGINE",
+  "ruby_files": 26,
+  "ruby_errors": [],
+  "json_files": 8108,
+  "json_errors": [],
+  "javascript_blocks": 11,
+  "javascript_errors": [],
+  "cnc_models": 200,
+  "unique_codes": 200,
+  "unique_names": 200,
+  "empty_models": [],
+  "no_plan_cases": [],
+  "representative_front_sizes_mm": [
+    [
+      446,
+      716
+    ],
+    [
+      250,
+      300
+    ],
+    [
+      300,
+      720
+    ],
+    [
+      496,
+      716
+    ],
+    [
+      1000,
+      2400
+    ]
+  ],
+  "classic_models_001_020": {
+    "001": {
+      "name": "Kornizë Klasike",
+      "frame_passes": 2,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "002": {
+      "name": "Kornizë e Dyfishtë",
+      "frame_passes": 2,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "003": {
+      "name": "Kornizë e Gjerë",
+      "frame_passes": 2,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "004": {
+      "name": "Kornizë e Hollë",
+      "frame_passes": 2,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "005": {
+      "name": "Panel Qendror",
+      "frame_passes": 3,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "006": {
+      "name": "Shaker Klasik",
+      "frame_passes": 1,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "007": {
+      "name": "Shaker i Hollë",
+      "frame_passes": 1,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "008": {
+      "name": "Kornizë Treshe",
+      "frame_passes": 3,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "009": {
+      "name": "Panel i Thellë",
+      "frame_passes": 3,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "010": {
+      "name": "Klasik Elegant",
+      "frame_passes": 3,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "011": {
+      "name": "Dy Panele Vertikale",
+      "frame_passes": 1,
+      "split_passes": 1,
+      "motifs": 0
+    },
+    "012": {
+      "name": "Tre Panele Vertikale",
+      "frame_passes": 1,
+      "split_passes": 2,
+      "motifs": 0
+    },
+    "013": {
+      "name": "Dy Panele Horizontale",
+      "frame_passes": 1,
+      "split_passes": 1,
+      "motifs": 0
+    },
+    "014": {
+      "name": "Tre Panele Horizontale",
+      "frame_passes": 1,
+      "split_passes": 2,
+      "motifs": 0
+    },
+    "015": {
+      "name": "Katër Panele",
+      "frame_passes": 1,
+      "split_passes": 2,
+      "motifs": 0
+    },
+    "016": {
+      "name": "Gjashtë Panele",
+      "frame_passes": 1,
+      "split_passes": 3,
+      "motifs": 0
+    },
+    "017": {
+      "name": "Shaker me Brez Qendror",
+      "frame_passes": 1,
+      "split_passes": 1,
+      "motifs": 0
+    },
+    "018": {
+      "name": "Shaker me Dy Breza",
+      "frame_passes": 1,
+      "split_passes": 2,
+      "motifs": 0
+    },
+    "019": {
+      "name": "Kuti e Brendshme",
+      "frame_passes": 2,
+      "split_passes": 0,
+      "motifs": 0
+    },
+    "020": {
+      "name": "Klasik Premium",
+      "frame_passes": 4,
+      "split_passes": 0,
+      "motifs": 0
+    }
+  },
+  "engine_checks": [
+    "classic frame sides are batch-imprinted before any push/pull",
+    "open arch/chevron paths use one continuous buffered groove polygon",
+    "closed ornament paths are batch-imprinted before recessing",
+    "every frame/split/motif pass is strict: partial model restores original front",
+    "model definition remains the single source for preview and physical routing parameters"
+  ],
+  "runtime_note": "SketchUp runtime is unavailable in this environment; push/pull behavior must be verified in SketchUp."
+}

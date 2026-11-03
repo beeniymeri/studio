@@ -1,0 +1,23 @@
+{
+  "version": "5.6.5",
+  "build": "GOLA_COLUMN_FRONT_SAFE_PANEL_APPLY",
+  "date": "2026-08-27",
+  "requested_video": "DERA E FURRES.webm",
+  "fixes": [
+    "Column AUTO front dimensions no longer persist as manual part length overrides",
+    "Legacy column-generated front length overrides are scrubbed using column_adjustment_json unless geometry_override=true",
+    "Panel Quick Editor has explicit Apply/Save Dimensions to Panel button",
+    "Manual dimension edits are tagged geometry_override=true",
+    "GOLA editor applies status/system/finish atomically in one callback"
+  ],
+  "validation": {
+    "ruby_files": 26,
+    "ruby_syntax_failures": 0,
+    "json_files_before_validation_file": 8092,
+    "json_parse_failures": 0,
+    "html_script_blocks": 10,
+    "javascript_syntax_failures": 0,
+    "structural_checks": "PASS"
+  },
+  "runtime_note": "SketchUp runtime is not available in this environment; test GOLA ON/OFF and panel dimension apply in SketchUp before production."
+}

@@ -1,0 +1,26 @@
+{
+  "version": "5.6.4",
+  "build_date": "2026-08-27",
+  "focus": "FRIDGE + COLUMN FAMILY SAFE",
+  "static_validation": {
+    "ruby_files": 26,
+    "ruby_syntax_failures": 0,
+    "json_files": 8092,
+    "json_failures": 0,
+    "html_files": 11,
+    "javascript_script_blocks": 10,
+    "javascript_failures": 0,
+    "svg_files": 52,
+    "svg_failures": 0
+  },
+  "math_validation": {
+    "fridge_gola_cases": 120,
+    "fridge_gola_failures": [],
+    "fridge_catalog_cases": 36,
+    "fridge_catalog_failures": [],
+    "oven_micro_math_cases": 42,
+    "oven_micro_math_failures": []
+  },
+  "runtime_sketchup_tested": false,
+  "runtime_note": "SketchUp runtime is not available in this environment."
+}

@@ -1,0 +1,23 @@
+{
+  "version": "5.6.12",
+  "build": "TECHNICAL_PLAN_A3_AND_RBZ_PROGRESS",
+  "checks": {
+    "version_5_6_12": true,
+    "technical_a3_landscape": true,
+    "technical_parts_list": true,
+    "technical_titleblock": true,
+    "technical_views": true,
+    "item_balloons": true,
+    "plugin_progress_ui": true,
+    "plugin_progress_backend": true,
+    "plugin_async_install": true,
+    "toolbar_update_center": true
+  },
+  "ruby_files": 26,
+  "ruby_syntax_errors": 0,
+  "json_files": 8098,
+  "json_parse_errors": 0,
+  "inline_javascript_blocks": 11,
+  "javascript_syntax_errors": 0,
+  "runtime_note": "SketchUp runtime is not available in this environment; UI/geometry/install runtime behavior requires a real SketchUp test."
+}

@@ -1,0 +1,37 @@
+{
+  "version": "5.6.21",
+  "feature": "CNC_SMART_UV_IMPRINT_COPLANAR_PATCH",
+  "ruby_files": 26,
+  "ruby_errors": 0,
+  "json_files": 8107,
+  "json_errors": 0,
+  "javascript_blocks": 11,
+  "javascript_errors": 0,
+  "cnc_models": 200,
+  "unique_model_codes": 200,
+  "model_199": {
+    "code": "199",
+    "name": "Vija CNC Vertikale të Dendura",
+    "family": "Vija CNC",
+    "description": "Kanale vertikale të frezuara si modeli i fotos",
+    "frames": [],
+    "splits": [],
+    "motifs": [
+      [
+        "flutes_v",
+        27,
+        8,
+        1.8,
+        1.2
+      ]
+    ]
+  },
+  "static_notes": [
+    "UV basis uses outer_loop only",
+    "coplanar front patches are aggregated",
+    "groove loop uses add_line + Edge#find_faces",
+    "add_face is fallback only",
+    "large parent face cannot be selected for pushpull"
+  ],
+  "runtime_note": "SketchUp runtime push/pull cannot be executed in this environment."
+}

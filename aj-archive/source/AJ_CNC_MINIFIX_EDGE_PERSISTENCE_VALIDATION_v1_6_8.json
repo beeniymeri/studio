@@ -1,0 +1,25 @@
+{
+  "build": "1.6.8",
+  "scope": "Smart Minifix face/edge/mate persistence repair",
+  "ruby_files_syntax_pass": 57,
+  "javascript": {
+    "index.html": "PASS",
+    "machines.html": "PASS"
+  },
+  "static_checks": {
+    "build_1_6_8": "PASS",
+    "real_uvt_geometry_validation": "PASS",
+    "machine_capability_does_not_cancel_design": "PASS",
+    "cam_housing_required": "PASS",
+    "edge_bore_required": "PASS",
+    "mate_pilot_required": "PASS",
+    "horizontal_drill_metadata": "PASS",
+    "horizontal_station_metadata": "PASS",
+    "edge_axis_by_face": "PASS",
+    "post_write_readback_guard": "PASS",
+    "edge_bore_saved_result": "PASS",
+    "ui_3_of_3_confirmation": "PASS"
+  },
+  "runtime_sketchup": "NOT_EXECUTED_IN_THIS_ENVIRONMENT",
+  "physical_machine_test": "NOT_EXECUTED"
+}
