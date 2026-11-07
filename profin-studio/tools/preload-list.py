@@ -1,5 +1,5 @@
 import os, re
-P = '/home/user/studio/profin-studio'
+P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # profin-studio/
 os.chdir(P)
 # every app module (the browser then fetches them all in parallel instead of one after another)
 files = []
@@ -17,7 +17,7 @@ lines = ['  <!-- Preloads: the browser fetches every module in parallel while in
 lines += [f'  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/{t}" />' for t in three]
 lines += [f'  <link rel="modulepreload" href="{f}" />' for f in files]
 block = '\n'.join(lines) + '\n'
-s = open('index.html').read()
+s = open('index.html', encoding='utf-8').read()
 s = re.sub(r'  <!-- Preloads:.*?(?=  <script type="importmap">)', '', s, flags=re.S)
 s = s.replace('  <script type="importmap">', block + '  <script type="importmap">', 1)
 # fonts: load the stylesheet without blocking the first paint
@@ -25,5 +25,5 @@ old = '  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500
 new = '''  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>'''
 if old in s: s = s.replace(old, new)
-open('index.html', 'w').write(s)
+open('index.html', 'w', encoding='utf-8', newline='').write(s)
 print('preloads', len(files) + len(three))

@@ -211,6 +211,7 @@ code { font: 11.5px var(--mono); background: var(--panel-2); padding: 1px 4px; b
 .floating button { margin-left: 10px; border: 0; border-radius: 6px; padding: 3px 9px; cursor: pointer; background: rgba(255, 255, 255, 0.92); color: var(--accent-ink); font-weight: 600; }
 .dim-label { position: absolute; left: 0; top: 0; display: none; padding: 3px 8px; background: var(--accent); color: #fff; font: 11.5px var(--mono); border-radius: 6px; pointer-events: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); z-index: 4; }
 .dim-label.tape, .dim-label.fixed { background: #e5484d; color: #fff; }
+.dim-label.infer { font: 600 11px var(--sans, system-ui); padding: 2px 7px; z-index: 5; }
 #toasts { position: absolute; left: 50%; bottom: calc(var(--hud-bottom) + 8px); transform: translateX(-50%); display: flex; flex-direction: column-reverse; gap: 6px; z-index: 8; pointer-events: none; max-width: min(460px, calc(100% - 24px)); }
 .toast { display: flex; align-items: flex-start; gap: 9px; padding: 9px 13px; background: var(--glass-2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--text); border: 1px solid var(--glass-line); border-radius: 10px; box-shadow: var(--shadow); opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: auto; font-size: 12.5px; line-height: 1.4; }
 .toast.show { opacity: 1; transform: none; }

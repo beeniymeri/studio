@@ -16,6 +16,7 @@ import { installShell, buildToolsMenu, toast as shellToast, refreshShell, savedF
 import { startWalk, stopWalk } from './view/walk.js';
 import { installHistory } from './ui/history.js';
 import { startTour, tourDone } from './ui/tour.js';
+import { setInferenceEnabled } from './view/inference.js';
 
 const $ = (s) => document.querySelector(s);
 const DEG = Math.PI / 180;
@@ -517,6 +518,7 @@ class App {
       'toggle-shadows': () => { V.setStyle({ shadows: !V.style.shadows }); this.syncChecks(); },
       'toggle-grid': () => { V.grid.visible = !V.grid.visible; this.syncChecks(); },
       'toggle-axes': () => { V.axes.visible = !V.axes.visible; this.syncChecks(); },
+      'toggle-inference': () => { V.inference.enabled = !V.inference.enabled; setInferenceEnabled(V.inference.enabled); if (!V.inference.enabled) V.inference.hide(); this.syncChecks(); this.toast(V.inference.enabled ? 'Inference on: corners click onto endpoints, midpoints and edge lines.' : 'Inference off: only the magnetic snap.'); },
     };
     for (const v of ['iso', 'top', 'front', 'right', 'back', 'left']) C[`view-${v}`] = () => { V.lastView = v; V.setView(v); syncViewButtons(this); };
     for (const [k, fn] of Object.entries(REGISTRY.commands)) C[k] ||= () => fn(this);
@@ -580,7 +582,7 @@ class App {
   syncTools() { document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === this.viewer.tool)); }
   syncChecks() {
     const V = this.viewer;
-    const st = { ortho: V.camera === V.ortho, cutaway: V.cutaway, shaded: V.style.mode === 'shaded', xray: V.style.mode === 'xray', mono: V.style.mode === 'mono', textures: V.style.textures, edges: V.style.edges, shadows: V.style.shadows, grid: V.grid.visible, axes: V.axes.visible };
+    const st = { ortho: V.camera === V.ortho, cutaway: V.cutaway, shaded: V.style.mode === 'shaded', xray: V.style.mode === 'xray', mono: V.style.mode === 'mono', textures: V.style.textures, edges: V.style.edges, shadows: V.style.shadows, grid: V.grid.visible, axes: V.axes.visible, inference: V.inference.enabled };
     document.querySelectorAll('[data-check]').forEach((b) => b.classList.toggle('checked', !!st[b.dataset.check]));
   }
 

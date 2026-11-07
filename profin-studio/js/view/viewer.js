@@ -8,6 +8,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { proceduralTexture, proceduralNormal, NORMAL_STRENGTH, skyTexture, onTexturesReady } from '../core/textures.js';
 import { requestPhoto, onPhotoApplied } from '../render/photo-materials.js';
 import { buildRoom, wallFrame, projectOnWall, rid } from '../core/room.js';
+import { Inference, boxCorners } from './inference.js';
 
 const DEG = Math.PI / 180;
 const tmpV = new THREE.Vector3();
@@ -88,6 +89,11 @@ export class Viewer {
 
     this.labelEl = this.makeLabel('dim-label');
     this.tapeLabel = this.makeLabel('dim-label tape');
+    this.inference = new Inference(this); // endpoints, midpoints, faces and edge lines while placing, moving and drawing walls
+    this.shiftDown = false;
+    window.addEventListener('keydown', (e) => { if (e.key === 'Shift' && !this.shiftDown) { this.shiftDown = true; if (this.placing || this.gizmo.dragging || this.wallDraw) this.inference.lock(true); } });
+    window.addEventListener('keyup', (e) => { if (e.key === 'Shift') { this.shiftDown = false; this.inference.lock(false); } });
+    window.addEventListener('blur', () => { this.shiftDown = false; this.inference.lock(false); });
 
     this.bindPointer();
     this.wakeUntil = 0; this.lastDraw = 0; this.needsRender = true;
@@ -417,6 +423,7 @@ export class Viewer {
 
   // ------------------------------------------------------------------ model sync
   onModel(type, data) {
+    if (type !== 'selection') this.inference?.invalidate();
     if (type === 'reset' || type === 'op') this.rebuildAll(type === 'reset');
     else if (type === 'definition') this.rebuildDefinition(data.id);
     else if (type === 'instance') { this.syncInstance(data.id); this.updateSelection(); }
@@ -589,6 +596,7 @@ export class Viewer {
   // ------------------------------------------------------------------ tools
   setTool(tool, opts = {}) {
     this.cancelPlacement();
+    this.inference.hide();
     if (this.tape && tool !== 'tape') this.endTape();
     if (this.wallDraw && tool !== 'wall') this.endWall();
     if (this.board && tool !== 'board') this.endBoard();
@@ -622,6 +630,8 @@ export class Viewer {
     }
     const I = this.dragInfo;
     if (I) I.active = false;
+    this.inference.lock(false);
+    this.inference.hide();
     this.gizmo.showX = this.gizmo.showY = this.tool !== 'rotate';
     this.gizmo.showZ = true;
     if (!this.dragStart) { this.attachGizmo(); return; } // an exact value already finished this drag
@@ -644,6 +654,7 @@ export class Viewer {
       const t = this.snap10(this.rayLineParam(I.lockLine.P0, I.lockLine.A) - I.lockLine.t0);
       this.proxy.position.copy(c).setComponent(k, c.getComponent(k) + t);
     }
+    if (this.tool !== 'rotate') this.inferDrag(I);
     const d = this.proxy.position.clone().sub(c);
     const ang = this.proxy.rotation.z;
     for (const s of this.dragStart.insts) {
@@ -657,6 +668,25 @@ export class Viewer {
     if (I) { I.delta.copy(d); I.angle = ang / DEG; }
     this.needsRender = true;
     this.emit('dragging', { delta: d, angle: ang / DEG, axis: this.tool === 'rotate' ? 'Z' : I?.lock || this.gizmo.axis, locked: !!I?.lock });
+  }
+
+  /** Move drag: let a corner of the selection click onto a neighbour (only along the axes the gizmo handle allows). */
+  inferDrag(I) {
+    const axes = { X: [0], Y: [1], Z: [2], XY: [0, 1], YZ: [1, 2], XZ: [0, 2], XYZ: [0, 1, 2] }[I?.lock || this.gizmo.axis];
+    if (!axes) return this.inference.hide();
+    const c = this.dragStart.p, d = this.proxy.position.clone().sub(c);
+    const corners = [];
+    if (this.dragStart.insts.length > 2) { // many items: the corners of their overall box (keeps the search fast)
+      const b = this.selectionBounds(this.dragStart.insts.map((s) => s.id));
+      if (b) corners.push(...boxCorners(b, [d.x, d.y, d.z], 0));
+    } else for (const s of this.dragStart.insts) {
+      const bb = this.objects.get(s.id)?.userData.bbox;
+      if (bb) corners.push(...boxCorners(bb, [s.pos[0] + d.x, s.pos[1] + d.y, s.pos[2] + d.z], s.rot));
+    }
+    const r = (this.shiftDown && this.inference.lockedShift(corners)) || this.inference.snapBox(corners, axes, new Set(this.dragStart.insts.map((s) => s.id)));
+    if (!r) return this.inference.hide();
+    this.proxy.position.add(new THREE.Vector3(...r.shift.map((v, k) => (axes.includes(k) ? v : 0))));
+    this.inference.show(r.hit);
   }
 
   // ------------------------------------------------------------------ precision input (Measurements box)
@@ -981,7 +1011,7 @@ export class Viewer {
     this.emit('placing', { def });
   }
   rotatePlacement(deg = 90) { if (this.placing) { this.placing.rot = (this.placing.rot + deg + 360) % 360; this.updatePlacement(); } }
-  cancelPlacement() { if (!this.placing) return; this.helpers.remove(this.placing.ghost); this.placing = null; this.emit('placing', null); }
+  cancelPlacement() { if (!this.placing) return; this.helpers.remove(this.placing.ghost); this.placing = null; this.inference.lock(false); this.inference.hide(); this.emit('placing', null); }
   updatePlacement() {
     const P = this.placing;
     const bb = P.ghost.userData.bbox;
@@ -1027,7 +1057,21 @@ export class Viewer {
       pos = [g.x - ox, g.y - oy, z];
     }
     if (this.snap.enabled) { pos[0] = Math.round(pos[0] / this.snap.grid) * this.snap.grid; pos[1] = Math.round(pos[1] / this.snap.grid) * this.snap.grid; }
-    if (P.place !== 'surface' && P.place !== 'ceiling') pos = this.snapToNeighbors(pos, rot, bb, glued);
+    let inf = null;
+    if (P.place !== 'surface' && P.place !== 'ceiling') {
+      // square to the axes: the magnet makes it flush first, then inference refines or confirms (corner onto corner,
+      // midpoint, face centre, edge line). At other angles the box magnet cannot work, so inference alone places it.
+      const square = Math.abs((((rot % 90) + 90) % 90)) < 0.01 || Math.abs((((rot % 90) + 90) % 90) - 90) < 0.01;
+      if (square) pos = this.snapToNeighbors(pos, rot, bb, glued);
+      const corners = boxCorners(bb, pos, rot);
+      inf = (this.shiftDown && this.inference.lockedShift(corners)) || this.inference.snapBox(corners, [0, 1], new Set());
+      if (inf && glued && wallPrim) { // against a wall: only slide along it
+        const u = wallFrame(this.model.wall(wallPrim.wallId)).u, k = inf.shift[0] * u[0] + inf.shift[1] * u[1];
+        inf = { ...inf, shift: [u[0] * k, u[1] * k, 0] };
+      }
+      if (inf) pos = [pos[0] + inf.shift[0], pos[1] + inf.shift[1], pos[2]];
+    }
+    if (inf) this.inference.show(inf.hit); else this.inference.hide();
     P.pos = pos; P.rot = rot;
     P.ghost.position.set(...pos);
     P.ghost.rotation.set(0, 0, rot * DEG);
@@ -1100,15 +1144,29 @@ export class Viewer {
     const g = this.groundPoint();
     if (!g) return null;
     let p = [Math.round(g.x / 10) * 10, Math.round(g.y / 10) * 10];
-    let snapped = false;
-    for (const w of this.model.room.walls) for (const q of [w.a, w.b]) if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 150) { p = [...q]; snapped = true; }
+    let snapped = false, hit = null;
     const last = this.wallDraw?.pts.at(-1);
-    if (last && !snapped) {
+    const locked = this.shiftDown && this.inference.locked;
+    if (locked?.line) { // Shift: stay on the line that was showing (red axis: same Y; green axis: same X)
+      const k = locked.kind === 'x' ? 1 : 0;
+      p[k] = locked.at[k];
+      hit = { ...locked, at: [p[0], p[1], 0] };
+    } else if (locked) { p = [locked.at[0], locked.at[1]]; snapped = true; hit = locked; }
+    const inf = hit ? null : this.inference.snapPoint([p[0], p[1], 0]);
+    if (inf && !inf.hit.line) { p = [inf.p[0], inf.p[1]]; snapped = true; hit = inf.hit; }
+    if (!hit) for (const w of this.model.room.walls) for (const q of [w.a, w.b]) if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 150) { p = [...q]; snapped = true; hit = { kind: 'endpoint', at: [q[0], q[1], 0], wall: w.id }; }
+    if (last && !hit) {
       const dx = p[0] - last[0], dy = p[1] - last[1];
       const ang = Math.atan2(dy, dx) / DEG;
       const k = Math.round(ang / 90) * 90;
-      if (Math.abs(ang - k) < 7) { const L = Math.hypot(dx, dy); p = [last[0] + Math.round(Math.cos(k * DEG) * L / 10) * 10, last[1] + Math.round(Math.sin(k * DEG) * L / 10) * 10]; }
+      if (Math.abs(ang - k) < 7) {
+        const L = Math.hypot(dx, dy);
+        p = [last[0] + Math.round(Math.cos(k * DEG) * L / 10) * 10, last[1] + Math.round(Math.sin(k * DEG) * L / 10) * 10];
+        if (L > 1) hit = { kind: k % 180 === 0 ? 'x' : 'y', at: [p[0], p[1], 0], from: [last[0], last[1], 0], line: true };
+      }
     }
+    if (!hit && inf?.hit.line) { p = [inf.p[0], inf.p[1]]; hit = inf.hit; } // lined up with another wall's end
+    if (hit) this.inference.show(hit); else this.inference.hide();
     return { p, snapped };
   }
   updateWall() {
@@ -1151,6 +1209,7 @@ export class Viewer {
   }
   endWall() {
     this.wallDraw = null;
+    this.inference.hide();
     if (this.wallPreview) this.wallPreview.visible = false;
     this.emit('wallDraw', null);
   }
@@ -1552,6 +1611,7 @@ export class Viewer {
     return [(w.x * 0.5 + 0.5) * this.container.clientWidth, (-w.y * 0.5 + 0.5) * this.container.clientHeight];
   }
   updateLabels() {
+    this.inference.updateLabel();
     const ids = [...this.model.selection].filter((id) => this.model.instances.has(id));
     const show = ids.length && !this.placing && !this.renderHook;
     if (show) {
