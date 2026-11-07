@@ -318,6 +318,23 @@ Files can be CSV, TSV, Excel (XLSX, read with SheetJS loaded on demand) or a PRO
 
 **Check for updates** fetches a catalogue that has a URL, shows the price changes (was, now, %) with the new and removed items, and applies the new version when you take it. Code: `js/core/supplier-import.js` (pure, no browser needed) and `js/modules/suppliers.js`.
 
+## Site survey
+
+Tools ▸ Room ▸ **Site survey…** opens a full-screen sketch for a tablet on site:
+
+1. **Tap the corners** of the room. Taps snap to 50 mm and to square angles. Tap the first corner again to close the room.
+2. **Type each wall's measured length** from the laser meter. The corners after that wall move along with it. The closing wall is the check: its measured length is compared with the drawing, either "closes ✓" or the number of mm it is off.
+3. **Mark what is on each wall**: windows, doors, sockets, water and waste pipes, radiators. Each mark has its position from the wall's start, its width and height, and its height above the floor (the sill for windows).
+4. **Take a photo** of each wall with the camera.
+
+**Build room** turns the survey into the project's room:
+
+- Walls are made clockwise, with the thickness outside. A sketch drawn the other way round is turned, and its marks stay on their walls.
+- Windows and doors become openings.
+- Sockets, pipes and radiators become `room.services`, drawn on their walls.
+
+The survey stays with the project for the installer, and reopening it shows the photos and marks. The photos go into the project's asset store, so they are saved with the project but kept out of the undo history. Code: `js/modules/survey.js`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

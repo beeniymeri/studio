@@ -243,6 +243,7 @@ export class Model {
     const out = {};
     for (const d of this.definitions.values()) { const id = d.spec?.asset; if (id && this.assets.has(id)) out[id] = this.assets.get(id); }
     for (const m of this.materials || []) for (const id of [m.asset, m.maps?.normal, m.maps?.rough]) if (id && this.assets.has(id)) out[id] = this.assets.get(id); // swatch pictures and their maps (js/modules/swatch.js)
+    for (const w of this.room?.survey?.walls || []) if (w.photo && this.assets.has(w.photo)) out[w.photo] = this.assets.get(w.photo); // site survey photos (js/modules/survey.js)
     return Object.keys(out).length ? { assets: out } : {};
   }
   load(json) {
