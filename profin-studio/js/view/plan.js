@@ -7,7 +7,7 @@
 // wall move with it; openings keep their place. Toggle: View ▸ Plan beside 3D, or Shift+P.
 
 import * as THREE from 'three';
-import { planSVG } from '../ui/drawings.js';
+import { planSVG, elevationSVG } from '../ui/drawings.js';
 import { wallFrame } from '../core/room.js';
 import { boxCorners } from './inference.js';
 
@@ -44,7 +44,7 @@ export class PlanView {
     const pane = (this.pane = document.createElement('section'));
     pane.id = 'plan';
     pane.className = 'plan-pane';
-    pane.innerHTML = `<div class="plan-bar"><b>Plan</b><span class="plan-hint">drag units and walls · double-click a wall for a window</span>
+    pane.innerHTML = `<div class="plan-bar"><div class="plan-tabs"></div><span class="plan-hint">drag units and walls · double-click a wall for a window</span>
       <button class="icon-btn" data-plan="fit" title="Fit the plan (F with the pointer over it)"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button>
       <button class="icon-btn" data-plan="close" title="Close the plan (Shift P)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <svg class="plan-svg" xmlns="${NS}"><g class="pl-content"></g><g class="pl-over"></g></svg>
@@ -54,6 +54,9 @@ export class PlanView {
     this.content = pane.querySelector('.pl-content');
     this.over = pane.querySelector('.pl-over');
     pane.querySelector('[data-plan="fit"]').onclick = () => this.fit();
+    this.tabs = pane.querySelector('.plan-tabs');
+    this.hint = pane.querySelector('.plan-hint');
+    this.tabs.onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) this.setMode(b.dataset.mode || null); };
     pane.querySelector('[data-plan="close"]').onclick = () => this.toggle(false);
     this.bindDivider(pane.querySelector('.plan-divider'));
     this.bindPointer();
@@ -89,10 +92,27 @@ export class PlanView {
   scheduleOverlay() { if (this.rafO) return; this.rafO = requestAnimationFrame(() => { this.rafO = 0; this.overlay(); }); }
   render() {
     if (!this.open) return;
-    const r = planSVG(this.model, { sc: this.sc, tag: true });
+    if (this.mode && !this.model.wall(this.mode)) this.mode = null;
+    const r = this.mode ? elevationSVG(this.model, this.mode, { sc: this.sc }) : planSVG(this.model, { sc: this.sc, tag: true });
+    if (!r) { this.mode = null; return this.render(); } // no unit left on that wall
     this.plan = r;
     this.content.innerHTML = r.inner;
+    this.renderTabs();
     this.decorate();
+  }
+  /** Plan, or the elevation of one wall (only walls with units have one). */
+  setMode(wallId) {
+    if ((wallId || null) === (this.mode || null)) return;
+    this.mode = wallId || null;
+    this.hint.textContent = this.mode ? 'drag the blue line to lift the wall units · the orange line sets the splashback · drag a grip to change a width' : 'drag units and walls · double-click a wall for a window';
+    this.render();
+    this.fit();
+  }
+  renderTabs() {
+    const walls = this.model.room.walls || [];
+    const letters = walls.map((w, i) => ({ id: w.id, l: String.fromCharCode(65 + i) })).filter((x) => x.id === this.mode || elevationSVG(this.model, x.id, { sc: 1000 }));
+    const html = `<button class="${this.mode ? '' : 'on'}" data-mode="">Plan</button>${letters.map((x) => `<button class="${x.id === this.mode ? 'on' : ''}" data-mode="${x.id}" title="Elevation of wall ${x.l}">${x.l}</button>`).join('')}`;
+    if (this.tabs.innerHTML !== html) this.tabs.innerHTML = html;
   }
   /** Selection highlight and the overlay (wall handles, camera). */
   decorate() {
@@ -144,6 +164,7 @@ export class PlanView {
 
   overlay() {
     if (!this.open || !this.k) return;
+    if (this.mode) return this.overlayElev();
     const px = 1 / this.k; // one screen pixel in drawing units
     let g = '';
     // wall end handles
@@ -195,7 +216,11 @@ export class PlanView {
    */
   pick(e) {
     // by position: while the pointer is captured, events (and the double-click) target the svg itself
-    const el = (document.elementFromPoint(e.clientX, e.clientY) || e.target).closest?.('[data-end],[data-opening],[data-wall]');
+    const el = (document.elementFromPoint(e.clientX, e.clientY) || e.target).closest?.('[data-end],[data-opening],[data-wall],[data-elev],[data-band],[data-wid]');
+    if (el?.dataset.elev) return { elev: el.dataset.elev };
+    if (el?.dataset.band) return { band: el.dataset.band };
+    if (el?.dataset.wid) return { wid: el.dataset.wid };
+    if (this.mode) { const ids = this.elevUnitsAt(this.toModel(e)); return ids.length ? { id: ids[0], ids } : null; }
     if (el?.dataset.end) return { end: el.dataset.end };
     const at = this.toModel(e), ids = this.unitsAt(at);
     if (ids.length) return { id: ids[0], ids };
@@ -229,6 +254,10 @@ export class PlanView {
     if (e.button !== 0) { this.drag = { pan: true, x: e.clientX, y: e.clientY, view: { ...this.view } }; return; }
     if (V.walk) { this.placeWalker(at); this.drag = null; return; }
     const hit = this.pick(e);
+    if (hit?.elev) { this.drag = null; return this.setMode(hit.elev); }
+    if (hit?.band) return this.startBand(hit.band, at);
+    if (hit?.wid) return this.startWidth(hit.wid, at);
+    if (this.mode && hit?.id) { M.select([hit.id]); this.drag = null; return; } // elevation: select (moving is done in the plan)
     if (hit?.end) return this.startEnd(hit.end, at);
     if (hit?.id) {
       // a unit already selected under the pointer keeps the selection (to drag it); a click without dragging then
@@ -268,6 +297,8 @@ export class PlanView {
     if (D.kind === 'units') return this.dragUnits(D, d);
     if (D.kind === 'wall') return this.dragWall(D, d);
     if (D.kind === 'end') return this.dragEnd(D, at);
+    if (D.kind === 'band') return this.dragBand(D, d);
+    if (D.kind === 'width') return this.dragWidth(D, d);
   }
   up(e) {
     const D = this.drag;
@@ -277,6 +308,114 @@ export class PlanView {
     if (!D.moved) { if (D.cycle) this.model.select([D.cycle]); return; }
     if (D.kind === 'units') return this.commitUnits(D);
     if (D.kind === 'wall' || D.kind === 'end') return this.commitRoom(D, D.kind === 'wall' ? 'Move wall' : 'Stretch wall');
+    if (D.kind === 'band') return this.commitBand(D);
+    if (D.kind === 'width') return this.commitWidth(D);
+  }
+
+  // ---------------------------------------------------------------- elevation editing
+  /** What stands on the elevation's wall: units { id, s0, s1, z0, z1, band, def }, worktops { id, s0, s1, top, splash, defId }. */
+  elevInfo() {
+    const M = this.model, V = this.viewer, w = M.wall(this.mode);
+    if (!w) return null;
+    const f = wallFrame(w), units = [], worktops = [];
+    for (const l of this.plan?.mine || []) {
+      const inst = M.instances.get(l.id);
+      if (!inst || inst.defId !== l.def.id) continue; // groups are edited in the plan
+      const bb = V.objects.get(inst.id)?.userData.bbox || l.data.bbox;
+      const c = boxCorners(bb, inst.pos, inst.rot).slice(0, 4).map((p) => (p[0] - w.a[0]) * f.u[0] + (p[1] - w.a[1]) * f.u[1]);
+      const s0 = Math.min(...c), s1 = Math.max(...c), z0 = inst.pos[2] + bb.min[2], z1 = inst.pos[2] + bb.max[2];
+      if (l.def.kind === 'cabinet') units.push({ id: inst.id, s0, s1, z0, z1, def: l.def, band: l.def.spec.type === 'wall' || l.def.spec.mountZ != null ? 'wall' : 'floor' });
+      if (l.def.kind === 'worktop') worktops.push({ id: inst.id, defId: l.def.id, s0, s1, top: inst.pos[2] + l.def.spec.t, splash: l.def.spec.splash || 0 });
+    }
+    return { w, f, units, worktops };
+  }
+  elevUnitsAt(p) {
+    const E = this.elevInfo();
+    if (!E) return [];
+    return E.units.filter((u) => p[0] > u.s0 && p[0] < u.s1 && p[1] > u.z0 && p[1] < u.z1).sort((a, b) => (a.s1 - a.s0) * (a.z1 - a.z0) - (b.s1 - b.s0) * (b.z1 - b.z0)).map((u) => u.id);
+  }
+  overlayElev() {
+    const E = this.elevInfo(), px = 1 / this.k, sc = this.sc, D = this.drag;
+    if (!E) { this.over.innerHTML = ''; return; }
+    const P = (s, z) => [s / sc, -z / sc];
+    let g = '';
+    const line = (s0, s1, z, cls, band) => {
+      const a = P(s0, z), b = P(s1, z);
+      return `<g class="${cls}" data-band="${band}"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${2 * px}"/><line class="hit" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${12 * px}"/><circle cx="${b[0] + 8 * px}" cy="${b[1]}" r="${5 * px}" stroke-width="${1.5 * px}"/></g>`;
+    };
+    const wallU = E.units.filter((u) => u.band === 'wall');
+    if (wallU.length) {
+      const dz = D?.kind === 'band' && D.band === 'wall' ? D.dz || 0 : 0;
+      g += line(Math.min(...wallU.map((u) => u.s0)) - 80, Math.max(...wallU.map((u) => u.s1)) + 80, Math.min(...wallU.map((u) => u.z0)) + dz, 'pl-band', 'wall');
+    }
+    if (E.worktops.length) {
+      const top = Math.max(...E.worktops.map((x) => x.top)), sp = D?.kind === 'band' && D.band === 'splash' ? D.splash ?? D.splash0 : Math.max(...E.worktops.map((x) => x.splash));
+      g += line(Math.min(...E.worktops.map((x) => x.s0)), Math.max(...E.worktops.map((x) => x.s1)), top + sp, 'pl-splash', 'splash');
+    }
+    for (const u of E.units.filter((x) => this.model.selection.has(x.id))) { const a = P(u.s0, u.z1), b = P(u.s1, u.z0); g += `<rect class="pl-selrect" x="${a[0]}" y="${a[1]}" width="${b[0] - a[0]}" height="${b[1] - a[1]}" stroke-width="${2 * px}"/>`; }
+    for (const u of E.units) {
+      const s1 = u.s1 + (D?.kind === 'width' && D.id === u.id ? D.dw || 0 : 0), c = P(s1, (u.z0 + u.z1) / 2);
+      g += `<rect class="pl-wgrip" data-wid="${u.id}" x="${c[0] - 3 * px}" y="${c[1] - 9 * px}" width="${6 * px}" height="${18 * px}" rx="${2 * px}" stroke-width="${1.2 * px}"/>`;
+    }
+    this.over.innerHTML = g;
+  }
+  startBand(band, at) {
+    const E = this.elevInfo();
+    if (!E) return;
+    const ids = band === 'wall' ? E.units.filter((u) => u.band === 'wall').map((u) => u.id) : E.worktops.map((x) => x.id);
+    const top = band === 'splash' ? Math.max(...E.worktops.map((x) => x.top)) : 0;
+    this.drag = { kind: 'band', band, at, ids, from: new Map(ids.map((id) => [id, [...this.model.instances.get(id).pos]])), top, splash0: band === 'splash' ? Math.max(...E.worktops.map((x) => x.splash)) : 0, defs: [...new Set(E.worktops.map((x) => x.defId))], moved: false };
+  }
+  dragBand(D, d) {
+    const V = this.viewer;
+    if (D.band === 'wall') {
+      D.dz = Math.round(d[1] / 10) * 10;
+      for (const id of D.ids) { const o = V.objects.get(id), p0 = D.from.get(id); if (o) o.position.z = p0[2] + D.dz; }
+      V.needsRender = true;
+      this.app.status(`Wall units ${D.dz >= 0 ? '+' : ''}${D.dz} mm`);
+    } else {
+      D.splash = Math.max(0, Math.round((D.splash0 + d[1]) / 10) * 10);
+      this.app.status(`Splashback ${D.splash} mm`);
+    }
+    this.overlayElev();
+  }
+  commitBand(D) {
+    const M = this.model;
+    if (D.band === 'wall') {
+      if (!D.dz) return;
+      M.op('Lift wall units', () => { for (const id of D.ids) M.updateInstance(id, (i) => { i.pos = [i.pos[0], i.pos[1], Math.round((D.from.get(id)[2] + D.dz) * 10) / 10]; }); });
+      this.app.toast(`${D.ids.length} wall unit${D.ids.length > 1 ? 's' : ''} ${D.dz > 0 ? 'raised' : 'lowered'} ${Math.abs(D.dz)} mm`);
+    } else {
+      if (D.splash === D.splash0) return;
+      M.op('Splashback', () => { for (const id of D.defs) M.updateDefinition(id, (d) => { d.spec.splash = D.splash; }); });
+    }
+  }
+  startWidth(id, at) {
+    const E = this.elevInfo(), u = E?.units.find((x) => x.id === id);
+    if (!u) return;
+    this.model.select([id]);
+    // neighbours to the right in the same band move with the new edge, so the run stays tight
+    const right = E.units.filter((x) => x.band === u.band && x.id !== id && x.s0 >= u.s1 - 1).map((x) => x.id);
+    this.drag = { kind: 'width', at, id, w0: u.def.spec.w, right, f: E.f, from: new Map([id, ...right].map((x) => [x, [...this.model.instances.get(x).pos]])), moved: false };
+  }
+  dragWidth(D, d) {
+    const V = this.viewer, step = 10;
+    const w = Math.max(150, Math.round((D.w0 + d[0]) / step) * step);
+    D.dw = w - D.w0; D.w = w;
+    for (const id of D.right) { const o = V.objects.get(id), p0 = D.from.get(id); if (o) o.position.set(p0[0] + D.f.u[0] * D.dw, p0[1] + D.f.u[1] * D.dw, p0[2]); }
+    V.needsRender = true;
+    this.app.status(`Width ${w} mm (${D.dw >= 0 ? '+' : ''}${D.dw})`);
+    this.overlayElev();
+  }
+  commitWidth(D) {
+    const M = this.model;
+    if (!D.dw) return;
+    M.op('Resize', () => {
+      const def = M.usageOf(M.instances.get(D.id).defId) > 1 ? M.makeUnique(D.id) : M.definitions.get(M.instances.get(D.id).defId);
+      M.updateDefinition(def.id, (d) => { d.spec.w = D.w; });
+      for (const id of D.right) M.updateInstance(id, (i) => { const p0 = D.from.get(id); i.pos = [Math.round((p0[0] + D.f.u[0] * D.dw) * 10) / 10, Math.round((p0[1] + D.f.u[1] * D.dw) * 10) / 10, p0[2]]; });
+    });
+    this.app.toast(`Width ${D.w} mm${D.right.length ? ` · ${D.right.length} neighbour${D.right.length > 1 ? 's' : ''} moved along` : ''}`);
   }
 
   // units: live in both views (no model change until release), one Move step at the end

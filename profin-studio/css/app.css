@@ -77,6 +77,16 @@ code { font: 11.5px var(--mono); background: var(--panel-2); padding: 1px 4px; b
 .plan-svg .sw { fill: none; stroke: #6b737d; stroke-width: 0.8px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 .plan-svg .open { fill: #e3f0f6; stroke: #22262b; stroke-width: 0.9px; vector-effect: non-scaling-stroke; }
 .plan-svg .hit { fill: transparent; stroke: none; }
+.plan-svg .pf { fill: #fff; stroke: #22262b; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.plan-svg .hdl { fill: #3b434d; stroke: #22262b; stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
+.plan-svg .gl { fill: #e3f1f6; stroke: #24466e; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.plan-svg .hw { fill: #bfc4c8; stroke: #3b434d; stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
+.plan-svg .cut { fill: #d9dee3; stroke: #22262b; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.plan-svg .frame { fill: none; stroke: #999; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.plan-svg .hd { fill: #f1f4f6; stroke: #22262b; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.plan-svg .cell { fill: none; stroke: #bbb; stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
+.plan-svg .zone { fill: #f6fbf8; stroke: #087b57; stroke-width: 0.6px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.plan-svg line:not([class]) { vector-effect: non-scaling-stroke; }
 .plan-svg .lbl { fill: #0f6e6a; } .plan-svg .mute { fill: #6b737d; }
 .plan-svg .cg .ext, .plan-svg .cg .dim, .plan-svg .cg .tick { stroke: #087b57; } .plan-svg .cg text { fill: #087b57; }
 .plan-svg .cb .ext, .plan-svg .cb .dim, .plan-svg .cb .tick { stroke: #075da8; } .plan-svg .cb text { fill: #075da8; }
@@ -93,6 +103,18 @@ code { font: 11.5px var(--mono); background: var(--panel-2); padding: 1px 4px; b
 .plan-svg .pl-camdot { fill: #e5484d; pointer-events: none; }
 .plan-bar { position: absolute; z-index: 3; top: var(--hud-top); left: calc(var(--gap) * 2 + var(--rail-w)); right: 14px; display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-line); color: var(--text); box-shadow: var(--shadow-sm); backdrop-filter: blur(14px); font-size: 12px; }
 .plan-bar b { font-weight: 600; }
+.plan-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: var(--panel-2); }
+.plan-tabs button { border: 0; background: none; color: var(--muted); font: 600 11.5px var(--sans); padding: 3px 8px; border-radius: 5px; cursor: pointer; }
+.plan-tabs button.on { background: var(--accent); color: #fff; }
+.plan-svg .pl-letter { cursor: pointer; }
+.plan-svg .pl-letter:hover circle { fill: #e4edff; }
+.plan-svg .pl-band line, .plan-svg .pl-band circle { stroke: #2563eb; } .plan-svg .pl-band circle { fill: #fff; }
+.plan-svg .pl-splash line, .plan-svg .pl-splash circle { stroke: #d97706; } .plan-svg .pl-splash circle { fill: #fff; }
+.plan-svg .pl-band, .plan-svg .pl-splash { cursor: ns-resize; }
+.plan-svg .pl-band line.hit, .plan-svg .pl-splash line.hit { stroke: transparent; }
+.plan-svg .pl-wgrip { fill: #fff; stroke: #2563eb; cursor: ew-resize; }
+.plan-svg .pl-wgrip:hover { fill: #2563eb; }
+.plan-svg .pl-selrect { fill: rgba(37, 99, 235, 0.08); stroke: #2563eb; pointer-events: none; }
 .plan-bar .plan-hint { flex: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plan-bar .icon-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .plan-divider { position: absolute; z-index: 4; top: 0; bottom: 0; right: -4px; width: 8px; cursor: col-resize; }

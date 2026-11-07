@@ -164,7 +164,8 @@ function planBody(model, items, P, sc, { tag: tagged = false } = {}) {
     // wall letter + overall dimension outside
     const letter = String.fromCharCode(65 + wi);
     const tag = P(at(f.L / 2, w.t + 10 * sc)); // 10 mm outside the wall on paper
-    g += `<circle cx="${f1(tag[0])}" cy="${f1(tag[1])}" r="2.6" fill="#fff" stroke="#0f6e6a" stroke-width="0.3"/><text x="${f1(tag[0])}" y="${f1(tag[1] + 1.1)}" font-size="3" text-anchor="middle" class="lbl" font-weight="700">${letter}</text>`;
+    const letterSVG = `<circle cx="${f1(tag[0])}" cy="${f1(tag[1])}" r="2.6" fill="#fff" stroke="#0f6e6a" stroke-width="0.3"/><text x="${f1(tag[0])}" y="${f1(tag[1] + 1.1)}" font-size="3" text-anchor="middle" class="lbl" font-weight="700">${letter}</text>`;
+    g += tagged ? `<g class="pl-letter" data-elev="${esc(w.id)}">${letterSVG}</g>` : letterSVG;
     const pa = P(w.a), pb = P(w.b);
     g += dim(pa, pb, -(w.t / sc + 4), `${Math.round(f.L)}`);
     if (tagged) g += '</g>';
@@ -308,8 +309,8 @@ function islandWalls(model, items) {
 }
 
 // ---------------------------------------------------------------- elevations
-function elevationSheet(model, items, w, letter) {
-  const f = wallFrame(w);
+/** The items an elevation of wall `w` shows, and its height (null when no unit stands there). */
+function elevationItems(model, items, w) {
   const mine = items.filter((l) => {
     if (l.def.kind === 'cabinet' || l.def.kind === 'panel' || l.def.kind === 'worktop') return facingLoose(l, w);
     if (l.def.kind === 'accessory') return facingLoose(l, w, 900);
@@ -318,11 +319,26 @@ function elevationSheet(model, items, w, letter) {
   });
   if (!mine.some((l) => l.def.kind === 'cabinet')) return null;
   const H = w.virtual ? Math.max(w.h, ...mine.filter((l) => l.def.kind !== 'accessory').map((l) => R(l.inst.pos[2] + l.data.bbox.max[2] + 100))) : w.h || model.room.height;
+  return { mine, H };
+}
+
+function elevationSheet(model, items, w, letter) {
+  const f = wallFrame(w);
+  const E = elevationItems(model, items, w);
+  if (!E) return null;
+  const { mine, H } = E;
   const pad = 900;
   const availW = PAGE.w - 2 * PAGE.m - 6, availH = PAGE.h - 2 * PAGE.m - PAGE.title - 6;
   const sc = pickScale(f.L + 2 * pad, H + 2 * pad * 0.8, availW, availH);
   const ox = PAGE.m + 3 + (availW - f.L / sc) / 2, oy = PAGE.m + 3 + (availH - H / sc) / 2;
   const P = (s, z) => [ox + s / sc, oy + (H - z) / sc];
+  const g = elevationBody(model, mine, w, f, H, P, sc);
+  return { title: w.virtual ? `Elevation · free-standing run ${letter}` : `Elevation · wall ${letter}`, label: w.virtual ? `Elevation ${letter} (island / peninsula)` : `Elevation ${letter}`, inner: g, scale: sc };
+}
+
+
+/** The elevation drawing of wall `w`: P(s, z) maps along-the-wall and height (mm) to drawing units, `sc` = mm per unit. */
+function elevationBody(model, mine, w, f, H, P, sc) {
   const rect = (s0, s1, z0, z1, cls) => { const a = P(s0, z1), b = P(s1, z0); return `<rect x="${f1(a[0])}" y="${f1(a[1])}" width="${f1(b[0] - a[0])}" height="${f1(b[1] - a[1])}" class="${cls}"/>`; };
   let g = '';
   // wall outline, floor and ceiling (a free-standing run has only the floor line)
@@ -412,7 +428,20 @@ function elevationSheet(model, items, w, letter) {
   for (let i = 1; i < lv.length; i++) g += dim(P(xr, lv[i - 1]), P(xr, lv[i]), 6, `${lv[i] - lv[i - 1]}`, 1.9);
   g += dim(P(xr, 0), P(xr, H), 13, `${Math.round(H)}`);
   g += REGISTRY.sheetAnnotations?.elevation?.(model, { w, L: f.L, proj: (p) => projectOnWall(w, p), P, dim }) || ''; // 3D-view dimensions parallel to this wall
-  return { title: w.virtual ? `Elevation · free-standing run ${letter}` : `Elevation · wall ${letter}`, label: w.virtual ? `Elevation ${letter} (island / peninsula)` : `Elevation ${letter}`, inner: g, scale: sc };
+  return g;
+}
+
+/**
+ * The elevation of one wall for an on-screen, editable view (js/view/plan.js): drawing units are `sc` mm, height up
+ * the screen. Returns { inner, bounds: { min: [s, z], max: [s, z] }, sc, H, L, mine } or null when no unit stands there.
+ */
+export function elevationSVG(model, wallId, { sc = 20 } = {}) {
+  const w = model.room.walls.find((x) => x.id === wallId);
+  if (!w) return null;
+  const items = leaves(model), f = wallFrame(w), E = elevationItems(model, items, w);
+  if (!E) return null;
+  const P = (s, z) => [s / sc, -z / sc];
+  return { inner: elevationBody(model, E.mine, w, f, E.H, P, sc), bounds: { min: [0, 0], max: [f.L, E.H] }, sc, H: E.H, L: f.L, mine: E.mine, wall: w };
 }
 
 // ---------------------------------------------------------------- sets
