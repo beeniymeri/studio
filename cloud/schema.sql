@@ -68,3 +68,14 @@ CREATE TABLE IF NOT EXISTS assets (
   created_at BIGINT NOT NULL,
   PRIMARY KEY (company_id, id)
 );
+
+-- phone scans: the desktop opens a slot, the phone uploads one photo into it with the slot's secret key (15 minutes)
+CREATE TABLE IF NOT EXISTS scans (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  key_hash TEXT NOT NULL,
+  created_by TEXT NOT NULL,
+  expires_at BIGINT NOT NULL,
+  mime TEXT,
+  bytes INTEGER
+);

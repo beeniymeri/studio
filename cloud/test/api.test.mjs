@@ -88,3 +88,23 @@ test('assets: upload once, read back, existence check', async () => {
   assert.equal(Buffer.from(await r.arrayBuffer()).toString(), 'mesh-bytes-123');
   await server.closeAll();
 });
+
+test('phone scans: a slot takes one photo with its key, the desktop picks it up', async () => {
+  const { server, call, signIn } = await start();
+  const s = await signIn('ana@example.com'), c = s.companies[0].id;
+  const slot = await call('POST', '/api/scans', { company: c }, s.session);
+  assert.equal(slot.status, 200);
+  assert.equal((await call('GET', `/api/scans/${slot.data.id}`, null, s.session)).data.waiting, true);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const put = (key, type = 'image/jpeg') => fetch(`${base}/api/scans/${slot.data.id}?key=${key}`, { method: 'PUT', headers: { 'Content-Type': type }, body: Buffer.from('jpeg-bytes') });
+  assert.equal((await put('wrong')).status, 404);
+  assert.equal((await put(slot.data.key, 'text/plain')).status, 415);
+  assert.equal((await put(slot.data.key)).status, 200);
+  assert.equal((await put(slot.data.key)).status, 409);
+  const r = await fetch(`${base}/api/scans/${slot.data.id}`, { headers: { Authorization: `Bearer ${s.session}` } });
+  assert.equal(r.headers.get('content-type'), 'image/jpeg');
+  assert.equal(Buffer.from(await r.arrayBuffer()).toString(), 'jpeg-bytes');
+  const eve = await signIn('eve@example.com');
+  assert.equal((await call('GET', `/api/scans/${slot.data.id}`, null, eve.session)).status, 404);
+  await server.closeAll();
+});

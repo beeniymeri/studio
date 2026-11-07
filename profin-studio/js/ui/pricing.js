@@ -33,7 +33,9 @@ export function installPricing(app) {
   const update = () => {
     t = 0;
     if (!M.instances.size) { pill.hidden = true; return; }
+    const t0 = performance.now();
     const Q = priceOf(M, app.priceBook()), c = Q.currency, locked = !!M.room.project?.pricebook;
+    app.livePriceMs = performance.now() - t0; // what a change costs the price (the walkthrough checks it)
     pill.hidden = false;
     pill.innerHTML = `${locked ? '<span class="lock" title="Prices locked by the sent offer">🔒</span>' : ''}<b>${esc(money0(Q.total, c))}</b>`;
     pill.title = `Live price incl. VAT — materials ${money(Q.materials, c)} · labour ${money(Q.labour, c)}${Q.margin ? ` · margin ${money(Q.margin, c)}` : ''} · VAT ${money(Q.vat, c)}${locked ? ' · prices locked by the sent offer' : ''}. Click for the quote.`;

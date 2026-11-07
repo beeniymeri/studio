@@ -35,6 +35,7 @@ Needs Node 22.5 or newer (`node:sqlite`); no packages for development.
 - **Sign-in**: `POST /api/auth/request` stores the SHA-256 of a random token (15 minutes, one use) and e-mails a link to `APP_URL#cloud-login=<token>`; the studio sends the token to `POST /api/auth/verify` and gets a 30-day session token. A first sign-in creates the user and a company of their own, where they are the owner.
 - **Roles** per company: `owner` (adds members), `designer` (creates and saves projects), `viewer` (reads). Outsiders get 404, so project ids reveal nothing.
 - **Projects** keep every saved version (`project_versions`). A save names the version it builds on (`baseVersion`); if someone saved in between, the answer is `409` with the newer version, and the studio lets the user load theirs, keep theirs as a copy, or overwrite.
+- **Phone scans**: `POST /api/scans` opens a 15-minute slot; the phone page (`profin-studio/scan.html`) sends one photo to `PUT /api/scans/:id?key=…` without an account; the studio polls `GET /api/scans/:id`.
 - **Assets** are stored once per company (`PUT /api/assets/:id`) and fetched when a project is opened; the project JSON only refers to them.
 - **Offline first** (in the studio): the browser's autosave stays the working copy; the cloud copy is updated 2.5 s after the last change, and changes made offline go out when the connection is back.
 

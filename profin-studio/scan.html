@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Scan a sample · PROFIN Studio</title>
+  <meta name="robots" content="noindex" />
+  <style>
+    :root { color-scheme: light dark; --bg: #f4f5f7; --card: #fff; --text: #15181c; --muted: #6a7380; --accent: #2563eb; --ok: #0c8f62; --warn: #a35a00; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0b0d10; --card: #15181d; --text: #e9ecf0; --muted: #8b949f; --accent: #4f8dff; --ok: #3ecf8e; --warn: #f0a33a; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    main { width: 100%; max-width: 420px; background: var(--card); border-radius: 16px; padding: 22px 18px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12); text-align: center; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p { margin: 8px 0; color: var(--muted); }
+    ol { text-align: left; color: var(--muted); padding-left: 20px; margin: 12px 0 18px; }
+    label.big { display: block; padding: 16px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; font-size: 18px; cursor: pointer; }
+    input[type=file] { display: none; }
+    img { max-width: 100%; border-radius: 10px; margin-top: 12px; }
+    .ok { color: var(--ok); font-weight: 600; } .warn { color: var(--warn); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Scan a sample</h1>
+    <p>For PROFIN Studio on your computer.</p>
+    <ol>
+      <li>Lay the sample flat in even daylight, no flash.</li>
+      <li>Fill the photo with it; a slight angle is fine — you will straighten it on the computer.</li>
+    </ol>
+    <label class="big">Take or choose a photo<input id="file" type="file" accept="image/*" capture="environment" /></label>
+    <p id="msg"></p>
+    <img id="prev" alt="" hidden />
+  </main>
+  <script>
+    // The computer opened a 15-minute slot: #id=…&key=…&api=… (js/modules/scan-phone.js, cloud/server.mjs)
+    const P = new URLSearchParams(location.hash.slice(1));
+    const msg = document.getElementById('msg'), prev = document.getElementById('prev');
+    const say = (t, cls = '') => { msg.textContent = t; msg.className = cls; };
+    if (!P.get('id') || !P.get('key') || !P.get('api')) say('This link is incomplete: scan the code on the computer again.', 'warn');
+    document.getElementById('file').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      say('Sending…');
+      try {
+        // keep the long side at most 3000 px (a sample needs no more, and it sends fast)
+        const bmp = await createImageBitmap(f), k = Math.min(1, 3000 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+        prev.src = URL.createObjectURL(blob); prev.hidden = false;
+        const r = await fetch(`${P.get('api')}/api/scans/${encodeURIComponent(P.get('id'))}?key=${encodeURIComponent(P.get('key'))}`, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || `error ${r.status}`); }
+        say('Sent. Look at your computer: the photo is open there.', 'ok');
+      } catch (err) { say(`Not sent: ${err.message}`, 'warn'); }
+    });
+  </script>
+</body>
+</html>

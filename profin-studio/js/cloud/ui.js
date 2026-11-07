@@ -63,7 +63,7 @@ export function installCloud(app) {
   async function pullAssets(company, data) {
     const ids = new Set();
     for (const d of data.definitions || []) if (d.spec?.asset) ids.add(d.spec.asset);
-    for (const m of data.materials || []) if (m.asset) ids.add(m.asset);
+    for (const m of data.materials || []) for (const a of [m.asset, m.maps?.normal, m.maps?.rough]) if (a) ids.add(a);
     const out = {};
     for (const id of ids) { try { out[id] = await C.getAsset(company, id); } catch (e) { console.warn('Cloud asset missing:', id, e.message); } }
     return out;

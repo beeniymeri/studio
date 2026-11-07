@@ -60,6 +60,7 @@ const MODULES = [
   './photo-props.js',
   './runs.js',
   './appliance-rules.js',
+  './scan-phone.js',
 ];
 
 const failed = [], status = [];

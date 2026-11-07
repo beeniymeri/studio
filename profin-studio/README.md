@@ -132,6 +132,12 @@ cd profin-studio/tools/walkthrough && npm install && npm test
 - **Film grain and lens fringing** (Render ▸ Camera & look, both 0 by default): monochrome grain, stronger in the shadows, and lateral chromatic aberration (red a touch larger, blue smaller towards the corners), applied in PROFIN Render's display pass before tone mapping (`display.wgsl`; they travel in the unused `w` of the white-balance rows, so the display uniform layout is unchanged).
 - **Photo** lighting recipe (Ready-made lighting): soft daylight, auto exposure to key 0.18, glare 0.2, vignette 0.3, grain 0.15, fringing 0.3, and the lens by shot: 24 mm for a room, 35 mm with depth of field focused on the target when the camera is within 1.8 m of it.
 
+## Scanning a material sample
+
+- **Perspective** (swatch dialog, next to Auto crop): the crop becomes four corners to drag onto the sample's corners; the picture is straightened through a homography (`homography`, `warpQuad` in `js/modules/swatch.js`, 2 × 2 sub-samples), then evened out, made seamless and given its normal and roughness maps as before. Seen at an angle, a sample's height can't be read from the photo, so **Sample height (mm)** sets it (empty: taken from the corners).
+- **Stored maps**: saving keeps the normal and roughness maps with the material (`model.materials[].maps`, as PNG assets saved with the project and in the cloud), so the viewport and PROFIN Render use exactly what the dialog made; older materials still derive them on the fly.
+- **Scan with the phone** (Tools ▸ Materials ▸ Scan a sample with your phone…, needs a cloud sign-in): the computer opens a 15-minute slot in the cloud and shows a QR code for `scan.html`; the phone takes the photo (camera, shrunk to 3000 px) and sends it with the slot's key; the computer picks it up and opens the swatch dialog in perspective mode. The QR code comes from `qrcode-generator` on jsDelivr; offline the link is shown instead. A studio on `localhost` can't be opened by a phone: use the hosted studio or the computer's network address.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

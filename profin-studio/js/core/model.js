@@ -240,7 +240,7 @@ export class Model {
   assetsJSON() {
     const out = {};
     for (const d of this.definitions.values()) { const id = d.spec?.asset; if (id && this.assets.has(id)) out[id] = this.assets.get(id); }
-    for (const m of this.materials || []) if (m.asset && this.assets.has(m.asset)) out[m.asset] = this.assets.get(m.asset); // swatch pictures (js/modules/swatch.js)
+    for (const m of this.materials || []) for (const id of [m.asset, m.maps?.normal, m.maps?.rough]) if (id && this.assets.has(id)) out[id] = this.assets.get(id); // swatch pictures and their maps (js/modules/swatch.js)
     return Object.keys(out).length ? { assets: out } : {};
   }
   load(json) {

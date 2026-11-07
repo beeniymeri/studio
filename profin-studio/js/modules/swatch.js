@@ -227,6 +227,50 @@ function solve(A, b) { // Gaussian elimination with partial pivoting (small dens
   }
   return M.map((r, i) => (Math.abs(r[i]) < 1e-12 ? 0 : r[n] / r[i]));
 }
+// ================================================================ perspective (a sample photographed at an angle)
+/** 3×3 homography (row-major, last entry 1) taking the 4 points `from` to the 4 points `to` ([[x, y] × 4]). */
+export function homography(from, to) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = from[i], [u, v] = to[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  return [...solve(A, b), 1];
+}
+export const applyH = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
+/** Size of the rectangle a quad (top-left, top-right, bottom-right, bottom-left) stands for: mean opposite edges. */
+export function quadSize(q) {
+  const d = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return [(d(q[0], q[1]) + d(q[3], q[2])) / 2, (d(q[0], q[3]) + d(q[1], q[2])) / 2];
+}
+/**
+ * The quad of an RGBA image (W × H; corners TL, TR, BR, BL in pixels) straightened into an outW × outH rectangle:
+ * every output pixel samples the source through the homography, 2 × 2 sub-samples, bilinear. turn = rotate the
+ * result 90° clockwise (output outH × outW).
+ */
+export function warpQuad(rgba, W, H, quad, outW, outH, turn = false) {
+  const q = turn ? [quad[3], quad[0], quad[1], quad[2]] : quad; // turned: the source's left edge becomes the top
+  const ow = turn ? outH : outW, oh = turn ? outW : outH;
+  const Hm = homography([[0, 0], [ow, 0], [ow, oh], [0, oh]], q);
+  const out = new Uint8ClampedArray(ow * oh * 4), px = [0, 0, 0, 0];
+  const tap = (sx, sy) => {
+    const x = clamp(sx - 0.5, 0, W - 1), y = clamp(sy - 0.5, 0, H - 1), x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(W - 1, x0 + 1), y1 = Math.min(H - 1, y0 + 1), fx = x - x0, fy = y - y0;
+    for (let c = 0; c < 4; c++) {
+      const a = rgba[4 * (y0 * W + x0) + c] * (1 - fx) + rgba[4 * (y0 * W + x1) + c] * fx;
+      const b = rgba[4 * (y1 * W + x0) + c] * (1 - fx) + rgba[4 * (y1 * W + x1) + c] * fx;
+      px[c] += a * (1 - fy) + b * fy;
+    }
+  };
+  for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
+    px[0] = px[1] = px[2] = px[3] = 0;
+    for (const [dx, dy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) { const [sx, sy] = applyH(Hm, x + dx, y + dy); tap(sx, sy); }
+    const o = 4 * (y * ow + x);
+    out[o] = px[0] / 4; out[o + 1] = px[1] / 4; out[o + 2] = px[2] / 4; out[o + 3] = px[3] / 4;
+  }
+  return { rgba: out, w: ow, h: oh };
+}
+
 /**
  * Even out the lighting of a photo (dark corners, a window on one side, a flash hot spot): the log-luminance
  * is fitted with a quadratic surface (lighting) plus a soft residual at a quarter of the image size; dividing it
@@ -594,12 +638,24 @@ function regionRGBA(src, r, w, h, turn = false) {
 function imgCanvas(img) { const c = canvas(img.w, img.h); c.getContext('2d').putImageData(new ImageData(toRGBA(img), img.w, img.h), 0, 0); return c; }
 function bytesCanvas(bytes, w, h) { const c = canvas(w, h); c.getContext('2d').putImageData(new ImageData(bytes, w, h), 0, 0); return c; }
 
+/** RGBA of the whole source canvas (read once). */
+function sourceRGBA(src) {
+  if (!src._rgba) src._rgba = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, src.width, src.height).data;
+  return src._rgba;
+}
+/** The crop resampled to w × h: the rectangle, or (perspective mode) the straightened quad. */
+function regionOf(src, st, w, h, turn = false) {
+  if (!st.quad) return regionRGBA(src, st.crop, w, h, turn);
+  return warpQuad(sourceRGBA(src), src.width, src.height, st.quad, w, h, turn);
+}
 /** Run the pipeline for dialog state `st` on source canvas `src`; maxSide = preview / final resolution. */
 export function processSwatch(src, st, maxSide = 1160) {
-  const cr = st.crop, kind = st.kind;
+  const kind = st.kind;
+  // the size the crop stands for; seen at an angle, a sample's height can't be read from the photo: given in mm
+  const cr = st.quad ? (() => { const [w, h] = quadSize(st.quad); return { x: 0, y: 0, w, h: Number(st.mmH) > 0 && Number(st.mm) > 0 ? (w * st.mmH) / st.mm : h }; })() : st.crop;
   const gains = st.wb && st.bg ? wbGains(st.bg) : null;
   if (kind === 'paint') {
-    const k = Math.min(1, 256 / Math.max(cr.w, cr.h)), R = regionRGBA(src, cr, Math.max(1, Math.round(cr.w * k)), Math.max(1, Math.round(cr.h * k)));
+    const k = Math.min(1, 256 / Math.max(cr.w, cr.h)), R = regionOf(src, st, Math.max(1, Math.round(cr.w * k)), Math.max(1, Math.round(cr.h * k)));
     const r = buildTexture(R.rgba, R.w, R.h, { kind, gains });
     return { kind, colour: r.colour, hex: hexOf(r.colour) };
   }
@@ -607,14 +663,14 @@ export function processSwatch(src, st, maxSide = 1160) {
     const t = st.tile, budget = st.variety ? maxSide / 2.2 : maxSide * 0.9;
     const ppm = Math.min(cr.w / t.w, budget / (Math.max(t.w, t.h) + (t.grout || 0)));
     const fw = Math.max(4, Math.round(t.w * ppm)), fh = Math.max(4, Math.round(t.h * ppm));
-    const R = regionRGBA(src, cr, fw, fh);
+    const R = regionOf(src, st, fw, fh);
     const r = buildTexture(R.rgba, R.w, R.h, { kind, pxPerMm: ppm, flatten: st.flatten, gains, variety: st.variety, tile: t });
     return { kind, ...r, pxPerMm: ppm, hex: hexOf(r.colour) };
   }
   const base = st.variety ? maxSide / 1.6 : maxSide, s = Math.min(1, base / Math.max(cr.w, cr.h));
   const w0 = Math.max(16, Math.round(cr.w * s)), h0 = Math.max(16, Math.round(cr.h * s));
   const turn = (kind === 'board' || kind === 'metal') && st.grain === 'h';
-  const R = regionRGBA(src, cr, w0, h0, turn), ppm = w0 / Math.max(1, st.mm);
+  const R = regionOf(src, st, w0, h0, turn), ppm = w0 / Math.max(1, st.mm);
   const r = buildTexture(R.rgba, R.w, R.h, { kind, pxPerMm: ppm, flatten: st.flatten, gains, variety: st.variety });
   return { kind, ...r, pxPerMm: ppm, hex: hexOf(r.colour) };
 }
@@ -676,7 +732,7 @@ function dialogHTML(st, opts) {
     <div class="sw-top">
       <div class="sw-col"><div class="sw-cap"><b>${esc(TX('Crop'))}</b> <span class="hint-inline">${esc(TX('drag a box over the material'))}</span></div>
         <div class="sw-cropbox" data-sw-drop><canvas data-sw-crop></canvas></div>
-        <div class="btn-row"><button type="button" class="btn" data-sw-act="auto">${esc(TX('Auto crop'))}</button><button type="button" class="btn" data-sw-act="full">${esc(TX('Whole image'))}</button></div></div>
+        <div class="btn-row"><button type="button" class="btn" data-sw-act="auto">${esc(TX('Auto crop'))}</button><button type="button" class="btn" data-sw-act="full">${esc(TX('Whole image'))}</button><button type="button" class="btn ${st.quad ? 'on' : ''}" data-sw-act="persp" title="${esc(TX('Photographed at an angle? Drag the four corners onto the sample’s corners'))}">${esc(TX('Perspective'))}</button></div></div>
       <div class="sw-col"><div class="sw-cap"><b>${esc(TX('Preview'))}</b> <span class="hint-inline" data-sw-info></span></div>
         <canvas class="sw-prev" data-sw-prev width="540" height="540"></canvas>
         <div class="hint sw-note" data-sw-note></div></div>
@@ -686,6 +742,7 @@ function dialogHTML(st, opts) {
       <div class="f sw-span"><span>${esc(TX('Kind'))}</span>${chips('kind', KIND_IDS, st.kind, (k) => TX(KINDS[k].label))}</div>
       <div class="f sw-span"><span>${esc(TX('Finish'))}</span>${chips('finish', FINISH_IDS, st.finish, (f) => TX(FINISH_LABEL[f]))}</div>
       <label class="f" data-show="size"><span>${esc(TX('This image shows (mm across)'))}</span><input type="number" min="10" step="10" data-sw="mm" value="${st.mm}"/></label>
+      <label class="f" data-show="persp"><span>${esc(TX('Sample height (mm)'))}</span><input type="number" min="10" step="10" data-sw="mmH" value="${st.mmH ?? ''}" placeholder="${esc(TX('from the photo'))}"/></label>
       <label class="f" data-show="tile"><span>${esc(TX('Tile width × height (mm)'))}</span><span class="sw-pair"><input type="number" min="10" step="5" data-sw="tile.w" value="${st.tile.w}"/>×<input type="number" min="10" step="5" data-sw="tile.h" value="${st.tile.h}"/></span></label>
       <label class="f" data-show="tile"><span>${esc(TX('Grout (mm) and colour'))}</span><span class="sw-pair"><input type="number" min="0" max="20" step="0.5" data-sw="tile.grout" value="${st.tile.grout}"/><input type="color" data-sw="tile.groutColor" value="${st.tile.groutColor}"/></span></label>
       <label class="f" data-show="tile"><span>${esc(TX('Layout'))}</span><select data-sw="tile.layout">${opt('stack', TX('Stacked'), st.tile.layout)}${opt('half', TX('Half offset'), st.tile.layout)}</select></label>
@@ -717,6 +774,15 @@ function bindDialog(app, D) {
     const g = cropCv.getContext('2d'), k = view.k, c = st.crop;
     g.clearRect(0, 0, cropCv.width, cropCv.height);
     g.drawImage(D.src, 0, 0, cropCv.width, cropCv.height);
+    if (st.quad) { // perspective: the four corners, each draggable
+      const q = st.quad.map(([qx, qy]) => [qx * k, qy * k]);
+      g.fillStyle = 'rgba(10,14,18,.55)';
+      g.beginPath(); g.rect(0, 0, cropCv.width, cropCv.height); g.moveTo(...q[0]); for (const p of [q[3], q[2], q[1]]) g.lineTo(...p); g.closePath(); g.fill('evenodd');
+      g.strokeStyle = '#2bb3aa'; g.lineWidth = 2; g.beginPath(); g.moveTo(...q[0]); for (const p of [q[1], q[2], q[3]]) g.lineTo(...p); g.closePath(); g.stroke();
+      g.fillStyle = '#fff';
+      for (const [px, py] of q) { g.beginPath(); g.arc(px, py, 6, 0, Math.PI * 2); g.fill(); g.stroke(); }
+      return;
+    }
     g.fillStyle = 'rgba(10,14,18,.55)';
     const x = c.x * k, y = c.y * k, w = c.w * k, h = c.h * k;
     g.fillRect(0, 0, cropCv.width, y); g.fillRect(0, y + h, cropCv.width, cropCv.height - y - h); g.fillRect(0, y, x, h); g.fillRect(x + w, y, cropCv.width - x - w, h);
@@ -726,7 +792,7 @@ function bindDialog(app, D) {
   };
   const show = () => {
     const k = st.kind, txt = k !== 'paint';
-    const vis = { size: txt && k !== 'tile', tile: k === 'tile', grain: k === 'board' || k === 'metal', thick: ['Fronts', 'Carcass', 'Worktops'].includes(st.group), relief: txt, flatten: txt, wb: !!st.bg, variety: txt };
+    const vis = { size: txt && k !== 'tile', persp: txt && k !== 'tile' && !!st.quad, tile: k === 'tile', grain: k === 'board' || k === 'metal', thick: ['Fronts', 'Carcass', 'Worktops'].includes(st.group), relief: txt, flatten: txt, wb: !!st.bg, variety: txt };
     body.querySelectorAll('[data-show]').forEach((el) => { el.style.display = vis[el.dataset.show] ? '' : 'none'; });
     const gl = $('[data-sw-grainlabel]'); if (gl) gl.textContent = k === 'metal' ? TX('Brushing in the picture') : TX('Grain in the picture');
     body.querySelectorAll('[data-sw-chips]').forEach((box) => box.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === String(st[box.dataset.swChips]))));
@@ -765,6 +831,12 @@ function bindDialog(app, D) {
   cropCv.addEventListener('pointerdown', (e) => {
     const r = cropCv.getBoundingClientRect(), k = view.k * (r.width / cropCv.width || 1);
     const px = (e.clientX - r.left) / k, py = (e.clientY - r.top) / k, c = st.crop, tolp = 10 / k;
+    if (st.quad) { // perspective: drag the nearest corner (within reach), or the whole quad from inside
+      const near = st.quad.map(([qx, qy], i) => [Math.hypot(qx - px, qy - py), i]).sort((a, b) => a[0] - b[0])[0];
+      drag = { mode: near[0] < 2.2 * tolp ? `q${near[1]}` : 'qmove', sx: px, sy: py, q0: st.quad.map((p) => [...p]), k };
+      cropCv.setPointerCapture?.(e.pointerId);
+      return;
+    }
     const corners = [[c.x, c.y, 'nw'], [c.x + c.w, c.y, 'ne'], [c.x, c.y + c.h, 'sw'], [c.x + c.w, c.y + c.h, 'se']];
     const hit = corners.find(([x, y]) => Math.abs(px - x) < tolp && Math.abs(py - y) < tolp);
     drag = { mode: hit ? hit[2] : px > c.x && px < c.x + c.w && py > c.y && py < c.y + c.h ? 'move' : 'new', sx: px, sy: py, c0: { ...c }, k };
@@ -773,6 +845,11 @@ function bindDialog(app, D) {
   cropCv.addEventListener('pointermove', (e) => {
     if (!drag) return;
     const r = cropCv.getBoundingClientRect(), px = (e.clientX - r.left) / drag.k, py = (e.clientY - r.top) / drag.k, dx = px - drag.sx, dy = py - drag.sy, c0 = drag.c0;
+    if (drag.mode[0] === 'q') {
+      const W = D.src.width, H = D.src.height, lim = ([x, y]) => [clamp(x, 0, W), clamp(y, 0, H)];
+      st.quad = drag.mode === 'qmove' ? drag.q0.map(([x, y]) => lim([x + dx, y + dy])) : drag.q0.map((p, i) => (`q${i}` === drag.mode ? lim([p[0] + dx, p[1] + dy]) : p));
+      return drawCrop();
+    }
     if (drag.mode === 'move') setCrop({ ...c0, x: c0.x + dx, y: c0.y + dy });
     else if (drag.mode === 'new') setCrop({ x: Math.min(drag.sx, px), y: Math.min(drag.sy, py), w: Math.abs(dx), h: Math.abs(dy) });
     else {
@@ -801,8 +878,14 @@ function bindDialog(app, D) {
       st[name] = v; show(); preview(); return;
     }
     const act = e.target.closest('[data-sw-act]')?.dataset.swAct;
-    if (act === 'auto') { setCrop({ ...st.suggested }); preview(); }
-    if (act === 'full') { setCrop({ x: 0, y: 0, w: D.src.width, h: D.src.height }); preview(); }
+    if (act === 'auto') { st.quad = null; setCrop({ ...st.suggested }); preview(); }
+    if (act === 'full') { st.quad = null; setCrop({ x: 0, y: 0, w: D.src.width, h: D.src.height }); preview(); }
+    if (act === 'persp') {
+      const c = st.crop;
+      st.quad = st.quad ? null : [[c.x, c.y], [c.x + c.w, c.y], [c.x + c.w, c.y + c.h], [c.x, c.y + c.h]];
+      e.target.closest('[data-sw-act]').classList.toggle('on', !!st.quad);
+      drawCrop(); show(); preview();
+    }
     if (act === 'save') save(app, D);
   };
   body.oninput = (e) => {
@@ -855,9 +938,14 @@ async function save(app, D) {
       const asset = { id: `SW${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, type: 'swatch', name, data, px: [r.img.w, r.img.h], created: Date.now() };
       await putAsset(M, asset);
       const grain = (kind === 'board' || kind === 'metal') && st.grain !== 'none';
+      // the normal and roughness maps are made once and kept with the material (model.materials[].maps), so the
+      // viewport and the renderer read the same maps the dialog showed
+      const relief = st.relief / 100, maps = deriveMaps(r.img, { kind, pxPerMm: r.pxPerMm, relief, target, mask: r.mask || null });
+      const mapAsset = async (bytes, type) => { const a = { id: `${asset.id}${type === 'swatch-normal' ? 'N' : 'R'}`, type, name, data: bytesCanvas(bytes, r.img.w, r.img.h).toDataURL('image/png'), px: [r.img.w, r.img.h], created: Date.now() }; await putAsset(M, a); return a.id; };
+      if (relief > 0) rec.maps = { normal: await mapAsset(maps.normal, 'swatch-normal'), rough: await mapAsset(maps.rough, 'swatch-rough'), roughness: maps.roughness, relief };
       Object.assign(rec, {
         color: r.hex, mm: Math.round(r.mmW * 10) / 10, image: pc.toDataURL('image/jpeg', 0.82), asset: asset.id, grain,
-        swatch: { v: 1, kind, finish: st.finish, aspect: r.mmH / r.mmW, relief: st.relief / 100, grainDir: st.grain, variety: !!st.variety, flatten: !!st.flatten, wb: !!st.wb, ...(kind === 'tile' ? { tile: { ...st.tile } } : {}) },
+        swatch: { v: 1, kind, finish: st.finish, aspect: r.mmH / r.mmW, relief: st.relief / 100, grainDir: st.grain, variety: !!st.variety, flatten: !!st.flatten, wb: !!st.wb, ...(st.quad ? { perspective: true } : {}), ...(kind === 'tile' ? { tile: { ...st.tile } } : {}) },
       });
       if (kind === 'board' && grain) rec.tex = 'wood'; // production class: veneer front / solid-wood worktop
       if (kind === 'stone') Object.assign(rec, { sheetL: 3200, sheetW: 1600 });
@@ -891,7 +979,7 @@ async function putAsset(M, asset) {
 export async function restoreSwatchAssets(app) {
   const M = app.model;
   M.assets ||= new Map();
-  const ids = [...new Set((M.materials || []).map((m) => m.asset).filter(Boolean))];
+  const ids = [...new Set((M.materials || []).flatMap((m) => [m.asset, m.maps?.normal, m.maps?.rough]).filter(Boolean))];
   const miss = ids.filter((id) => !M.assets.has(id));
   let mi = null;
   try { mi = await import('./model-import.js'); } catch { return []; }
@@ -921,6 +1009,18 @@ function texSet(app, rec) {
   if (sig !== s.sig && src) {
     s.sig = sig;
     const mine = sig;
+    const st = rec.maps && Math.abs((rec.maps.relief ?? -1) - relief) < 1e-6 ? [app.model.assets?.get(rec.maps.normal)?.data, app.model.assets?.get(rec.maps.rough)?.data] : null;
+    if (st?.[0] && st?.[1]) { // stored maps (made when the material was saved)
+      Promise.all([decodeImage(src), decodeImage(st[0]), decodeImage(st[1])]).then(([c, n, ro]) => {
+        if (s.sig !== mine) return;
+        s.map.source = new THREE.Source(c); s.normal.source = new THREE.Source(n); s.rough.source = new THREE.Source(ro);
+        for (const tx of [s.map, s.normal, s.rough]) tx.needsUpdate = true;
+        s.roughness = rec.maps.roughness ?? rec.roughness; s.ready = true; s.stored = true;
+        for (const m of app.viewer.matCache.values()) if (m?.userData?.swatchCode === rec.code && m.roughnessMap) m.roughness = s.roughness;
+        app.viewer.needsRender = true;
+      }).catch((e) => console.warn('swatch maps', e));
+      return s;
+    }
     decodeImage(src).then((c) => {
       if (s.sig !== mine) return;
       const g = c.getContext('2d', { willReadFrequently: true }), px = g.getImageData(0, 0, c.width, c.height).data;

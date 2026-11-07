@@ -22,6 +22,9 @@
 //   GET  /api/projects/:id/versions/:v       → { version, data }
 //   DELETE /api/projects/:id                                                     (designer, owner)
 //   PUT/GET/HEAD /api/assets/:id?company=:id   raw bytes (content-type kept)
+//   POST /api/scans {company}                → { id, key, expires }   a 15-minute slot for one photo from a phone
+//   PUT  /api/scans/:id?key=…                (the phone, no account) image bytes
+//   GET  /api/scans/:id                      → { waiting } or the image bytes
 
 import http from 'http';
 import crypto from 'crypto';
@@ -199,6 +202,33 @@ export async function createServer(opts = {}) {
       const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    // ---- phone scans (a sample photographed with a phone, picked up by the desktop)
+    ['POST', /^\/api\/scans$/, async (req) => {
+      const u = await userOf(req), { company } = await json(req);
+      await need(u, company, 'designer');
+      const sid = id('S'), key = crypto.randomBytes(18).toString('base64url');
+      await q.run('INSERT INTO scans (id, company_id, key_hash, created_by, expires_at) VALUES (?, ?, ?, ?, ?)', sid, company, sha(key), u.email, now() + 15 * 60000);
+      return { id: sid, key, expires: now() + 15 * 60000 };
+    }],
+    ['PUT', /^\/api\/scans\/([^/]+)$/, async (req, [, sid], url) => { // the phone: no account, the slot's key
+      const s = await q.get('SELECT * FROM scans WHERE id = ?', sid);
+      if (!s || s.key_hash !== sha(url.searchParams.get('key') || '') || s.expires_at < now()) throw fail(404, 'This scan link has expired: open a new one on the computer');
+      if (s.bytes) throw fail(409, 'A photo was already sent');
+      const type = req.headers['content-type'] || '';
+      if (!/^image\//.test(type)) throw fail(415, 'Send a photo');
+      const buf = await readBody(req, 25 * 1024 * 1024);
+      await files.put(s.company_id, `scan-${sid}`, buf);
+      await q.run('UPDATE scans SET mime = ?, bytes = ? WHERE id = ?', type, buf.length, sid);
+      return { ok: true };
+    }],
+    ['GET', /^\/api\/scans\/([^/]+)$/, async (req, [, sid]) => { // the desktop polls: 204 until the photo is there
+      const u = await userOf(req), s = await q.get('SELECT * FROM scans WHERE id = ?', sid);
+      if (!s) throw fail(404, 'Not found');
+      await need(u, s.company_id, 'designer');
+      if (!s.bytes) return { waiting: true, expires: s.expires_at };
+      const buf = await files.get(s.company_id, `scan-${sid}`);
+      return Object.assign(buf, { mime: s.mime });
     }],
     ['PUT', /^\/api\/assets\/([^/]+)$/, async (req, [, aid], url) => {
       const u = await userOf(req), c = url.searchParams.get('company');
