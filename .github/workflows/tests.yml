@@ -1,0 +1,77 @@
+# Roadmap item 25: every push and pull request runs the cloud API tests and the headless walkthrough
+# (unit checks, every feature test, screenshots against baselines/linux). The render regression needs a GPU:
+# it runs only on a self-hosted runner labelled `gpu`, switched on with the repository variable GPU_RUNNER=true.
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cloud-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloud
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  walkthrough:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: profin-studio/tools/walkthrough
+    env:
+      PW_CHROMIUM: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: profin-studio/tools/walkthrough/package-lock.json
+      - run: npm ci
+      - run: npx playwright@1.48.2 install --with-deps chromium
+      - run: npm test
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkthrough-artifacts
+          path: profin-studio/tools/walkthrough/artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  render:
+    if: vars.GPU_RUNNER == 'true'
+    runs-on: [self-hosted, gpu]
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: profin-studio/tools/walkthrough
+    env:
+      GPU: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node --no-warnings=ExperimentalWarning run.mjs render
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-artifacts
+          path: profin-studio/tools/walkthrough/artifacts/
+          if-no-files-found: ignore

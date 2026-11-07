@@ -123,6 +123,15 @@ cd profin-studio/tools/walkthrough && npm install && npm test
 
 `node run.mjs precision` runs only the matching tests; `HEADED=1` shows the browser. Three.js still comes from the CDN, so it needs internet.
 
+What they cover:
+
+- **Units** (`00-units`): every catalogue entry builds a sound cut list (positive sizes, whole quantities, a material, no NaN, sound bounds), and the sheet nesting places every part of a whole kitchen and of a stress set once, inside its sheet, without overlaps and with the grain respected.
+- **Features** (`01`–`14`): one file per roadmap item, driven with real mouse and keyboard input.
+- **Screenshots** (`15-visual`): three fixed scenes (iso view, top view, the plan pane) compared with the pictures in `tools/walkthrough/baselines/<platform>/`. A few pixels may differ; a changed look fails. A platform without baselines stores them on the first run (commit them); `UPDATE_BASELINES=1 node run.mjs visual` replaces them after an intended change.
+- **Render** (`16-render`): a Good-quality PROFIN Render of the wizard kitchen against its baseline. It needs WebGPU, so it runs with `GPU=1` on a machine with a GPU and skips itself elsewhere.
+
+Every push and pull request runs the cloud API tests and the walkthrough on GitHub Actions (`.github/workflows/tests.yml`, Node 22, Playwright's pinned Chromium with `PW_CHROMIUM=1`). The pictures each run takes are kept as the `walkthrough-artifacts` download; to start the Linux baselines, take them from there into `baselines/linux/`. The render job runs only on a self-hosted runner labelled `gpu`, switched on with the repository variable `GPU_RUNNER=true`.
+
 ## Real-life look: photographic materials and real props
 
 - **Photographic textures** (Materials pane, on by default): for every textured finish (oak, walnut, parquet, marble, quartz, granite, terrazzo, concrete, tiles, fabric, brushed metal) `js/render/photo-materials.js` fetches a CC0 texture set from Poly Haven (colour, normal and roughness maps, 1k) the first time the finish is used, tints it so its average matches the catalogue colour, and swaps it into the material. The viewport and PROFIN Render both use it; the renderer keeps the set's own normal and roughness maps instead of deriving them. The asset list is cached for a week; without internet the procedural textures stay. The render studio waits up to 6 s for pending sets.
