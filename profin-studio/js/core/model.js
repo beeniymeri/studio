@@ -44,16 +44,26 @@ export class Model {
     for (const id of [...this.selection]) if (!this.exists(id)) this.selection.delete(id);
     this.emit('reset');
   }
-  op(name, fn) {
+  /**
+   * Run `fn` as one undo step. `opts.amend`: an undo entry (from lastOp()) that this change refines — when it is still
+   * the newest step, the change joins it instead of adding a second step (typing an exact value after a drag).
+   */
+  op(name, fn, opts = {}) {
     const before = this.snapshot();
+    const amend = opts.amend && this.undoStack[this.undoStack.length - 1] === opts.amend ? opts.amend : null;
     let result;
     try { result = fn(); } catch (e) { this.restore(before); throw e; }
-    this.undoStack.push({ name, snap: before });
-    if (this.undoStack.length > 150) this.undoStack.shift();
+    if (amend) amend.name = name;
+    else {
+      this.undoStack.push({ name, snap: before });
+      if (this.undoStack.length > 150) this.undoStack.shift();
+    }
     this.redoStack = [];
     this.emit('op', { name });
     return result;
   }
+  /** The newest undo entry (or null): pass it as `amend` to op() to refine that step. */
+  lastOp() { return this.undoStack[this.undoStack.length - 1] || null; }
   undo() { return this.step(this.undoStack, this.redoStack); }
   redo() { return this.step(this.redoStack, this.undoStack); }
   step(from, to) {

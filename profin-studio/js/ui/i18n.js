@@ -164,6 +164,8 @@ Object.assign(SQ, {
   'Library panel': 'Paneli i bibliotekës', 'Inspector panel': 'Paneli i inspektorit', 'Keyboard shortcuts': 'Shkurtoret e tastierës', 'Display options': 'Opsionet e shfaqjes', 'Projection': 'Projeksioni', 'Style': 'Stili', 'Show': 'Shfaq',
   'Doors': 'Dyert', 'Open / close doors': 'Hap / mbyll dyert', 'Worktop over selection': 'Pllakë pune mbi zgjedhjen', 'Draw a board: corner, corner, then height': 'Vizato pllakë: kënd, kënd, pastaj lartësia',
   'Push/Pull a face to resize': 'Shty/Tërhiq një faqe për ta ripërmasuar', 'Draw walls': 'Vizato muret', 'Type a length while drawing, or W,H,D for the selected item, then Enter': 'Shkruaj një gjatësi gjatë vizatimit, ose Gj,L,Th për elementin e zgjedhur, pastaj Enter',
+  'Type a length while drawing, W,H,D for the selected item, or a distance, angle or size right after a move, rotate or push/pull — then Enter': 'Shkruaj një gjatësi gjatë vizatimit, Gj,L,Th për elementin e zgjedhur, ose një distancë, kënd a përmasë menjëherë pas lëvizjes, rrotullimit ose shtyrjes — pastaj Enter',
+  'Type a number in mm (or an angle in degrees for Rotate).': 'Shkruaj një numër në mm (ose një kënd në gradë për Rrotullimin).', 'Type the new size in mm, e.g. 600': 'Shkruaj përmasën e re në mm, p.sh. 600',
   'Quick add': 'Shtim i shpejtë', 'All categories': 'Të gjitha kategoritë', 'Find a category…': 'Gjej një kategori…', 'Kitchen & furniture': 'Kuzhina & mobilje', 'Series': 'Seritë', 'Classic series': 'Seria klasike', 'Mine': 'Të miat',
   'Scene': 'Skena', 'Selection': 'Zgjedhja', 'Edit parts': 'Ndrysho pjesët', 'units': 'elemente', 'items': 'objekte', 'selected': 'të zgjedhura',
   'Start your project': 'Fillo projektin', 'Generate a complete kitchen in seconds, draw a room, or build furniture board by board.': 'Krijo një kuzhinë të plotë në sekonda, vizato një dhomë, ose ndërto mobilje pllakë pas pllake.',
@@ -233,6 +235,12 @@ const RULES = [
   [/^Scale 1:(\d+)$/, 'Shkalla 1:$1'], [/^Sheet (\d+) \/ (\d+)$/, 'Fleta $1 / $2'], [/^Scene (\d+)$/, 'Skena $1'],
   [/^(\d+) \/ (\d+) samples · (\d+) s$/, '$1 / $2 kampione · $3 s'], [/^(\d+) \/ (\d+) samples · (\d+) s · (\d+) % still sampling$/, '$1 / $2 kampione · $3 s · $4 % ende në kampionim'],[/^Done · (\d+) samples in (\d+) s$/, 'Gati · $1 kampione në $2 s'],
   [/^Editing (.+)$/, 'Duke ndryshuar $1'],
+  // precision input (move / rotate / push-pull, then type a value)
+  [/^Move ([XYZ]+)( \(locked\))?: (-?\d+) mm — type a distance, Enter$/, (m, a, l, n) => `Lëviz ${a}${l ? ' (i bllokuar)' : ''}: ${n} mm — shkruaj distancën, Enter`],
+  [/^Rotate: (-?[\d.]+)° — type an angle, Enter$/, 'Rrotullo: $1° — shkruaj këndin, Enter'],
+  [/^Push\/Pull: (\w+) = (\d+) mm \(([+-]?\d+)\) — type the size, Enter$/, 'Shty/Tërhiq: $1 = $2 mm ($3) — shkruaj përmasën, Enter'],
+  [/^Moved (-?\d+) mm along (X|Y|Z)$/, 'U lëviz $1 mm përgjatë $2'], [/^Moved (-?\d+) mm along the drag$/, 'U lëviz $1 mm në drejtim të tërheqjes'],
+  [/^Moved (-?\d+), (-?\d+), (-?\d+) mm$/, 'U lëviz $1, $2, $3 mm'], [/^Rotated (-?[\d.]+)°$/, 'U rrotullua $1°'],
 ];
 
 import { REGISTRY } from '../core/registry.js';

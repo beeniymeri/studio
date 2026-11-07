@@ -77,7 +77,19 @@ Modules load one by one (`js/modules/index.js`); a module that fails is skipped 
 
 Navigation and selection: left drag orbits, right drag pans, the wheel zooms to the cursor. **Ctrl+drag** draws a selection box (left to right selects what it encloses, right to left what it touches; Shift adds). **Right-click** anything for a menu of what applies to it. **Drag** an item out of the library and drop it in the scene. The **view cube** (bottom right) turns with the camera; click a face to look from that side. **Walk** (`V`) puts the camera at eye height: W A S D or the arrows move, drag looks around, Q / E go up and down, Shift runs, Esc leaves. `F` frames the selection.
 
+**Exact moves (precision input)**: drag the Move or Rotate gizmo, or a face with Push/Pull, then just type: a distance in mm (or `dx,dy,dz`), an angle, or the face's new size, and press Enter. The value replaces the drag in the same undo step and can be typed again until you do something else. While the Move gizmo is held, `→` locks the drag to X (red), `←` to Y (green), `↑` to Z (blue), and `↓` unlocks. The status bar shows the axis and the live value ("Move X: 412 mm"). Code: `exactTarget`, `applyExactMove/Rotate/Push` and `setDragLock` in `js/view/viewer.js`, `exactValue` in `js/main.js`; a drag and its typed value share one step through `model.op(name, fn, { amend })`.
+
 Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · `F` zoom to selection · `V` walk · arrows nudge · `1–6` views · `Shift Z` zoom to fit · `[` / `]` library and inspector panels · `Ctrl K` search · `?` shortcut sheet · `Esc` cancel.
+
+## Walkthrough tests
+
+`tools/walkthrough/` drives the real app headless in the installed Edge or Chrome (playwright-core, no browser download): it serves the folder, builds the wizard kitchen and runs each file in `tests/` with real mouse and keyboard input. Run it before merging:
+
+```bash
+cd profin-studio/tools/walkthrough && npm install && npm test
+```
+
+`node run.mjs precision` runs only the matching tests; `HEADED=1` shows the browser. Three.js still comes from the CDN, so it needs internet.
 
 ## Real-life look: photographic materials and real props
 

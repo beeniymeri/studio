@@ -65,8 +65,8 @@ class App {
       if (type === 'wallDraw') this.status(d ? `Walls: click the next point · type a length + Enter · double-click or Esc to finish${d.length ? ` · ${Math.round(d.length)} mm` : ''}` : 'Ready.', d?.length || '');
       if (type === 'board') this.status(!d ? 'Ready.' : d.stage === 'rect' ? `Board: click the opposite corner · or type width,depth + Enter${d.w ? ` · ${Math.round(d.w)} × ${Math.round(d.d)} mm` : ''}` : `Board: move up/down for the height, click to finish · or type the height + Enter${d.h ? ` · ${Math.round(d.h)} mm` : ''}`);
       if (type === 'boardDone') this.addBoard(d);
-      if (type === 'push') this.status(`Push/Pull: ${d.key} = ${Math.round(d.value)} mm (${d.delta > 0 ? '+' : ''}${Math.round(d.delta)})`, d.value);
-      if (type === 'dragging') this.status(this.viewer.tool === 'rotate' ? `Rotate ${d.angle.toFixed(1)}°` : `Move ${[d.delta.x, d.delta.y, d.delta.z].map(Math.round).join(', ')} mm`);
+      if (type === 'push') this.status(`Push/Pull: ${d.key} = ${Math.round(d.value)} mm (${d.delta > 0 ? '+' : ''}${Math.round(d.delta)}) — type the size, Enter`, d.value);
+      if (type === 'dragging') this.dragStatus(d);
     });
 
     const saved = store.get(BRAND.storageKey, null);
@@ -82,6 +82,13 @@ class App {
   status(msg, vcb) {
     $('#status').textContent = msg;
     if (vcb !== undefined && document.activeElement !== $('#vcb')) $('#vcb').value = typeof vcb === 'number' ? Math.round(vcb) : vcb;
+  }
+  /** Live readout while the move/rotate gizmo is dragged; the Measurements box holds the value, ready to be typed over. */
+  dragStatus(d) {
+    if (this.viewer.tool === 'rotate') return this.status(`Rotate: ${d.angle.toFixed(1)}° — type an angle, Enter`, Math.abs(Math.round(d.angle * 10) / 10));
+    const ax = d.axis || 'XYZ';
+    const len = /^[XYZ]$/.test(ax) ? d.delta.getComponent('XYZ'.indexOf(ax)) : d.delta.length();
+    this.status(`Move ${ax}${d.locked ? ' (locked)' : ''}: ${Math.round(len)} mm — type a distance, Enter`, Math.abs(Math.round(len)));
   }
   toast(msg, kind) { shellToast(msg, kind || (/first|select (one|two|some|base)|nothing|could not|no neighbour|exit the render|in use|fixed/i.test(msg) ? 'warn' : /saved|created|applied|added|finished|done|undone|redone|copied|removed|opened/i.test(msg) ? 'ok' : 'info')); }
   modal(title, html, { narrow = false, actions = '' } = {}) {
@@ -604,6 +611,18 @@ class App {
         return this.model.clearSelection();
       }
       if (this.studio.active) return;
+      // precision input: right after (or during) a move, rotate or push/pull, typing goes straight to Measurements
+      if (/^[0-9.,-]$/.test(k) && !e.altKey && V.exactTarget()) {
+        e.preventDefault();
+        const box = $('#vcb');
+        box.value = k;
+        box.focus();
+        box.setSelectionRange(1, 1);
+        return;
+      }
+      // arrow keys while dragging the move gizmo lock the axis: → X (red), ← Y (green), ↑ Z (blue), ↓ unlock
+      const locks = { ArrowRight: 'X', ArrowLeft: 'Y', ArrowUp: 'Z', ArrowDown: null };
+      if (k in locks && V.dragInfo?.active) { e.preventDefault(); V.setDragLock(locks[k]); return; }
       if (V.placing && kl === 'r') return V.rotatePlacement(e.shiftKey ? -90 : 90);
       if (k === 'Delete' || k === 'Backspace') return this.cmd('delete');
       const tools = { ' ': 'select', m: 'move', q: 'rotate', t: 'tape', b: 'paint', l: 'wall', d: 'board', p: 'push' };
@@ -624,6 +643,7 @@ class App {
       if (e.key !== 'Enter') return;
       const vals = el.value.split(/[;,x×\s]+/).filter(Boolean).map(Number);
       el.blur();
+      if (this.exactValue(vals)) return;
       if (vals.some((v) => !isFinite(v) || v <= 0) || !vals.length) return this.toast('Type numbers in mm, e.g. 600,720,560');
       if (this.viewer.tool === 'wall' && this.viewer.wallDraw) { this.viewer.wallLength(vals[0]); return; }
       if (this.viewer.tool === 'board' && this.viewer.board) { this.viewer.boardValues(vals); return; }
@@ -637,6 +657,28 @@ class App {
       this.editDef(def.id, 'Resize', (s) => vals.slice(0, 3).forEach((v, i) => { s[keys[i]] = v; }));
       this.toast(`${def.name} → ${vals.join(' × ')} mm`);
     });
+  }
+
+  /**
+   * Exact value after (or during) a gizmo drag or a push/pull: a distance along the drag (or dx,dy,dz), an angle, or the
+   * pushed face's size. It joins the drag's undo step. Returns false when nothing is waiting for a value.
+   */
+  exactValue(vals) {
+    const V = this.viewer, what = V.exactTarget();
+    if (!what) return false;
+    if (!vals.length || vals.some((v) => !isFinite(v))) { this.toast('Type a number in mm (or an angle in degrees for Rotate).'); return true; }
+    if (what === 'move') {
+      const vec = V.applyExactMove(vals.length === 3 ? vals : vals[0]);
+      if (vec) this.toast(vals.length === 3 ? `Moved ${vals.map(Math.round).join(', ')} mm` : `Moved ${Math.round(vals[0])} mm along ${V.dragInfo.lock || (/^[XYZ]$/.test(V.dragInfo.axis) ? V.dragInfo.axis : 'the drag')}`);
+    } else if (what === 'rotate') {
+      const a = V.applyExactRotate(vals[0]);
+      if (a !== false) this.toast(`Rotated ${Math.round(a * 10) / 10}°`);
+    } else {
+      if (vals[0] <= 0) { this.toast('Type the new size in mm, e.g. 600'); return true; }
+      const r = V.applyExactPush(vals[0]);
+      if (r) this.status(`Push/Pull: ${r.key} = ${Math.round(r.value)} mm (${r.delta > 0 ? '+' : ''}${Math.round(r.delta)}) — type the size, Enter`, r.value);
+    }
+    return true;
   }
 
   openReports(tab = 'summary') {

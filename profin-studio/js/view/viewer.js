@@ -614,10 +614,17 @@ export class Viewer {
   }
   onGizmoDrag(start) {
     if (start) {
-      this.dragStart = { p: this.proxy.position.clone(), insts: this.model.selected().filter((i) => !i.locked).map((i) => ({ id: i.id, pos: [...i.pos], rot: i.rot })) };
+      const insts = this.model.selected().filter((i) => !i.locked).map((i) => ({ id: i.id, pos: [...i.pos], rot: i.rot }));
+      this.dragStart = { p: this.proxy.position.clone(), insts };
+      // what an exact value typed in Measurements applies to (precision input, see exactTarget())
+      this.dragInfo = { mode: this.tool === 'rotate' ? 'rotate' : 'move', ids: insts.map((s) => s.id), from: new Map(insts.map((s) => [s.id, s])), center: this.proxy.position.clone(), axis: this.gizmo.axis, lock: null, active: true, delta: new THREE.Vector3(), angle: 0, base: this.model.lastOp(), op: null };
       return;
     }
-    if (!this.dragStart) return;
+    const I = this.dragInfo;
+    if (I) I.active = false;
+    this.gizmo.showX = this.gizmo.showY = this.tool !== 'rotate';
+    this.gizmo.showZ = true;
+    if (!this.dragStart) { this.attachGizmo(); return; } // an exact value already finished this drag
     const starts = this.dragStart.insts;
     const moved = starts.map((s) => { const o = this.objects.get(s.id); return { id: s.id, pos: [o.position.x, o.position.y, o.position.z], rot: Math.round((o.rotation.z / DEG) * 1000) / 1000 }; });
     this.dragStart = null;
@@ -626,12 +633,19 @@ export class Viewer {
     this.model.op(this.tool === 'rotate' ? 'Rotate' : 'Move', () => {
       for (const m of moved) this.model.updateInstance(m.id, (i) => { i.pos = m.pos.map((v) => Math.round(v * 10) / 10); i.rot = ((m.rot % 360) + 360) % 360; });
     });
+    if (I) I.op = this.model.lastOp();
   }
   onGizmoChange() {
     if (!this.dragStart) return;
-    const d = this.proxy.position.clone().sub(this.dragStart.p);
-    const ang = this.proxy.rotation.z;
+    const I = this.dragInfo;
     const c = this.dragStart.p;
+    if (I?.lock && this.tool !== 'rotate') { // arrow-key axis lock: follow the mouse along that axis only
+      const k = 'XYZ'.indexOf(I.lock);
+      const t = this.snap10(this.rayLineParam(I.lockLine.P0, I.lockLine.A) - I.lockLine.t0);
+      this.proxy.position.copy(c).setComponent(k, c.getComponent(k) + t);
+    }
+    const d = this.proxy.position.clone().sub(c);
+    const ang = this.proxy.rotation.z;
     for (const s of this.dragStart.insts) {
       const o = this.objects.get(s.id);
       if (this.tool === 'rotate') {
@@ -640,7 +654,114 @@ export class Viewer {
         o.rotation.z = s.rot * DEG + ang;
       } else o.position.set(s.pos[0] + d.x, s.pos[1] + d.y, s.pos[2] + d.z);
     }
-    this.emit('dragging', { delta: d, angle: ang / DEG });
+    if (I) { I.delta.copy(d); I.angle = ang / DEG; }
+    this.needsRender = true;
+    this.emit('dragging', { delta: d, angle: ang / DEG, axis: this.tool === 'rotate' ? 'Z' : I?.lock || this.gizmo.axis, locked: !!I?.lock });
+  }
+
+  // ------------------------------------------------------------------ precision input (Measurements box)
+  /**
+   * What a value typed now would apply to: 'move' / 'rotate' (the gizmo drag in progress, or the last one while it is
+   * still the newest undo step and the selection is unchanged), 'push' (a Push/Pull in progress or just finished), or null.
+   */
+  exactTarget() {
+    if (this.push) return 'push';
+    const top = this.model.lastOp();
+    const P = this.lastPush;
+    if (P && this.tool === 'push' && top === (P.op || P.base) && this.model.instances.has(P.id) && this.model.selection.has(P.id)) return 'push';
+    const I = this.dragInfo;
+    if (!I || I.mode !== (this.tool === 'rotate' ? 'rotate' : this.tool === 'move' ? 'move' : null)) return null;
+    if (I.active) return I.mode;
+    if (top !== (I.op || I.base)) return null;
+    const sel = this.model.selection;
+    if (sel.size !== I.ids.length || I.ids.some((id) => !sel.has(id) || !this.model.instances.has(id))) return null;
+    return I.mode;
+  }
+  /** Unit direction (model axes) a typed move distance runs along: the locked or dragged axis, signed by the drag. */
+  dragDirection(I = this.dragInfo) {
+    const ax = I.lock || I.axis || 'X';
+    const v = new THREE.Vector3();
+    if (/^[XYZ]$/.test(ax)) {
+      const k = 'XYZ'.indexOf(ax);
+      v.setComponent(k, I.delta.getComponent(k) < -0.01 ? -1 : 1);
+    } else if (I.delta.length() > 0.01) v.copy(I.delta).normalize();
+    else v.set(1, 0, 0);
+    return v;
+  }
+  /** End a drag still under the mouse: the typed value replaces it (the release then does nothing). */
+  finishActiveDrag() {
+    if (!this.dragInfo?.active || !this.dragStart) return;
+    this.dragStart = null;
+    this.dragInfo.active = false;
+  }
+  /** Move the dragged selection exactly `value` mm along the drag direction, or by [dx, dy, dz]; one undo step with the drag. */
+  applyExactMove(value) {
+    const I = this.dragInfo;
+    if (this.exactTarget() !== 'move') return false;
+    const vec = Array.isArray(value) ? new THREE.Vector3(...value) : this.dragDirection(I).multiplyScalar(value);
+    this.finishActiveDrag();
+    this.model.op('Move', () => {
+      for (const [id, s] of I.from) this.model.updateInstance(id, (i) => { i.pos = s.pos.map((v, k) => Math.round((v + vec.getComponent(k)) * 10) / 10); i.rot = s.rot; });
+    }, { amend: I.op });
+    I.op = this.model.lastOp();
+    I.delta.copy(vec);
+    this.attachGizmo();
+    return vec;
+  }
+  /** Rotate the dragged selection exactly `deg` about the drag's centre (in the drag's direction); one undo step with the drag. */
+  applyExactRotate(deg) {
+    const I = this.dragInfo;
+    if (this.exactTarget() !== 'rotate') return false;
+    const a = (I.angle < -0.01 ? -deg : deg);
+    const c = Math.cos(a * DEG), s = Math.sin(a * DEG), cx = I.center.x, cy = I.center.y;
+    this.finishActiveDrag();
+    this.model.op('Rotate', () => {
+      for (const [id, st] of I.from) this.model.updateInstance(id, (i) => {
+        const dx = st.pos[0] - cx, dy = st.pos[1] - cy;
+        i.pos = [Math.round((cx + dx * c - dy * s) * 10) / 10, Math.round((cy + dx * s + dy * c) * 10) / 10, st.pos[2]];
+        i.rot = Math.round(((((st.rot + a) % 360) + 360) % 360) * 1000) / 1000;
+      });
+    }, { amend: I.op });
+    I.op = this.model.lastOp();
+    I.angle = a;
+    this.attachGizmo();
+    return a;
+  }
+  /** Set the pushed face's dimension to exactly `value` mm (during the push, or right after it); one undo step with the push. */
+  applyExactPush(value) {
+    const live = this.push;
+    const P = live || (this.exactTarget() === 'push' ? this.lastPush : null);
+    if (!P) return false;
+    const def = this.lookup(P.defId), inst = this.model.instances.get(P.id);
+    if (!def || !inst) return false;
+    const v = Math.max(def.kind === 'cabinet' ? 100 : 3, Math.round(value * 10) / 10);
+    const delta = v - P.spec0[P.key];
+    if (live) { def.spec = JSON.parse(JSON.stringify(P.spec0)); inst.pos = [...P.pos0]; this.push = null; this.controls.enabled = true; }
+    const mv = [P.mv.x, P.mv.y, P.mv.z];
+    const pos = P.sign < 0 ? P.pos0.map((p, i) => Math.round((p + mv[i] * delta) * 10) / 10) : [...P.pos0];
+    this.model.op('Push/Pull', () => {
+      this.model.updateDefinition(P.defId, (d) => { d.spec = JSON.parse(JSON.stringify(P.spec0)); d.spec[P.key] = v; });
+      this.model.updateInstance(P.id, (i) => { i.pos = pos; });
+    }, { amend: live ? null : P.op });
+    this.lastPush = { ...P, op: this.model.lastOp() };
+    return { key: P.key, value: v, delta };
+  }
+  /** Arrow keys during a move drag: lock the movement to X (→), Y (←) or Z (↑); ↓ or the same key again unlocks. */
+  setDragLock(axis) {
+    const I = this.dragInfo;
+    if (!I?.active || I.mode !== 'move' || !this.dragStart) return false;
+    I.lock = !axis || I.lock === axis ? null : axis;
+    this.gizmo.showX = !I.lock || I.lock === 'X';
+    this.gizmo.showY = !I.lock || I.lock === 'Y';
+    this.gizmo.showZ = !I.lock || I.lock === 'Z';
+    if (I.lock) {
+      const k = 'XYZ'.indexOf(I.lock);
+      const P0 = this.root.localToWorld(this.dragStart.p.clone());
+      const A = new THREE.Vector3().setComponent(k, 1).applyQuaternion(this.root.getWorldQuaternion(new THREE.Quaternion())).normalize();
+      I.lockLine = { P0, A, t0: this.rayLineParam(P0, A) - I.delta.getComponent(k) };
+    }
+    this.onGizmoChange();
+    return true;
   }
 
   // ------------------------------------------------------------------ pointer
@@ -658,6 +779,7 @@ export class Viewer {
       down = { x: e.clientX, y: e.clientY, b: e.button };
       if (this.tool === 'push' && e.button === 0 && !this.renderHook) this.startPush(e);
     });
+    el.addEventListener('pointermove', (e) => { if (this.gizmo.dragging) this.setPointer(e); }, { capture: true }); // fresh ray for the axis lock before the gizmo moves
     el.addEventListener('pointermove', (e) => this.onMove(e));
     el.addEventListener('pointerup', (e) => {
       if (this.push) { this.endPush(); down = null; return; }
@@ -1176,7 +1298,7 @@ export class Viewer {
     const A = mv.clone().applyQuaternion(this.root.getWorldQuaternion(new THREE.Quaternion())).normalize();
     this.controls.enabled = false;
     this.model.select([id]);
-    this.push = { id, defId: def.id, key: keys[axis], axis, sign, P0: hit.point.clone(), A, mv, t0: 0, spec0: JSON.parse(JSON.stringify(def.spec)), pos0: [...inst.pos], delta: 0 };
+    this.push = { id, defId: def.id, key: keys[axis], axis, sign, P0: hit.point.clone(), A, mv, t0: 0, spec0: JSON.parse(JSON.stringify(def.spec)), pos0: [...inst.pos], delta: 0, base: this.model.lastOp(), op: null };
     this.push.t0 = this.rayLineParam(this.push.P0, A);
     this.push.y0 = e.clientY;
   }
@@ -1197,14 +1319,16 @@ export class Viewer {
     const P = this.push;
     this.push = null;
     this.controls.enabled = true;
+    if (P) this.lastPush = P; // a size typed next sets this face exactly (applyExactPush)
     if (!P || !P.delta) return;
     const def = this.lookup(P.defId), inst = this.model.instances.get(P.id);
     const finalSpec = JSON.parse(JSON.stringify(def.spec)), finalPos = [...inst.pos];
-    def.spec = P.spec0; inst.pos = P.pos0; // restore so the undo snapshot holds the old state
+    def.spec = JSON.parse(JSON.stringify(P.spec0)); inst.pos = [...P.pos0]; // restore so the undo snapshot holds the old state
     this.model.op('Push/Pull', () => {
       this.model.updateDefinition(P.defId, (d) => { d.spec = finalSpec; });
       this.model.updateInstance(P.id, (i) => { i.pos = finalPos.map((v) => Math.round(v * 10) / 10); });
     });
+    P.op = this.model.lastOp();
   }
 
   // ------------------------------------------------------------------ tape
