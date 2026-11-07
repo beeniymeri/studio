@@ -53,6 +53,8 @@
 //   POST /api/assistant {company, prompt, context} → { summary, actions }   the AI assistant's plan (designer). Claude
 //        (ASSISTANT_MODEL, default claude-opus-5-5) with structured outputs; credentials from the environment
 //        (ANTHROPIC_API_KEY …, never sent to the browser). The studio shows the plan and runs it after approval.
+//   POST /api/telemetry {install, events: [{kind, name, value?, at?}]} (no account; opt-in in the studio) ·
+//        GET /api/telemetry/summary?days= (X-Admin-Token: TELEMETRY_ADMIN_TOKEN) → counts per kind and name
 //   WebSocket /api/live: live editing (roadmap item 20). The first message is { type: 'hello', session, project };
 //        then 'op' { ref, name, patch } (designers) is numbered and relayed to the others in the project's room
 //        ('ack' { ref, serial } back), 'presence' { at, sel } is relayed as is, and 'join' / 'leave' / 'comment' come
@@ -464,6 +466,33 @@ Answer with a plan: a short summary for the designer and the actions that carry 
       const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    // ---- opt-in telemetry: counts, never project content
+    ['POST', /^\/api\/telemetry$/, async (req) => {
+      const { install, events } = await json(req);
+      if (!/^[A-Za-z0-9_-]{8,64}$/.test(String(install || '')) || !Array.isArray(events)) throw fail(400, 'install and events');
+      const who = sha(`telemetry:${install}`).slice(0, 16), t = now();
+      const recent = (await q.get('SELECT COUNT(*) AS n FROM telemetry WHERE install = ? AND at > ?', who, t - 3600e3)).n;
+      if (recent > 2000) throw fail(429, 'Too many events');
+      let n = 0;
+      for (const e of events.slice(0, 200)) {
+        if (!['command', 'tool', 'milestone', 'error', 'timing'].includes(e?.kind)) continue;
+        const name = String(e.name || '').replace(/[^\w .:/()-]/g, '').slice(0, 120);
+        if (!name) continue;
+        const at = Number.isFinite(e.at) && Math.abs(e.at - t) < 7 * 864e5 ? e.at : t;
+        await q.run('INSERT INTO telemetry (day, install, kind, name, value, at) VALUES (?, ?, ?, ?, ?, ?)', new Date(at).toISOString().slice(0, 10), who, e.kind, name, Number.isFinite(e.value) ? e.value : null, at);
+        n++;
+      }
+      return { stored: n };
+    }],
+    ['GET', /^\/api\/telemetry\/summary$/, async (req, m, url) => {
+      const token = opts.telemetryAdminToken ?? process.env.TELEMETRY_ADMIN_TOKEN;
+      const given = String(req.headers['x-admin-token'] || '');
+      if (!token || given.length !== token.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(token))) throw fail(401, 'Admin token needed');
+      const days = Math.min(365, Math.max(1, Number(url.searchParams.get('days')) || 30)), from = new Date(now() - days * 864e5).toISOString().slice(0, 10);
+      const rows = await q.all('SELECT kind, name, COUNT(*) AS n, COUNT(DISTINCT install) AS installs, AVG(value) AS avg FROM telemetry WHERE day >= ? GROUP BY kind, name ORDER BY n DESC LIMIT 500', from);
+      const installs = (await q.get('SELECT COUNT(DISTINCT install) AS n FROM telemetry WHERE day >= ?', from)).n;
+      return { days, installs: Number(installs), events: rows.map((r) => ({ kind: r.kind, name: r.name, count: Number(r.n), installs: Number(r.installs), avg: r.avg == null ? null : Math.round(Number(r.avg) * 10) / 10 })) };
     }],
     // ---- AI assistant
     ['POST', /^\/api\/assistant$/, async (req) => {

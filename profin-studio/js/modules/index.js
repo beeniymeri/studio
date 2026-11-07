@@ -76,6 +76,7 @@ const MODULES = [
   './marketplace.js',
   './assistant.js',
   './a11y.js',
+  './telemetry.js',
 ];
 
 const failed = [], status = [];

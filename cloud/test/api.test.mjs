@@ -382,3 +382,20 @@ test('assistant: a plan from the model hook; not set up â†’ 501; empty prompt â†
   assert.equal(p.actions[0].why, 'summary,actions');
   await srv.closeAll();
 });
+
+test('telemetry: anonymous events stored as counts, unknown kinds dropped, summary behind the admin token', async () => {
+  const server = await createServer({ dataDir: ':memory:', telemetryAdminToken: 'tok-123' });
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const post = (body) => fetch(`${base}/api/telemetry`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => ({ status: r.status, data: await r.json() }));
+  assert.equal((await post({ install: 'x', events: [] })).status, 400);
+  const r = await post({ install: 'install-abc123', events: [{ kind: 'command', name: 'drawings' }, { kind: 'command', name: 'drawings' }, { kind: 'milestone', name: 'first kitchen', value: 42 }, { kind: 'project', name: 'secret' }, { kind: 'command', name: '<script>' }] });
+  assert.equal(r.data.stored, 4); // the unknown kind is dropped; the name is cleaned
+  assert.equal((await fetch(`${base}/api/telemetry/summary`)).status, 401);
+  const s = await (await fetch(`${base}/api/telemetry/summary`, { headers: { 'X-Admin-Token': 'tok-123' } })).json();
+  assert.equal(s.installs, 1);
+  assert.equal(s.events.find((e) => e.name === 'drawings').count, 2);
+  assert.equal(s.events.find((e) => e.name === 'first kitchen').avg, 42);
+  assert.ok(!s.events.some((e) => /secret|</.test(e.name)));
+  await server.closeAll();
+});

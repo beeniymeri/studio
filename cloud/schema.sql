@@ -229,3 +229,13 @@ CREATE TABLE IF NOT EXISTS market_reviews (
   at BIGINT NOT NULL,
   PRIMARY KEY (item_id, user_id)
 );
+
+-- opt-in usage telemetry (roadmap item 28): anonymous install id (hashed), event kind and name, a number; no project data
+CREATE TABLE IF NOT EXISTS telemetry (
+  day TEXT NOT NULL,
+  install TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  name TEXT NOT NULL,
+  value REAL,
+  at BIGINT NOT NULL
+);

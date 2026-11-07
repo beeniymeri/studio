@@ -395,6 +395,18 @@ Tools ▸ **Export strings for translators** downloads every interface string (7
 
 **Right-to-left.** View ▸ **Right-to-left layout** (also in the language list) mirrors the interface: panels, toolbars and text alignment (`css/rtl.css`). The 3D view and the drawings keep their geometry. A future RTL language switches it on by itself. Code: `js/modules/a11y.js`, `js/ui/i18n.js`, `js/ui/locales/`.
 
+## Privacy, usage data and crash recovery
+
+Tools ▸ **Privacy & diagnostics…**
+
+**Anonymous usage data (opt-in).** Off until you tick it.
+
+- **What is sent:** the names of the commands and tools used, how long the first kitchen took, and error messages, with an anonymous id for this browser. Never the project, names, prices, pictures or files.
+- **How:** events go in batches to the connected cloud service (`/api/telemetry`). The dialog shows what is waiting to be sent.
+- **Who can read it:** the service keeps only counts per command, tool and milestone. The summary (`/api/telemetry/summary`) is readable with `TELEMETRY_ADMIN_TOKEN` only.
+
+**Crash recovery (always on, stays in this browser).** An uncaught error or unhandled promise keeps the error and a snapshot of the project as it was. The snapshot goes in IndexedDB, so it never crowds out the autosave. On the next start the studio offers **Recover last session**, which puts the kept project back as one undo step, or you can keep what autosave has. Code: `js/modules/telemetry.js`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.
