@@ -912,17 +912,21 @@ export class Viewer {
     if (this.editCtx) return this.hoverPart(this.hits([this.content])[0]);
     const pick = this.pickAny();
     const id = pick?.id || (this.tool === 'paint' || pick?.roomId !== 'FLOOR' ? pick?.roomId : null) || null;
-    if (id !== this.hoverId) {
-      this.hoverBox?.parent?.remove(this.hoverBox);
-      this.hoverBox = null;
-      this.hoverId = id;
-      const o = id && this.objects.get(id);
-      if (o && !this.model.selection.has(id)) {
-        this.hoverBox = this.bboxLines(o.userData.bbox, '#7aa7e8', 2);
-        this.hoverBox.material.opacity = 0.6;
-        o.add(this.hoverBox);
-      }
+    this.hoverInstance(id);
+  }
+  /** Light hover box on an instance (also driven by the plan view). */
+  hoverInstance(id) {
+    if (id === this.hoverId) return;
+    this.hoverBox?.parent?.remove(this.hoverBox);
+    this.hoverBox = null;
+    this.hoverId = id;
+    const o = id && this.objects.get(id);
+    if (o && !this.model.selection.has(id)) {
+      this.hoverBox = this.bboxLines(o.userData.bbox, '#7aa7e8', 2);
+      this.hoverBox.material.opacity = 0.6;
+      o.add(this.hoverBox);
     }
+    this.needsRender = true;
   }
   onClick(e) {
     if (this.renderHook) return; // the render studio handles its own clicks (focus picking)
@@ -1078,7 +1082,7 @@ export class Viewer {
     this.emit('placingMove', { pos, rot });
   }
   /** Magnetic snap against neighbours and axis-aligned walls. */
-  snapToNeighbors(pos, rot, bb, glued) {
+  snapToNeighbors(pos, rot, bb, glued, exclude = null) {
     const box = (p) => {
       const c = Math.cos(rot * DEG), s = Math.sin(rot * DEG);
       const xs = [], ys = [];
@@ -1088,7 +1092,7 @@ export class Viewer {
     const me = box(pos);
     const kind = this.placing?.def.kind || 'cabinet';
     const others = [...this.model.instances.values()]
-      .filter((i) => { const k = this.lookup(i.defId)?.kind; return kind === 'cabinet' || kind === 'panel' ? k === 'cabinet' || k === 'panel' || k === 'group' : k !== 'worktop'; })
+      .filter((i) => { if (exclude?.has(i.id)) return false; const k = this.lookup(i.defId)?.kind; return kind === 'cabinet' || kind === 'panel' ? k === 'cabinet' || k === 'panel' || k === 'group' : k !== 'worktop'; })
       .map((i) => this.instanceBounds(i.id));
     for (const w of this.model.room.walls) {
       const f = wallFrame(w);

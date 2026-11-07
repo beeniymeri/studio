@@ -173,7 +173,7 @@ export function syncViewButtons(app) {
 const SHORTCUTS = [
   ['Tools', [['Space', 'Select'], ['M', 'Move'], ['Q', 'Rotate'], ['B', 'Paint'], ['D', 'Board'], ['P', 'Push/Pull'], ['L', 'Walls'], ['T', 'Measure']]],
   ['Model', [['O', 'Open / close doors'], ['W', 'Worktop over selection'], ['G', 'Make group'], ['R', 'Rotate while placing'], ['Alt+click', 'Place several copies'], ['Double-click', 'Edit the parts of a unit'], ['Arrows', 'Nudge the selection'], ['PgUp / PgDn', 'Nudge up / down'], ['Shift+arrows', 'Nudge ×10'], ['Del', 'Delete']]],
-  ['View', [['1–6', '3D, plan, front, right, back, left'], ['Shift Z', 'Zoom to fit'], ['F', 'Zoom to selection'], ['V', 'Walk through (W A S D, drag to look)'], ['[', 'Library panel'], [']', 'Inspector panel'], ['Left drag', 'Orbit'], ['Right drag', 'Pan'], ['Wheel', 'Zoom'], ['Ctrl+drag', 'Box select (Shift adds)'], ['Right-click', 'Context menu']]],
+  ['View', [['1–6', '3D, plan, front, right, back, left'], ['Shift Z', 'Zoom to fit'], ['Shift P', 'Plan beside 3D'], ['F', 'Zoom to selection'], ['Shift (held)', 'Keep the inference showing'], ['V', 'Walk through (W A S D, drag to look)'], ['[', 'Library panel'], [']', 'Inspector panel'], ['Left drag', 'Orbit'], ['Right drag', 'Pan'], ['Wheel', 'Zoom'], ['Ctrl+drag', 'Box select (Shift adds)'], ['Right-click', 'Context menu']]],
   ['Project', [['Ctrl K', 'Search tools, units, materials'], ['Ctrl S', 'Save project'], ['Ctrl Z / Y', 'Undo / redo'], ['Ctrl C / V', 'Copy / paste'], ['Ctrl D', 'Duplicate'], ['Ctrl A', 'Select all'], ['R', 'Render'], ['Esc', 'Cancel · exit render · deselect'], ['?', 'This sheet']]],
 ];
 export function showShortcuts(app) {

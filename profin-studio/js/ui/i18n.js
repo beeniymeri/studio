@@ -165,7 +165,9 @@ Object.assign(SQ, {
   'Doors': 'Dyert', 'Open / close doors': 'Hap / mbyll dyert', 'Worktop over selection': 'Pllakë pune mbi zgjedhjen', 'Draw a board: corner, corner, then height': 'Vizato pllakë: kënd, kënd, pastaj lartësia',
   'Push/Pull a face to resize': 'Shty/Tërhiq një faqe për ta ripërmasuar', 'Draw walls': 'Vizato muret', 'Type a length while drawing, or W,H,D for the selected item, then Enter': 'Shkruaj një gjatësi gjatë vizatimit, ose Gj,L,Th për elementin e zgjedhur, pastaj Enter',
   'Type a length while drawing, W,H,D for the selected item, or a distance, angle or size right after a move, rotate or push/pull — then Enter': 'Shkruaj një gjatësi gjatë vizatimit, Gj,L,Th për elementin e zgjedhur, ose një distancë, kënd a përmasë menjëherë pas lëvizjes, rrotullimit ose shtyrjes — pastaj Enter',
-  'Inference': 'Përafrimi', 'Corners click onto endpoints, midpoints and edge lines while placing, moving and drawing walls (Shift locks)': 'Këndet kapen te pikat fundore, mesoret dhe vazhdimet e skajeve gjatë vendosjes, lëvizjes dhe vizatimit të mureve (Shift e bllokon)',
+  'Inference': 'Përafrimi', 'Plan beside 3D': 'Plani pranë 3D', 'An editable plan beside the 3D view (Shift P)': 'Një plan i ndryshueshëm pranë pamjes 3D (Shift P)', 'Plan': 'Plani',
+  'drag units and walls · double-click a wall for a window': 'tërhiq elementet dhe muret · klik i dyfishtë mbi mur për dritare', 'Fit the plan (F with the pointer over it)': 'Përshtat planin (F me treguesin mbi të)', 'Close the plan (Shift P)': 'Mbyll planin (Shift P)',
+  'Window added — change it to a door or resize it on the right.': 'U shtua dritarja — ktheje në derë ose ndrysho përmasat djathtas.', 'Keep the inference showing': 'Mbaj përafrimin që shfaqet', 'Drag to resize': 'Tërhiq për të ndryshuar madhësinë', 'Corners click onto endpoints, midpoints and edge lines while placing, moving and drawing walls (Shift locks)': 'Këndet kapen te pikat fundore, mesoret dhe vazhdimet e skajeve gjatë vendosjes, lëvizjes dhe vizatimit të mureve (Shift e bllokon)',
   'Inference on: corners click onto endpoints, midpoints and edge lines.': 'Përafrimi u ndez: këndet kapen te pikat fundore, mesoret dhe vazhdimet e skajeve.', 'Inference off: only the magnetic snap.': 'Përafrimi u fik: vetëm kapja magnetike.',
   'Type a number in mm (or an angle in degrees for Rotate).': 'Shkruaj një numër në mm (ose një kënd në gradë për Rrotullimin).', 'Type the new size in mm, e.g. 600': 'Shkruaj përmasën e re në mm, p.sh. 600',
   'Quick add': 'Shtim i shpejtë', 'All categories': 'Të gjitha kategoritë', 'Find a category…': 'Gjej një kategori…', 'Kitchen & furniture': 'Kuzhina & mobilje', 'Series': 'Seritë', 'Classic series': 'Seria klasike', 'Mine': 'Të miat',
@@ -237,6 +239,8 @@ const RULES = [
   [/^Scale 1:(\d+)$/, 'Shkalla 1:$1'], [/^Sheet (\d+) \/ (\d+)$/, 'Fleta $1 / $2'], [/^Scene (\d+)$/, 'Skena $1'],
   [/^(\d+) \/ (\d+) samples · (\d+) s$/, '$1 / $2 kampione · $3 s'], [/^(\d+) \/ (\d+) samples · (\d+) s · (\d+) % still sampling$/, '$1 / $2 kampione · $3 s · $4 % ende në kampionim'],[/^Done · (\d+) samples in (\d+) s$/, 'Gati · $1 kampione në $2 s'],
   [/^Editing (.+)$/, 'Duke ndryshuar $1'],
+  [/^Wall moved ([+-]?\d+) mm$/, 'Muri u lëviz $1 mm'], [/^Wall (\d+) mm$/, 'Muri $1 mm'], [/^(\d+) units? moved with the wall$/, '$1 elemente u lëvizën me murin'],
+  [/^Move (-?\d+), (-?\d+) mm$/, 'Lëviz $1, $2 mm'],
   // inference cues
   [/^(Endpoint|Midpoint|On face|On red axis|On green axis|On blue axis|On edge extension)( \(in line\))?( · locked)?$/, (m, k, l, b) => `${{ Endpoint: 'Pikë fundore', Midpoint: 'Mesore', 'On face': 'Mbi faqe', 'On red axis': 'Në boshtin e kuq', 'On green axis': 'Në boshtin e gjelbër', 'On blue axis': 'Në boshtin blu', 'On edge extension': 'Në vazhdim të skajit' }[k]}${l ? ' (në vijë)' : ''}${b ? ' · e bllokuar' : ''}`],
   // precision input (move / rotate / push-pull, then type a value)

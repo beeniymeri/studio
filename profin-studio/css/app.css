@@ -59,6 +59,45 @@ code { font: 11.5px var(--mono); background: var(--panel-2); padding: 1px 4px; b
 #main { position: absolute; inset: 0; }
 #viewport { position: absolute; inset: 0; overflow: hidden; background: var(--viewport-bg); }
 #viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+/* split screen: editable plan on the left (js/view/plan.js) */
+#app { --plan-w: 42vw; }
+#app.plan-open #viewport { left: var(--plan-w); }
+.plan-pane { position: absolute; left: 0; top: 0; bottom: 0; width: var(--plan-w); display: none; background: #f4f5f7; border-right: 1px solid var(--line-2); overflow: hidden; }
+#app.plan-open .plan-pane { display: block; }
+.plan-svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; font-family: var(--sans); }
+.plan-svg text { fill: #1b1f24; pointer-events: none; }
+.plan-svg .ext, .plan-svg .dim, .plan-svg .tick { stroke: #3b434d; stroke-width: 0.8px; fill: none; vector-effect: non-scaling-stroke; }
+.plan-svg .tick { stroke-width: 1.2px; }
+.plan-svg .wall { fill: #c9ccd1; stroke: #22262b; stroke-width: 1.4px; vector-effect: non-scaling-stroke; cursor: move; }
+.plan-svg .base, .plan-svg .p { fill: #fff; stroke: #22262b; stroke-width: 1.1px; vector-effect: non-scaling-stroke; }
+.plan-svg .top { fill: none; stroke: #22262b; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.plan-svg .wallu { fill: none; stroke: #4b535d; stroke-width: 0.9px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.plan-svg .acc, .plan-svg .sym, .plan-svg .thin { fill: none; stroke: #59616b; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.plan-svg .app { fill: #eceef0; stroke: #3b434d; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.plan-svg .sw { fill: none; stroke: #6b737d; stroke-width: 0.8px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.plan-svg .open { fill: #e3f0f6; stroke: #22262b; stroke-width: 0.9px; vector-effect: non-scaling-stroke; }
+.plan-svg .hit { fill: transparent; stroke: none; }
+.plan-svg .lbl { fill: #0f6e6a; } .plan-svg .mute { fill: #6b737d; }
+.plan-svg .cg .ext, .plan-svg .cg .dim, .plan-svg .cg .tick { stroke: #087b57; } .plan-svg .cg text { fill: #087b57; }
+.plan-svg .cb .ext, .plan-svg .cb .dim, .plan-svg .cb .tick { stroke: #075da8; } .plan-svg .cb text { fill: #075da8; }
+.plan-svg .co .ext, .plan-svg .co .dim, .plan-svg .co .tick { stroke: #c07812; } .plan-svg .co text { fill: #c07812; }
+.plan-svg .pu { cursor: move; }
+.plan-svg .pu.hov polygon, .plan-svg .pu.hov path, .plan-svg .pu.hov circle { stroke: #4f8dff; }
+.plan-svg .pu.sel polygon, .plan-svg .pu.sel path { stroke: #2563eb; stroke-width: 2px; }
+.plan-svg .pu.sel polygon.base, .plan-svg .pu.sel polygon.p { fill: #e4edff; }
+.plan-svg .pw.sel .wall { fill: #b9cdf5; stroke: #2563eb; }
+.plan-svg .po.sel .hit { fill: rgba(37, 99, 235, 0.25); }
+.plan-svg .pl-handle { fill: #fff; stroke: #2563eb; cursor: crosshair; }
+.plan-svg .pl-handle:hover { fill: #2563eb; }
+.plan-svg .pl-cam { fill: rgba(239, 107, 107, 0.18); stroke: #e5484d; pointer-events: none; }
+.plan-svg .pl-camdot { fill: #e5484d; pointer-events: none; }
+.plan-bar { position: absolute; z-index: 3; top: var(--hud-top); left: calc(var(--gap) * 2 + var(--rail-w)); right: 14px; display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-line); color: var(--text); box-shadow: var(--shadow-sm); backdrop-filter: blur(14px); font-size: 12px; }
+.plan-bar b { font-weight: 600; }
+.plan-bar .plan-hint { flex: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plan-bar .icon-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.plan-divider { position: absolute; z-index: 4; top: 0; bottom: 0; right: -4px; width: 8px; cursor: col-resize; }
+.plan-divider:hover { background: var(--accent-ring); }
+@media (max-width: 760px) { #app.plan-open #viewport { left: 0; top: 50vh; } #app .plan-pane { width: 100%; bottom: 50vh; } }
 .glass { background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--glass-line); box-shadow: var(--shadow), inset 0 1px 0 var(--glass-hi); }
 .panel { position: absolute; top: var(--hud-top); bottom: var(--hud-bottom); z-index: 10; min-height: 0; }
 .resizer { position: absolute; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 7; }

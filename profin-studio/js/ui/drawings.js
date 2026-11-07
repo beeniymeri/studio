@@ -28,16 +28,16 @@ function instanceFrame(inst) {
 function leaves(model) {
   const lookup = (id) => model.definitions.get(id);
   const out = [];
-  const walk = (def, pos, rot) => {
+  const walk = (def, pos, rot, id) => {
     if (!def || def.staging) return; // staging decor is not drawn on production sheets
     if (def.kind === 'group') {
       const c = Math.cos(rot * DEG), s = Math.sin(rot * DEG);
-      for (const ch of def.spec.children) walk(lookup(ch.defId), [pos[0] + ch.pos[0] * c - ch.pos[1] * s, pos[1] + ch.pos[0] * s + ch.pos[1] * c, pos[2] + ch.pos[2]], rot + ch.rot);
+      for (const ch of def.spec.children) walk(lookup(ch.defId), [pos[0] + ch.pos[0] * c - ch.pos[1] * s, pos[1] + ch.pos[0] * s + ch.pos[1] * c, pos[2] + ch.pos[2]], rot + ch.rot, id);
       return;
     }
-    out.push({ def, inst: { pos, rot: ((rot % 360) + 360) % 360 }, data: buildDef(def, lookup) });
+    out.push({ def, inst: { pos, rot: ((rot % 360) + 360) % 360 }, data: buildDef(def, lookup), id }); // id: the placed instance (groups flattened)
   };
-  for (const i of model.instances.values()) if (!i.hidden) walk(lookup(i.defId), i.pos, i.rot);
+  for (const i of model.instances.values()) if (!i.hidden) walk(lookup(i.defId), i.pos, i.rot, i.id);
   return out;
 }
 const isFloorUnit = (l) => l.def.kind === 'cabinet' && l.def.spec.type !== 'wall' && !l.def.spec.mountZ;
@@ -129,23 +129,36 @@ function planSheet(model, items) {
   const sc = pickScale(mxx - mnx + 2 * pad, mxy - mny + 2 * pad, availW, availH);
   const ox = PAGE.m + 3 + (availW - (mxx - mnx) / sc) / 2, oy = PAGE.m + 3 + (availH - (mxy - mny) / sc) / 2;
   const P = (p) => [ox + (p[0] - mnx) / sc, oy + (mxy - p[1]) / sc];
+  return { title: 'Floor plan', inner: planBody(model, items, P, sc), scale: sc };
+}
+
+/**
+ * The floor plan's drawing: walls with openings, unit footprints with door swings and symbols, chains of unit widths
+ * and the annotation layer. `P` maps model mm to drawing units, `sc` = model mm per drawing unit. With `tag`, units are
+ * wrapped in <g data-id>, walls in <g data-wall> and openings in <g data-opening> so a live plan can pick them.
+ */
+function planBody(model, items, P, sc, { tag: tagged = false } = {}) {
+  const walls = model.room.walls;
   const poly = (ps, cls) => `<polygon points="${ps.map((p) => P(p).map(f1).join(',')).join(' ')}" class="${cls}"/>`;
   let g = '';
 
   // walls with openings
   walls.forEach((w, wi) => {
+    if (tagged) g += `<g class="pw" data-wall="${esc(w.id)}">`;
     const f = wallFrame(w);
     const at = (s, o) => [w.a[0] + f.u[0] * s + f.n[0] * o, w.a[1] + f.u[1] * s + f.n[1] * o];
     const ops = model.room.openings.filter((o) => o.wall === w.id).sort((a, b) => a.at - b.at);
     const ext = walls.some((o) => o !== w && Math.hypot(o.a[0] - w.b[0], o.a[1] - w.b[1]) < 1) ? w.t : 0;
     let s = 0;
     for (const o of ops) { g += poly([at(s, 0), at(o.at, 0), at(o.at, w.t), at(s, w.t)], 'wall'); s = o.at + o.w;
+      if (tagged) g += `<g class="po" data-opening="${esc(o.id)}">${poly([at(o.at, 0), at(o.at + o.w, 0), at(o.at + o.w, w.t), at(o.at, w.t)], 'hit')}`;
       if (o.type === 'door') {
         const hinge = P(at(o.at, 0)), r = o.w / sc, open = P(at(o.at, -o.w)), end = P(at(o.at + o.w, 0));
         g += `<line x1="${f1(hinge[0])}" y1="${f1(hinge[1])}" x2="${f1(open[0])}" y2="${f1(open[1])}" class="thin"/><path d="M${f1(open[0])} ${f1(open[1])} A${f1(r)} ${f1(r)} 0 0 ${f.angle >= -1 && f.angle < 179 ? 1 : 0} ${f1(end[0])} ${f1(end[1])}" class="sw"/>`;
       } else {
         g += poly([at(o.at, w.t * 0.35), at(o.at + o.w, w.t * 0.35), at(o.at + o.w, w.t * 0.65), at(o.at, w.t * 0.65)], 'open');
       }
+      if (tagged) g += '</g>';
     }
     g += poly([at(s, 0), at(f.L + ext, 0), at(f.L + ext, w.t), at(s, w.t)], 'wall');
     // wall letter + overall dimension outside
@@ -154,11 +167,17 @@ function planSheet(model, items) {
     g += `<circle cx="${f1(tag[0])}" cy="${f1(tag[1])}" r="2.6" fill="#fff" stroke="#0f6e6a" stroke-width="0.3"/><text x="${f1(tag[0])}" y="${f1(tag[1] + 1.1)}" font-size="3" text-anchor="middle" class="lbl" font-weight="700">${letter}</text>`;
     const pa = P(w.a), pb = P(w.b);
     g += dim(pa, pb, -(w.t / sc + 4), `${Math.round(f.L)}`);
+    if (tagged) g += '</g>';
   });
 
   // units: tall/base first, then worktops, then wall units (dashed), then accessories
   const order = (l) => (l.def.kind === 'worktop' ? 2 : isWallUnit(l) ? 3 : l.def.kind === 'cabinet' || l.def.kind === 'panel' ? 1 : 4);
   for (const l of [...items].sort((a, b) => order(a) - order(b))) {
+    const before = g.length;
+    unit(l);
+    if (tagged && l.id) g = `${g.slice(0, before)}<g class="pu" data-id="${esc(l.id)}">${g.slice(before)}</g>`;
+  }
+  function unit(l) {
     const T3 = instanceFrame(l.inst), b = l.data.bbox;
     const k = order(l);
     if (l.def.kind === 'cabinet') {
@@ -166,7 +185,7 @@ function planSheet(model, items) {
       if (s.type === 'cornerL') {
         // L-shaped footprint: draw both bottom boards
         for (const b of l.data.prims.filter((p) => p.role === 'Bottom')) g += poly([[b.min[0], b.min[1]], [b.min[0] + b.size[0], b.min[1]], [b.min[0] + b.size[0], b.min[1] + b.size[1]], [b.min[0], b.min[1] + b.size[1]]].map((p) => T3([p[0], p[1], 0])), 'base');
-        continue;
+        return;
       }
       const carc = [[0, 0], [s.w, 0], [s.w, s.d], [0, s.d]].map((p) => T3([p[0], p[1], 0]));
       g += poly(carc, k === 3 ? 'wallu' : 'base');
@@ -179,9 +198,9 @@ function planSheet(model, items) {
       }
     } else {
       const sym = l.def.kind === 'accessory' ? accessorySymbol(l, T3, P) : null;
-      if (sym) { g += sym; continue; }
+      if (sym) { g += sym; return; }
       const shp = l.data.prims.filter((p) => p.loops3 || p.hull3); // shaped boards and profiles (docs/FREE_DESIGN.md S5)
-      if (shp.length) { g += shp.map((p) => planShape(p, T3, P, k === 2 ? 'top' : l.def.kind === 'panel' ? 'base' : 'acc')).join(''); continue; }
+      if (shp.length) { g += shp.map((p) => planShape(p, T3, P, k === 2 ? 'top' : l.def.kind === 'panel' ? 'base' : 'acc')).join(''); return; }
       const ps = [[b.min[0], b.min[1]], [b.max[0], b.min[1]], [b.max[0], b.max[1]], [b.min[0], b.max[1]]].map((p) => T3([p[0], p[1], 0]));
       g += poly(ps, k === 2 ? 'top' : l.def.kind === 'panel' ? 'base' : 'acc');
     }
@@ -207,8 +226,23 @@ function planSheet(model, items) {
     g += `<circle cx="${f1(tag[0])}" cy="${f1(tag[1])}" r="2.6" fill="#fff" stroke="#0f6e6a" stroke-width="0.3"/><text x="${f1(tag[0])}" y="${f1(tag[1] + 1.1)}" font-size="2.6" text-anchor="middle" class="lbl" font-weight="700">${esc(w.letter)}</text>`;
   });
   g += REGISTRY.sheetAnnotations?.plan?.(model, { P, sc, dim }) || ''; // dimensions drawn in the 3D view (js/modules/annotations.js)
-  return { title: 'Floor plan', inner: g, scale: sc };
+  return g;
 }
+
+/**
+ * The plan for an on-screen, editable view (js/view/plan.js): drawing units are `sc` model mm, Y up the screen.
+ * Returns { inner, bounds: { min: [x, y], max: [x, y] } (model mm), sc, P }.
+ */
+export function planSVG(model, { sc = 20, tag = true } = {}) {
+  const items = leaves(model);
+  const P = (p) => [p[0] / sc, -p[1] / sc];
+  const pts = [];
+  for (const w of model.room.walls) { const f = wallFrame(w); pts.push(w.a, w.b, [w.a[0] + f.n[0] * w.t, w.a[1] + f.n[1] * w.t], [w.b[0] + f.n[0] * w.t, w.b[1] + f.n[1] * w.t]); }
+  for (const l of items) { const T3 = instanceFrame(l.inst); const b = l.data.bbox; for (const x of [b.min[0], b.max[0]]) for (const y of [b.min[1], b.max[1]]) pts.push(T3([x, y, 0])); }
+  const bounds = pts.length ? { min: [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1]))], max: [Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))] } : null;
+  return { inner: planBody(model, items, P, sc, { tag }), bounds, sc, P, items };
+}
+
 
 /** Is the unit standing with its back against this wall? */
 function facing(l, w) {

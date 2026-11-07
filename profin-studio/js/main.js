@@ -17,6 +17,7 @@ import { startWalk, stopWalk } from './view/walk.js';
 import { installHistory } from './ui/history.js';
 import { startTour, tourDone } from './ui/tour.js';
 import { setInferenceEnabled } from './view/inference.js';
+import { PlanView } from './view/plan.js';
 
 const $ = (s) => document.querySelector(s);
 const DEG = Math.PI / 180;
@@ -47,6 +48,7 @@ class App {
     this.bindRender();
     installShell(this);
     installHistory(this);
+    this.plan = new PlanView(this); // editable plan beside the 3D view (View ▸ Plan beside 3D, Shift P)
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline support unavailable:', e.message)); // installable, works offline after the first visit
 
     this.model.on((type) => {
@@ -518,6 +520,7 @@ class App {
       'toggle-shadows': () => { V.setStyle({ shadows: !V.style.shadows }); this.syncChecks(); },
       'toggle-grid': () => { V.grid.visible = !V.grid.visible; this.syncChecks(); },
       'toggle-axes': () => { V.axes.visible = !V.axes.visible; this.syncChecks(); },
+      'toggle-plan': () => this.plan.toggle(),
       'toggle-inference': () => { V.inference.enabled = !V.inference.enabled; setInferenceEnabled(V.inference.enabled); if (!V.inference.enabled) V.inference.hide(); this.syncChecks(); this.toast(V.inference.enabled ? 'Inference on: corners click onto endpoints, midpoints and edge lines.' : 'Inference off: only the magnetic snap.'); },
     };
     for (const v of ['iso', 'top', 'front', 'right', 'back', 'left']) C[`view-${v}`] = () => { V.lastView = v; V.setView(v); syncViewButtons(this); };
@@ -582,7 +585,7 @@ class App {
   syncTools() { document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === this.viewer.tool)); }
   syncChecks() {
     const V = this.viewer;
-    const st = { ortho: V.camera === V.ortho, cutaway: V.cutaway, shaded: V.style.mode === 'shaded', xray: V.style.mode === 'xray', mono: V.style.mode === 'mono', textures: V.style.textures, edges: V.style.edges, shadows: V.style.shadows, grid: V.grid.visible, axes: V.axes.visible, inference: V.inference.enabled };
+    const st = { ortho: V.camera === V.ortho, cutaway: V.cutaway, shaded: V.style.mode === 'shaded', xray: V.style.mode === 'xray', mono: V.style.mode === 'mono', textures: V.style.textures, edges: V.style.edges, shadows: V.style.shadows, grid: V.grid.visible, axes: V.axes.visible, inference: V.inference.enabled, plan: !!this.plan?.open };
     document.querySelectorAll('[data-check]').forEach((b) => b.classList.toggle('checked', !!st[b.dataset.check]));
   }
 
@@ -626,6 +629,7 @@ class App {
       const locks = { ArrowRight: 'X', ArrowLeft: 'Y', ArrowUp: 'Z', ArrowDown: null };
       if (k in locks && V.dragInfo?.active) { e.preventDefault(); V.setDragLock(locks[k]); return; }
       if (V.placing && kl === 'r') return V.rotatePlacement(e.shiftKey ? -90 : 90);
+      if (kl === 'p' && e.shiftKey) { e.preventDefault(); return this.cmd('toggle-plan'); }
       if (k === 'Delete' || k === 'Backspace') return this.cmd('delete');
       const tools = { ' ': 'select', m: 'move', q: 'rotate', t: 'tape', b: 'paint', l: 'wall', d: 'board', p: 'push' };
       if (tools[kl] !== undefined) { e.preventDefault(); return V.setTool(tools[kl]); }
