@@ -95,6 +95,10 @@ Every change runs the rules in `REGISTRY.constraints` inside the same op, so a c
 - **Wall-unit band**: the wizard sets `room.wallBand` (bottom 1450 mm, top = bottom + the wall-unit height). A wall unit moved or resized outside it is put back inside. A unit can be freed from the band (Inspector ▸ Rules), the band values and switch are in Scene ▸ Rules, and dragging the blue band line in an elevation moves the band with the units.
 - **Tall units and the wall units' top line**: a tall unit whose top misses the top of the wall units on its wall gets a warning in the inspector (not a silent change) with **Match the wall units**.
 
+## Appliance checks
+
+`js/modules/appliance-rules.js` knows what each appliance needs (`APPLIANCES`: door swing, ventilation, socket and water; sizes come from the model) and checks the plan like a fitter, after every change: a hob at least 300 mm from a side wall or a tall unit; the extractor 650–750 mm above the hob and centred over it (a hob without one is noted); the dishwasher next to the sink; the fridge door's swing free of other items (and a note when the fridge stands against a side wall); an oven at eye level only inside a tall unit. Each finding is `{ rule, severity, text, ids, fix? }` from a pure function over the model (more can be added in `REGISTRY.applianceRules`). The status bar shows a badge ("⚠ 2 checks"; click to step through them and select the items), the inspector has a **Checks** section on the items involved, and Reports ▸ **Checks** lists them all. Mechanical fixes are one click and one undo step: *Move extractor to 700 mm*, *Centre the extractor over the hob*, *Move the hob … mm away*.
+
 ## Live pricing
 
 The project's price is always on screen: the status pill shows the total incl. VAT (🔒 when locked) and opens the Quote report; the inspector's **Price** section shows the selected item's price excl. and incl. VAT, with a **Breakdown** popover (boards, edging, hardware, labour, margin, VAT). A change shows within a frame or two (a front material change in ~40 ms on a laptop).

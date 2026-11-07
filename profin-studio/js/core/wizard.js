@@ -199,7 +199,7 @@ export function generateKitchen(o) {
       // hob and hood positions in the hob unit's own frame
       const a = (rec.rot * Math.PI) / 180;
       const local = (lx, ly) => [rec.pos[0] + lx * Math.cos(a) - ly * Math.sin(a), rec.pos[1] + lx * Math.sin(a) + ly * Math.cos(a)];
-      const hob = local(10, 2), hood = local(0, 64);
+      const hob = local(10, 2), hood = local(-50, 64); // the 900 mm hood centred over the 780 mm hob
       items.push({ def: accessoryDef('hob', 1), pos: [hob[0], hob[1], top], rot: rec.rot });
       items.push({ def: accessoryDef('hood', 1), pos: [hood[0], hood[1], 1600], rot: rec.rot });
       s = hs + 800;

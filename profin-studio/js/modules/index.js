@@ -59,6 +59,7 @@ const MODULES = [
   './staging.js',
   './photo-props.js',
   './runs.js',
+  './appliance-rules.js',
 ];
 
 const failed = [], status = [];

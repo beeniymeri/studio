@@ -258,6 +258,14 @@ const RULES = [
   [/^excl\. VAT · (.+) incl\.$/, 'pa TVSH · $1 me TVSH'], [/^Same rates as the Quote report(.*)\.$/, (m, x) => `Të njëjtat çmime si te Oferta${x ? ' (të bllokuara nga oferta e dërguar)' : ''}.`],
   [/^Wall unit kept in the band: (bottom|top) at (\d+) mm \(Scene ▸ Rules\)$/, (m, e, v) => `Elementi i murit u mbajt në brez: ${e === 'bottom' ? 'fundi' : 'maja'} në ${v} mm (Skena ▸ Rregullat)`],
   [/^Free of the wall-unit band(.*)$/, 'I lirë nga brezi i elementeve të murit$1'],
+  // appliance checks (js/modules/appliance-rules.js)
+  [/^Hob (\d+) mm from a (wall|tall unit): keep at least 300 mm for pans and heat\.$/, (m, d, w) => `Pllaka e gatimit ${d} mm nga ${w === 'wall' ? 'muri' : 'elementi i lartë'}: mbaj të paktën 300 mm për enët dhe nxehtësinë.`],
+  [/^Move the hob (\d+) mm away$/, 'Largoje pllakën e gatimit $1 mm'], [/^Extractor (\d+) mm off the hob's centre\.$/, 'Aspiratori $1 mm jashtë qendrës së pllakës së gatimit.'],
+  [/^Extractor (\d+) mm above the hob: fit it 650–750 mm above \((too low: fire risk|too high: it draws poorly)\)\.$/, (m, d, why) => `Aspiratori ${d} mm mbi pllakën e gatimit: vendose 650–750 mm mbi të (${why.startsWith('too low') ? 'shumë ulët: rrezik zjarri' : 'shumë lart: thith dobët'}).`],
+  [/^Dishwasher (\d+) mm from the sink: put it next to the sink for the water and drain\.$/, 'Pjatalarësja $1 mm nga lavapjata: vendose pranë lavapjatës për ujin dhe shkarkimin.'],
+  [/^The fridge door needs (\d+) mm free in front: (\d+) items? in the way\.$/, 'Dera e frigoriferit ka nevojë për $1 mm të lira përpara: $2 sende pengojnë.'],
+  [/^Oven at (\d+) mm: an oven at eye level must sit in a tall unit \(oven tower\)\.$/, 'Furra në $1 mm: një furrë në lartësinë e syve duhet të jetë në një element të lartë (kolonë furre).'],
+  [/^⚠ (\d+) checks?$/, '⚠ $1 kontrolle'], [/^(.+) — done\.$/, '$1 — u krye.'],
   // inference cues
   [/^(Endpoint|Midpoint|On face|On red axis|On green axis|On blue axis|On edge extension)( \(in line\))?( · locked)?$/, (m, k, l, b) => `${{ Endpoint: 'Pikë fundore', Midpoint: 'Mesore', 'On face': 'Mbi faqe', 'On red axis': 'Në boshtin e kuq', 'On green axis': 'Në boshtin e gjelbër', 'On blue axis': 'Në boshtin blu', 'On edge extension': 'Në vazhdim të skajit' }[k]}${l ? ' (në vijë)' : ''}${b ? ' · e bllokuar' : ''}`],
   // precision input (move / rotate / push-pull, then type a value)
