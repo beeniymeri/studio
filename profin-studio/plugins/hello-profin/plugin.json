@@ -1,0 +1,10 @@
+{
+  "name": "hello-profin",
+  "title": "Hello PROFIN",
+  "version": "1.0.0",
+  "author": "PROFIN Studio",
+  "description": "The sample plugin: a command that counts the units by kind, a report tab with the same counts, a width class in the cabinet inspector, a catalogue unit and a design rule that flags very narrow cabinets.",
+  "api": "1",
+  "entry": "index.js",
+  "permissions": ["commands", "reports", "inspector", "catalog", "rules", "model:read", "model:write", "storage"]
+}

@@ -44,3 +44,4 @@ export const register = {
   sq: (dict) => Object.assign(REGISTRY.sq, dict),
   command: (name, fn, menu) => { REGISTRY.commands[name] = fn; if (menu) REGISTRY.menu.push({ ...menu, cmd: name }); },
 };
+Object.freeze(register); // plugins get the public hooks through js/core/api.js (docs/PLUGINS.md); REGISTRY itself is internal

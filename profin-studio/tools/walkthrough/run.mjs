@@ -55,7 +55,7 @@ async function main() {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|polyhaven/i.test(m.text())) errors.push(m.text()); });
-    await page.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('profin-tour-done', '1'); } catch { /* storage off */ } });
+    await page.addInitScript(() => { try { if (!sessionStorage.getItem('walkthrough-keep')) localStorage.clear(); localStorage.setItem('profin-tour-done', '1'); } catch { /* storage off */ } }); // a test that reloads sets sessionStorage walkthrough-keep
     await page.route(/polyhaven\.(com|org)/, (r) => r.fulfill({ status: 404, body: '' })); // deterministic: procedural textures
     await page.goto(`http://localhost:${port}/`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.app?.viewer, null, { timeout: 60000 });

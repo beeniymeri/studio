@@ -232,6 +232,27 @@ The status bar shows **Live** with each person's initial and the number of open 
 
 Saving keeps working while live: a version conflict saves on top, because everyone has the same model. Viewers can watch and read but not edit. Code: `js/modules/collab.js`, and the WebSocket room `/api/live` plus `/api/projects/:id/comments` in `cloud/server.mjs` (no new dependency). One server process keeps the rooms.
 
+## Plugins
+
+Tools ▸ **Plugins…** installs a plugin from the URL of its `plugin.json`. A prompt shows:
+
+- the plugin's name, version and author;
+- the site it comes from;
+- the permissions it asks for, in plain words.
+
+After the user allows it, the plugin's module is imported and its `activate(api)` runs. Installed plugins load again at every start-up; one that fails is skipped and the dialog shows why. Switching a plugin off or removing it takes effect after a reload.
+
+Plugins get the **plugin API 1.0** (`js/core/api.js`): a frozen object with the supported hooks:
+
+- commands, catalogue units and categories, inspector sections, report tabs;
+- new kinds of objects, cabinet types and textures;
+- design rules, placement hooks, appliance checks and price adjustments;
+- Albanian strings.
+
+Each hook needs its permission. The project is read through copies (`model:read`) and changed only through `api.model.op`, one undo step per change (`model:write`). A plugin runs in the page with the user's access: the permissions are what it gets and what the user agreed to, not a sandbox, and the prompt says so.
+
+How to write one: [`docs/PLUGINS.md`](docs/PLUGINS.md). The sample plugin is [`plugins/hello-profin/`](plugins/hello-profin/). It adds a command, a report tab, an inspector section, a catalogue unit and a design rule, and keeps a setting.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

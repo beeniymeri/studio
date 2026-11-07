@@ -67,6 +67,7 @@ const MODULES = [
   './shopfloor.js',
   './assembly-booklet.js',
   './collab.js',
+  './plugins.js',
 ];
 
 const failed = [], status = [];
