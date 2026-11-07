@@ -95,7 +95,8 @@
         const paid = S.payment?.status === 'paid';
         A.innerHTML = `<div class="banner ok">✓ Approved by ${esc(S.approval.name)} on ${new Date(S.approval.at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })} — ${money(S.approval.total)}</div>
           ${paid ? `<div class="banner ok">✓ Deposit ${money(S.payment.amount)} paid${S.payment.dev ? ' (development mode: no money moved)' : ''}. Thank you — production can start.</div>`
-            : `<p>Deposit to start production: <b>${money(S.deposit)}</b> (${M.depositPct ?? 30} %).</p><div class="row"><button class="primary" id="pay">Pay the deposit</button></div><p class="muted" id="pay-msg"></p>`}`;
+            : `<p>Deposit to start production: <b>${money(S.deposit)}</b> (${M.depositPct ?? 30} %).</p><div class="row"><button class="primary" id="pay">Pay the deposit</button></div><p class="muted" id="pay-msg"></p>`}
+          ${S.production ? `<div class="banner ${S.production.stage === 'ready' ? 'ok' : 'warn'}" id="production">${S.production.stage === 'ready' ? '✓ Your kitchen is made and ready for delivery.' : `In production: <b>${esc(S.production.label)}</b> — ${esc(S.production.text)}.`}</div>` : ''}`;
         $('#pay')?.addEventListener('click', pay);
       } else {
         A.innerHTML = `<p>When you are happy with your choices, sign to approve the offer of <b id="atotal">${money(S.total)}</b>.</p>

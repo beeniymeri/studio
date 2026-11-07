@@ -13,6 +13,7 @@ import { machiningTab, assemblyTab, packingTab, workOrderTab, purchaseTab, edgeT
 import { auditJob, auditHTML } from '../production/audit.js';
 import { loadProcess } from '../production/process.js';
 import { zipStore } from '../production/barcode.js';
+import { allPosts, postFor, postById, choosePost } from '../production/posts.js';
 
 const KEY = 'profin-cnc';
 const DEFAULTS = { machine: 'generic_router', connector: 'both', recipe: 'CAM15-B34', shelfPins: 'shelves', handleHoles: true, runnerHoles: true, hingePlates: true, gola: true, led: true, frontDecor: true, liftHoles: true, blockOnErrors: true };
@@ -104,19 +105,27 @@ register.command('cnc-json', async (app) => {
 
 register.command('cnc-gcode', async (app) => {
   const s = cncSettings();
-  const gm = MACHINES.filter((m) => m.formats.includes('GCODE'));
+  // every machine that machines panels: ISO for routers, and the family post for point-to-point centres
+  const gm = MACHINES.filter((m) => m.type !== 'SAW' && (m.formats.includes('GCODE') || postFor(m).id !== 'generic-iso'));
   const pick = gm.find((m) => m.id === s.machine) || gm[0];
-  app.modal('Export G-code', `<p>Generic ISO G-code, one program per panel: G21/G90, safe Z 20, tool changes (T… M6 or a manual-change pause), top-face drilling and grooves, then a second setup for the bottom face. Edge bores are listed but not output.</p>
-    <label>Controller <select id="gc-m">${gm.map((m) => `<option value="${m.id}" ${m === pick ? 'selected' : ''}>${esc(m.maker)} — ${esc(m.family)} (.${m.gcode.ext})</option>`).join('')}</select></label>
-    <p class="hint">${esc(VERIFY_NOTE)} Feeds and speeds are starter values — set your own tool recipes. Process groups, feeds and the machine coordinate transform come from the machine's process profile (CNC workspace → Process).</p>`, {
-    narrow: true, actions: '<button class="btn primary" id="gc-each">Download per panel</button><button class="btn" id="gc-one">One review file</button>',
+  const postOpts = (m) => allPosts().map((p) => `<option value="${esc(p.id)}" ${p.id === postFor(m).id ? 'selected' : ''}>${esc(p.name)} — ${esc(p.status)}</option>`).join('');
+  app.modal('Export G-code', `<p>ISO G-code through a post-processor: one program per panel (or one job file, if the post says so), tool changes, top-face drilling and grooves, then a second setup for the bottom face. Edge bores are listed but not output.</p>
+    <label>Machine <select id="gc-m">${gm.map((m) => `<option value="${m.id}" ${m === pick ? 'selected' : ''}>${esc(m.maker)} — ${esc(m.family)}</option>`).join('')}</select></label>
+    <label>Post-processor <select id="gc-p">${postOpts(pick)}</select></label>
+    <p class="hint" id="gc-note">${esc(postFor(pick).note || '')}</p>
+    <p class="hint">${esc(VERIFY_NOTE)} Feeds and speeds are starter values — set your own tool recipes. Check a post on the machine with the test piece (CNC workspace → Post) before production.</p>`, {
+    narrow: true, actions: '<button class="btn primary" id="gc-each">Download</button><button class="btn" id="gc-one">One review file</button>',
   });
+  const $m = document.getElementById('gc-m'), $p = document.getElementById('gc-p');
+  if ($m) $m.onchange = () => { const m = machineById($m.value); $p.innerHTML = postOpts(m); document.getElementById('gc-note').textContent = postFor(m).note || ''; };
+  if ($p) $p.onchange = () => { document.getElementById('gc-note').textContent = postById($p.value).note || ''; };
   const run = async (combined) => {
-    const id = document.getElementById('gc-m')?.value || pick.id;
+    const id = $m?.value || pick.id, post = postById($p?.value || postFor(pick).id);
+    if (post.id !== postFor(machineById(id)).id) choosePost(id, post.id);
     app.closeModal();
     const job = await appJob(app, id);
     if (!job || !preflight(app, job)) return;
-    const files = gcodePerPanel(job, machineById(id), loadProcess(id));
+    const files = gcodePerPanel(job, machineById(id), loadProcess(id), post);
     if (!files.length) return app.toast('No top/bottom-face machining to output.');
     if (combined) app.download(`${safeName(job.project)}_gcode_review_${stamp()}.txt`, blob(files.map((f) => `(==== ${f.name} ====)\r\n${f.text}`).join('\r\n'), 'text/plain'));
     else downloadMany(app, files, 'text/plain');

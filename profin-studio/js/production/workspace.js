@@ -10,6 +10,7 @@ import { loadHead, saveHead, resetHead, HEAD_PRESETS, BANKS, ROLES as HEAD_ROLES
 import { setupSheetHTML } from './printables.js';
 import { mountEditor } from './editor2d.js';
 import { mountSimulator, jobTime, fmtTime } from './simulator.js';
+import { postTabHTML, postActions, choosePost } from './postview.js';
 import { auditJob, auditHTML, auditCSV } from './audit.js';
 import { loadProcess, saveProcess, CAM_PROGRAMS, STRATEGIES, MATERIAL_CLASSES, feedsFor, COMP, LEADS, FEED_MODES, defaultProcess } from './process.js';
 import { PROD_ROLES, productionSettings, materialKeys, setAlias, machineDB, parseMachineMaterials, saveMachineMaterials, DEFAULT_ALIAS_MACHINE } from './prodmat.js';
@@ -105,7 +106,7 @@ export async function openWorkspace(app, { settings, saveSettings, optsOf }) {
   };
 
   // ---------------------------------------------------------------- layout
-  const tabs = () => [['editor', 'Editor'], ['cab3d', 'Cabinet 3D'], ['sim', 'Simulator'], ['plan', 'Auto plan'], ['recipes', 'Recipes'], ['audit', 'Audit'], ...(S.mode === 'advanced' ? [['process', 'Process'], ['head', 'Head'], ['materials', 'Materials'], ['lab', 'Learning lab'], ['templates', 'Saw templates'], ['reference', 'DXF reference'], ['cam', 'CAM catalogue']] : [])];
+  const tabs = () => [['editor', 'Editor'], ['cab3d', 'Cabinet 3D'], ['sim', 'Simulator'], ['post', 'Post'], ['plan', 'Auto plan'], ['recipes', 'Recipes'], ['audit', 'Audit'], ...(S.mode === 'advanced' ? [['process', 'Process'], ['head', 'Head'], ['materials', 'Materials'], ['lab', 'Learning lab'], ['templates', 'Saw templates'], ['reference', 'DXF reference'], ['cam', 'CAM catalogue']] : [])];
   const partList = (filter = '') => {
     const f = filter.toLowerCase();
     const byDef = new Map();
@@ -170,6 +171,7 @@ export async function openWorkspace(app, { settings, saveSettings, optsOf }) {
         <div id="ws-editor"></div><p class="hint">Changes are saved with the project (Undo works). ${esc(VERIFY_NOTE)}</p>`;
     },
     sim: () => (panel() ? `<div id="ws-sim"></div><div style="margin-top:6px"><button class="btn" data-ws="job-time">Estimate machine time for the whole job</button> <span id="ws-jobtime" class="hint"></span></div>` : '<p class="hint">Pick a panel.</p>'),
+    post: () => postTabHTML(S, panel()),
     audit: () => { const a = auditJob(S.job, { process: S.process }); S.audit = a; return `${auditHTML(a)}<div style="margin-top:6px"><button class="btn" data-ws="audit-csv">Audit CSV</button></div>`; },
     process: () => {
       const p = S.process, c = p.coordinate;
@@ -392,6 +394,7 @@ export async function openWorkspace(app, { settings, saveSettings, optsOf }) {
     render();
   };
   const actions = {
+    ...postActions(S, { app, render: () => render(), panel, el: (id) => body.querySelector(`#${id}`) }),
     'mode-select': () => { S.editMode = 'select'; render(); },
     'mode-connector': () => { S.editMode = 'connector'; S.op = null; render(); },
     'op-apply': () => {
@@ -534,6 +537,7 @@ export async function openWorkspace(app, { settings, saveSettings, optsOf }) {
   body.oninput = (e) => { if (e.target.id === 'ws-explode') { S.explode = +e.target.value; S.cab?.setExplode(S.explode / 100); } };
   body.onchange = async (e) => {
     const t = e.target;
+    if (t.id === 'ws-post') { choosePost(S.machine.id, t.value); S.postEdit = null; render(); }
     if (t.id === 'ws-snap') { S.snap = +t.value; saveUi(S); S.editor?.set({ snap: S.snap }); }
     if (t.id === 'tp-saw') { S.sawId = t.value; render(); }
     if (t.id === 'rc-id') { S.recipe = t.value; S.recipePreview = null; render(); }

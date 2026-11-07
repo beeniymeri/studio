@@ -34,6 +34,11 @@
 //        · /deposit → Stripe Checkout url (STRIPE_SECRET_KEY) or, with PAYMENTS_DEV=1, marked paid without money
 //   POST /api/stripe/webhook (STRIPE_WEBHOOK_SECRET) marks a deposit paid · GET /api/projects/:id/timeline
 //   GET  /api/shares/:token · /files/:name   public; DELETE /api/shares/:token revokes it
+//   POST /api/projects/:id/orders {name, data} → { id }   send the parts to production (designer)
+//   GET  /api/projects/:id/orders → [{ id, name, created_at, progress }] · GET /api/orders/:id · DELETE /api/orders/:id
+//   POST /api/stations {company, station, name} → { token }   a shop-floor tablet link (designer); GET ?company=, DELETE
+//   GET  /api/station/:token (no account) → open orders · GET …/orders/:id · POST …/scan {barcode} · POST …/done
+//        {order, barcode, undo?}   (marks the part done at the station; the project and the portal show the progress)
 
 import http from 'http';
 import crypto from 'crypto';
@@ -104,6 +109,49 @@ export async function createServer(opts = {}) {
   };
   const depositOf = (meta, choices) => Math.round(totalOf(meta, choices) * (Number(meta.depositPct ?? 30) / 100) * 100) / 100;
   const payMode = () => (process.env.STRIPE_SECRET_KEY ? 'stripe' : process.env.PAYMENTS_DEV === '1' || opts.paymentsDev ? 'dev' : 'none');
+  // ---------------------------------------------------------------- production (orders, stations)
+  const STATIONS = ['cut', 'edge', 'drill', 'assembly'];
+  const STAGE = { cut: ['Cutting', 'cut'], edge: ['Edge banding', 'edged'], drill: ['CNC machining', 'machined'], assembly: ['Assembly', 'assembled'] };
+  /** Progress of an order: per station how many of the parts routed through it are done, and the stage it is at. */
+  function progressOf(data, marks) {
+    const parts = data.parts || [], done = new Set(marks.map((m) => `${m.barcode}|${m.station}`));
+    const per = {};
+    for (const st of STATIONS) {
+      const need = parts.filter((p) => (p.route || []).includes(st));
+      per[st] = { done: need.filter((p) => done.has(`${p.barcode}|${st}`)).length, total: need.length };
+    }
+    const at = STATIONS.find((st) => per[st].total && per[st].done < per[st].total);
+    const stage = at || 'ready';
+    const text = at ? `${per[at].done} of ${per[at].total} parts ${STAGE[at][1]}` : `All ${parts.length} parts done: ready for delivery`;
+    return { stations: per, stage, label: at ? STAGE[at][0] : 'Ready for delivery', text, parts: parts.length };
+  }
+  async function order(oid) {
+    const o = await q.get('SELECT * FROM orders WHERE id = ?', oid);
+    if (!o) throw fail(404, 'Not found');
+    return o;
+  }
+  const marksOf = (oid) => q.all('SELECT barcode, station, at, by_whom FROM order_marks WHERE order_id = ? ORDER BY at', oid);
+  async function orderView(o) {
+    const data = JSON.parse(o.data), marks = await marksOf(o.id);
+    return { id: o.id, name: o.name, project: o.project_id, created_at: o.created_at, closed: !!o.closed, data, marks, progress: progressOf(data, marks) };
+  }
+  async function station(token) {
+    const st = await q.get('SELECT * FROM stations WHERE token = ? AND revoked = 0', token);
+    if (!st) throw fail(404, 'This station link was closed or never existed');
+    return st;
+  }
+  /** Find a part by its barcode (the copy barcode, or the part ID) in the company's open orders, newest first. */
+  async function findPart(company, code) {
+    const c = String(code || '').trim().toUpperCase();
+    if (!c) throw fail(400, 'Scan or type a barcode');
+    for (const o of await q.all('SELECT * FROM orders WHERE company_id = ? AND closed = 0 ORDER BY created_at DESC', company)) {
+      const data = JSON.parse(o.data);
+      const part = (data.parts || []).find((p) => [p.barcode, p.partId].some((x) => x && String(x).toUpperCase() === c));
+      if (part) return { o, data, part };
+    }
+    throw fail(404, `No open order has the part ${c}`);
+  }
+
   async function project(pid) {
     const p = await q.get('SELECT * FROM projects WHERE id = ? AND deleted = 0', pid);
     if (!p) throw fail(404, 'Not found');
@@ -228,6 +276,89 @@ export async function createServer(opts = {}) {
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
     }],
+    // ---- production: orders from the studio, stations on the shop floor (js/modules/shopfloor.js, station.html)
+    ['POST', /^\/api\/projects\/([^/]+)\/orders$/, async (req, [, pid]) => {
+      const u = await userOf(req), pr = await project(pid), { name, data } = await json(req);
+      await need(u, pr.company_id, 'designer');
+      if (!Array.isArray(data?.parts) || !data.parts.length) throw fail(400, 'The order has no parts');
+      if (data.parts.some((p) => !p.barcode || !Array.isArray(p.route))) throw fail(400, 'Every part needs a barcode and a route');
+      const oid = id('O');
+      await q.run('INSERT INTO orders (id, company_id, project_id, name, data, created_by, created_at, closed) VALUES (?, ?, ?, ?, ?, ?, ?, 0)', oid, pr.company_id, pid, String(name || pr.name).slice(0, 200), JSON.stringify(data).slice(0, 16e6), u.email, now());
+      await logEvent(pr.company_id, pid, null, 'production', `Sent to production: ${data.parts.length} parts`, u.email);
+      return { id: oid };
+    }],
+    ['GET', /^\/api\/projects\/([^/]+)\/orders$/, async (req, [, pid]) => {
+      const u = await userOf(req), pr = await project(pid);
+      await need(u, pr.company_id, 'viewer');
+      const list = await q.all('SELECT * FROM orders WHERE project_id = ? ORDER BY created_at DESC', pid);
+      return Promise.all(list.map(async (o) => { const v = await orderView(o); return { id: v.id, name: v.name, created_at: v.created_at, closed: v.closed, progress: v.progress }; }));
+    }],
+    ['GET', /^\/api\/orders\/([^/]+)$/, async (req, [, oid]) => {
+      const u = await userOf(req), o = await order(oid);
+      await need(u, o.company_id, 'viewer');
+      return orderView(o);
+    }],
+    ['DELETE', /^\/api\/orders\/([^/]+)$/, async (req, [, oid]) => {
+      const u = await userOf(req), o = await order(oid);
+      await need(u, o.company_id, 'designer');
+      await q.run('UPDATE orders SET closed = 1 WHERE id = ?', oid);
+      await logEvent(o.company_id, o.project_id, null, 'production', `Production order "${o.name}" closed`, u.email);
+      return { ok: true };
+    }],
+    ['POST', /^\/api\/stations$/, async (req) => {
+      const u = await userOf(req), { company, station: st, name } = await json(req);
+      await need(u, company, 'designer');
+      if (!STATIONS.includes(st)) throw fail(400, `Station: one of ${STATIONS.join(', ')}`);
+      const token = crypto.randomBytes(18).toString('base64url');
+      await q.run('INSERT INTO stations (token, company_id, station, name, created_by, created_at, revoked) VALUES (?, ?, ?, ?, ?, ?, 0)', token, company, st, String(name || STAGE[st][0]).slice(0, 80), u.email, now());
+      return { token };
+    }],
+    ['GET', /^\/api\/stations$/, async (req, m, url) => {
+      const u = await userOf(req), company = url.searchParams.get('company');
+      await need(u, company, 'designer');
+      return q.all('SELECT token, station, name, created_at FROM stations WHERE company_id = ? AND revoked = 0 ORDER BY created_at', company);
+    }],
+    ['DELETE', /^\/api\/stations\/([^/]+)$/, async (req, [, token]) => {
+      const u = await userOf(req), st = await station(token);
+      await need(u, st.company_id, 'designer');
+      await q.run('UPDATE stations SET revoked = 1 WHERE token = ?', token);
+      return { ok: true };
+    }],
+    // the tablet at the station (no account: the token is the key)
+    ['GET', /^\/api\/station\/([^/]+)$/, async (req, [, token]) => {
+      const st = await station(token), c = await q.get('SELECT name FROM companies WHERE id = ?', st.company_id);
+      const list = await q.all('SELECT o.*, p.name AS project_name FROM orders o LEFT JOIN projects p ON p.id = o.project_id WHERE o.company_id = ? AND o.closed = 0 ORDER BY o.created_at', st.company_id);
+      const orders = await Promise.all(list.map(async (o) => { const v = await orderView(o); return { id: o.id, name: o.name, project: o.project_name, created_at: o.created_at, progress: v.progress, here: v.progress.stations[st.station] }; }));
+      return { station: st.station, name: st.name, label: STAGE[st.station][0], company: c?.name || '', orders };
+    }],
+    ['GET', /^\/api\/station\/([^/]+)\/orders\/([^/]+)$/, async (req, [, token, oid]) => {
+      const st = await station(token), o = await order(oid);
+      if (o.company_id !== st.company_id) throw fail(404, 'Not found');
+      return orderView(o);
+    }],
+    ['POST', /^\/api\/station\/([^/]+)\/scan$/, async (req, [, token]) => {
+      const st = await station(token), { barcode } = await json(req);
+      const { o, data, part } = await findPart(st.company_id, barcode);
+      const marks = (await marksOf(o.id)).filter((m) => m.barcode === part.barcode);
+      const done = new Set(marks.map((m) => m.station)), route = part.route || [];
+      const next = route.find((x) => !done.has(x)) || null;
+      const unit = (data.units || []).find((x) => x.pos === part.unit) || null;
+      return { order: { id: o.id, name: o.name }, part, unit, marks, here: route.includes(st.station), doneHere: done.has(st.station), next, before: route.slice(0, route.indexOf(st.station)).filter((x) => !done.has(x)) };
+    }],
+    ['POST', /^\/api\/station\/([^/]+)\/done$/, async (req, [, token]) => {
+      const st = await station(token), { order: oid, barcode, undo = false } = await json(req), o = await order(oid);
+      if (o.company_id !== st.company_id || o.closed) throw fail(404, 'Not found');
+      const data = JSON.parse(o.data), part = (data.parts || []).find((p) => p.barcode === barcode);
+      if (!part) throw fail(404, 'No such part in this order');
+      if (!(part.route || []).includes(st.station)) throw fail(409, `This part does not go through ${STAGE[st.station][0].toLowerCase()}`);
+      const before = progressOf(data, await marksOf(o.id));
+      if (undo) await q.run('DELETE FROM order_marks WHERE order_id = ? AND barcode = ? AND station = ?', o.id, barcode, st.station);
+      else await q.run('INSERT INTO order_marks (order_id, barcode, station, at, by_whom) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING', o.id, barcode, st.station, now(), st.name);
+      const after = progressOf(data, await marksOf(o.id)), s = after.stations[st.station];
+      // the timeline gets the milestones, not every scan
+      if (!undo && s.done === s.total && before.stations[st.station].done < s.total) await logEvent(o.company_id, o.project_id, null, 'production', `${STAGE[st.station][0]} finished: all ${s.total} parts ${STAGE[st.station][1]}`, st.name);
+      return { progress: after };
+    }],
     // ---- client portals (js/modules/portal.js → profin-studio/portal.html) and the project timeline
     ['POST', /^\/api\/portals$/, async (req) => {
       const u = await userOf(req), { company, project = null, meta = {} } = await json(req);
@@ -275,7 +406,9 @@ export async function createServer(opts = {}) {
       const last = await q.get('SELECT at FROM events WHERE portal = ? AND kind = ? ORDER BY at DESC LIMIT 1', token, 'viewed');
       if (!last || now() - last.at > 3600e3) await logEvent(p.company_id, p.project_id, token, 'viewed', 'The client opened the portal', 'client');
       const ap = p.approval ? JSON.parse(p.approval) : null, pay = p.payment ? JSON.parse(p.payment) : null;
-      return { meta, choices, total: totalOf(meta, choices), deposit: depositOf(meta, choices), approval: ap && { name: ap.name, at: ap.at, total: ap.total, choices: ap.choices }, payment: pay && { status: pay.status, amount: pay.amount, dev: !!pay.dev }, payments: payMode() };
+      const ord = p.project_id && (await q.get('SELECT * FROM orders WHERE project_id = ? AND closed = 0 ORDER BY created_at DESC LIMIT 1', p.project_id));
+      const production = ord ? (({ stage, label, text }) => ({ stage, label, text, since: ord.created_at }))((await orderView(ord)).progress) : null;
+      return { meta, choices, total: totalOf(meta, choices), deposit: depositOf(meta, choices), approval: ap && { name: ap.name, at: ap.at, total: ap.total, choices: ap.choices }, payment: pay && { status: pay.status, amount: pay.amount, dev: !!pay.dev }, payments: payMode(), production };
     }],
     ['GET', /^\/api\/portals\/([^/]+)\/files\/([A-Za-z0-9_.-]+)$/, async (req, [, token, name]) => {
       const p = await portal(token), buf = await files.get(p.company_id, `portal-${token}-${name}`);

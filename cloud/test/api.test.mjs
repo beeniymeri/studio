@@ -168,3 +168,54 @@ test('client portal: choices, approval with a signature, deposit, Stripe webhook
   assert.equal((await call('GET', `/api/portals/${t}/admin`)).status, 401);
   await server.closeAll();
 });
+
+test('production: an order, station links, scans, progress in the project and the portal', async () => {
+  const { server, call, signIn } = await start();
+  const s = await signIn('ana@example.com'), co = s.companies[0].id;
+  const p = await call('POST', '/api/projects', { company: co, name: 'Kitchen K', data: { v: 1 } }, s.session);
+  const parts = [
+    { barcode: 'PF-1-C01', unit: 1, code: 'S1', name: 'Side', role: 'Side', route: ['cut', 'edge', 'drill', 'assembly'] },
+    { barcode: 'PF-1-C02', unit: 1, code: 'S2', name: 'Side', role: 'Side', route: ['cut', 'edge', 'drill', 'assembly'] },
+    { barcode: 'PF-1-C03', unit: 1, code: 'B', name: 'Back', role: 'Back', route: ['cut', 'assembly'] },
+  ];
+  assert.equal((await call('POST', `/api/projects/${p.data.id}/orders`, { name: 'K', data: { parts: [{ unit: 1 }] } }, s.session)).status, 400);
+  const o = await call('POST', `/api/projects/${p.data.id}/orders`, { name: 'Kitchen K', data: { units: [{ pos: 1, name: 'B600' }], parts } }, s.session);
+  assert.equal(o.status, 200);
+  const cut = (await call('POST', '/api/stations', { company: co, station: 'cut' }, s.session)).data.token;
+  const asm = (await call('POST', '/api/stations', { company: co, station: 'assembly', name: 'Bench 2' }, s.session)).data.token;
+  assert.equal((await call('POST', '/api/stations', { company: co, station: 'paint' }, s.session)).status, 400);
+  // the tablet: no account
+  const home = await call('GET', `/api/station/${cut}`);
+  assert.equal(home.data.orders.length, 1);
+  assert.equal(home.data.orders[0].progress.text, '0 of 3 parts cut');
+  const sc = await call('POST', `/api/station/${cut}/scan`, { barcode: 'pf-1-c03' });
+  assert.equal(sc.data.part.code, 'B');
+  assert.equal(sc.data.here, true);
+  assert.equal(sc.data.next, 'cut');
+  assert.equal((await call('POST', `/api/station/${cut}/scan`, { barcode: 'NOPE' })).status, 404);
+  for (const b of ['PF-1-C01', 'PF-1-C03']) await call('POST', `/api/station/${cut}/done`, { order: o.data.id, barcode: b });
+  let list = await call('GET', `/api/projects/${p.data.id}/orders`, null, s.session);
+  assert.equal(list.data[0].progress.text, '2 of 3 parts cut');
+  // marking twice counts once; undo takes it back
+  await call('POST', `/api/station/${cut}/done`, { order: o.data.id, barcode: 'PF-1-C01' });
+  await call('POST', `/api/station/${cut}/done`, { order: o.data.id, barcode: 'PF-1-C02' });
+  list = await call('GET', `/api/projects/${p.data.id}/orders`, null, s.session);
+  assert.equal(list.data[0].progress.stage, 'edge');
+  assert.equal(list.data[0].progress.text, '0 of 2 parts edged');
+  // the back skips edging and drilling: assembly takes it, a side at assembly is told what is still missing
+  const back = await call('POST', `/api/station/${asm}/scan`, { barcode: 'PF-1-C03' });
+  assert.deepEqual(back.data.before, []);
+  const side = await call('POST', `/api/station/${asm}/scan`, { barcode: 'PF-1-C01' });
+  assert.deepEqual(side.data.before, ['edge', 'drill']);
+  assert.equal((await call('POST', `/api/station/${cut}/done`, { order: o.data.id, barcode: 'NOPE' })).status, 404);
+  // the timeline has the milestone, the portal shows the stage
+  const tl = await call('GET', `/api/projects/${p.data.id}/timeline`, null, s.session);
+  assert.ok(tl.data.some((e) => e.text === 'Cutting finished: all 3 parts cut'));
+  const portal = await call('POST', '/api/portals', { company: co, project: p.data.id, meta: { client: 'Mira', quote: { total: 1000, lines: [] } } }, s.session);
+  const pub = await call('GET', `/api/portals/${portal.data.token}`);
+  assert.equal(pub.data.production.label, 'Edge banding');
+  // a closed station link stops working
+  await call('DELETE', `/api/stations/${cut}`, null, s.session);
+  assert.equal((await call('GET', `/api/station/${cut}`)).status, 404);
+  await server.closeAll();
+});

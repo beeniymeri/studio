@@ -64,6 +64,7 @@ const MODULES = [
   './panorama.js',
   './ar.js',
   './portal.js',
+  './shopfloor.js',
 ];
 
 const failed = [], status = [];

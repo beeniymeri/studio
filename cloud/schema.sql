@@ -118,3 +118,37 @@ CREATE TABLE IF NOT EXISTS events (
   text TEXT NOT NULL,
   by_whom TEXT NOT NULL
 );
+
+-- production orders (roadmap item 16): the parts of a project sent to the shop floor, each with its route through
+-- the stations (cut, edge, drill, assembly); data = { units: [...], parts: [{ barcode, unit, code, name, role, route, ... }] }
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  project_id TEXT,
+  name TEXT NOT NULL,
+  data TEXT NOT NULL,
+  created_by TEXT NOT NULL,
+  created_at BIGINT NOT NULL,
+  closed INTEGER NOT NULL DEFAULT 0
+);
+
+-- a part done at a station (one row per part and station)
+CREATE TABLE IF NOT EXISTS order_marks (
+  order_id TEXT NOT NULL,
+  barcode TEXT NOT NULL,
+  station TEXT NOT NULL,
+  at BIGINT NOT NULL,
+  by_whom TEXT NOT NULL,
+  PRIMARY KEY (order_id, barcode, station)
+);
+
+-- shop-floor stations: a tablet opens profin-studio/station.html with the station's token (no account); revocable
+CREATE TABLE IF NOT EXISTS stations (
+  token TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  station TEXT NOT NULL,
+  name TEXT NOT NULL,
+  created_by TEXT NOT NULL,
+  created_at BIGINT NOT NULL,
+  revoked INTEGER NOT NULL DEFAULT 0
+);

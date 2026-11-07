@@ -42,7 +42,7 @@ Feature modules live in `js/modules/` and `js/production/` and plug in through `
 | Front styles | `front-styles.js`, `data/fronts.js` | 17 door styles (shaker, grooved, 5-piece, glass frames…), 14 handleless channel families |
 | Hardware | `data/hardware.js` | 95 hinges, 121 drawer systems, 131 mechanisms, 56 handles |
 | Wardrobes, under-stairs, corners | `wardrobe.js`, `stairs.js`, `corners.js`, `partkit.js` | Sectioned wardrobes with sliding doors, sloped/stepped under-stairs units, 90° post and L corners, per-part edges/trims |
-| CNC & production | `production/*`, `production.js` | Machining from geometry, DXF/CSV/JSON/G-code and saw-list exports, Code-128 labels, assembly/packing/work-order/purchasing/edging/profile reports |
+| CNC & production | `production/*`, `production.js` | Machining from geometry, DXF/CSV/JSON/G-code (post-processors as data) and saw-list exports, shop-floor stations, Code-128 labels, assembly/packing/work-order/purchasing/edging/profile reports |
 | Nesting | `nesting.js` | Sheet optimiser with grain, kerf, trims and offcuts |
 | Floors, decor, radius, worktops | `floors.js`, `floor-pattern.js`, `decor.js`, `radius.js`, `worktop-pro.js` | Herringbone/chevron/tile floors with skirting, wall panels, curved units, L/U worktops with cut-outs |
 | Project & offer | `project.js` | Client details, numbering, offer with discounts/VAT/advance and A4 print, wall layout, tools launcher |
@@ -161,6 +161,52 @@ A shared 3D link also carries the kitchen for augmented reality: a USDZ for iPho
 Tools ▸ Project ▸ **Client portal…** (needs a cloud sign-in; the project is saved to the cloud first) opens a page for the client, `portal.html`: the kitchen as designed and in each saved scene, the floor plan, the offer, and the options you prepared: **finishes** (kitchen styles, each pictured and priced against the design by applying it for a moment and undoing it) and **layouts** (versions saved by name, drawn and priced without touching the open project). The client picks, and the total follows. The server works out every total from the option prices, so the page can't change a price. The client approves with their typed name, a signature drawn with finger or mouse, and a tick. After that the choices are locked and they can pay the deposit (default 30 %). The studio's dialog shows the state, the signature and the project **timeline**: portal opened, viewed, each choice, approval, payment.
 
 Payments: with `STRIPE_SECRET_KEY` the cloud server opens Stripe Checkout and its webhook (`STRIPE_WEBHOOK_SECRET`, signature checked) marks the deposit paid. With `PAYMENTS_DEV=1` (development only) the deposit is marked paid without any money moving. With neither, the client is told the designer will send payment details. The Stripe path is written against Stripe's API but has not been run here: it needs your keys. Code: `js/modules/portal.js`, `portal.html`, `/api/portals` in `cloud/server.mjs`.
+
+## Production bridge: post-processors and the shop floor
+
+**Post-processors as data.** Each machine family has one JSON file in `js/production/posts/`:
+
+- **Generic ISO**: the reference program.
+- **HOMAG**: woodWOP conventions.
+- **Biesse**: bSolid.
+- **SCM**: Xilog / Maestro, one job file with a sub-program per panel.
+- **HOLZ-HER**: NC-HOPS.
+
+A post describes:
+
+- the zero corner, and whether Z0 is the panel top or the table;
+- the work offset and the tool numbers;
+- the header, footer, tool-change, drilling-cycle and turn-over macros;
+- the number format, comments, line numbers and file layout.
+
+How they are used:
+
+- Tools ▸ **Export G-code** and the CNC job package render through the machine's post. Point-to-point centres now get ISO programs as well as the DXF/CSV.
+- CNC workspace ▸ **Post** shows the panel's program as the post writes it, reads it back and checks it against the reference program: the same holes, cut points, tool numbers and stops. The program is drawn on the panel. **Check every panel** runs the check over the whole job.
+- **Edit a copy** saves your own post (zero corner, tools, macros) in this browser. **Test piece through this post** writes the 300 × 200 test panel for a trial on an offcut.
+
+The family posts are drafts: they follow each family's usual conventions and must be checked on the machine before production. Native programs (CIX, MPR, PGM, HOP) are still not generated. Code: `js/production/posts.js` and `postview.js`.
+
+**Shop floor.** Tools ▸ Project ▸ **Send to production…** sends the project's parts to the cloud as an order. Each part carries:
+
+- its label barcode, size, material and edges;
+- its route: cut → edge (if banded) → drill (if machined) → assembly (cabinets);
+- its assembly step, plus the unit's boxes and hardware.
+
+**Station links** open `station.html` (or `index.html?station=…`) on a tablet at each station, with no account. The station lists the open jobs. Scanning a part's barcode (a scanner types it and presses Enter) shows:
+
+- the part and its route;
+- the assembly step, with an exploded drawing: the part in yellow, the parts already in place pale;
+- the unit's hardware at assembly, the operations at the CNC and the edges at the bander;
+- a warning when an earlier station has not marked the part yet.
+
+**Mark done** records the part at that station, and the progress flows back:
+
+- the studio's status bar shows "12 of 48 parts cut";
+- the project timeline gets each finished station;
+- the client portal shows the stage ("In production: Edge banding").
+
+Code: `js/modules/shopfloor.js`, `js/station.js`, `js/production/assembly.js`, and `/api/projects/:id/orders`, `/api/stations` and `/api/station/:token` in `cloud/server.mjs`.
 
 ## Versions, history, tour, offline
 

@@ -11,6 +11,7 @@ import { panelOutline, holesOf, isEdgeFace, toolById, atcSlot, machineUnit, grou
 import { effectiveOps, opFeeds, machineXY, isIdentity, processQueue, QUEUE_HEADER, strategyOf } from './process.js';
 import { productionMaterial } from './prodmat.js';
 import { sha256, zipStore } from './barcode.js';
+import { postFor, renderJob, GENERIC_POST } from './posts.js';
 
 export const VERIFY_NOTE = 'Compatible-style output — verify with your machine\'s post-processor / import software before production.';
 const n1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
@@ -556,11 +557,22 @@ export function panelGcode(P, { machine, title = '', safeZ = 20, clearZ = 5, pro
   return out.join('\r\n');
 }
 
-/** G-code for every unique machined panel: [{ name, text }]. */
-export function gcodePerPanel(job, machine = job.machine, process = null) {
-  const ext = machine.gcode?.ext || 'nc';
-  return panelGroups(job).filter((g) => !EXCLUDED.has(g.panel.role) && g.panel.ops.some((o) => !isEdgeFace(o.face)))
-    .map((g) => ({ name: `${safeName(posLabel(g.units))}_${safeName(g.unit.name, 30)}_${safeName(g.panel.code, 30)}${g.units.length > 1 ? `_x${g.units.length}` : ''}.${ext}`, text: panelGcode(g.panel, { machine, process, title: `${posLabel(g.units)} ${g.unit.name} ${g.panel.code} ${g.panel.name} Q${g.units.length}` }) }));
+/**
+ * G-code for every unique machined panel: [{ name, text }], rendered through `post` (posts.js; default: the post
+ * chosen for the machine). A family post brings its own zero corner, so the process profile's coordinate transform
+ * is left out. The reference programs the post was rendered from are kept on the result as `.reference`.
+ */
+export function gcodePerPanel(job, machine = job.machine, process = null, post = postFor(machine)) {
+  const family = post && post.id !== GENERIC_POST.id;
+  const pr = family && process ? { ...process, coordinate: { ...(process.coordinate || {}), applyToExports: false } } : process;
+  const ext = (family && post.ext) || machine.gcode?.ext || 'nc';
+  const ref = panelGroups(job).filter((g) => !EXCLUDED.has(g.panel.role) && g.panel.ops.some((o) => !isEdgeFace(o.face)))
+    .map((g) => {
+      const title = `${posLabel(g.units)} ${g.unit.name} ${g.panel.code} ${g.panel.name} Q${g.units.length}`;
+      return { name: `${safeName(posLabel(g.units))}_${safeName(g.unit.name, 30)}_${safeName(g.panel.code, 30)}${g.units.length > 1 ? `_x${g.units.length}` : ''}.${ext}`, text: panelGcode(g.panel, { machine, process: pr, title }), L: g.panel.L, W: g.panel.W, T: g.panel.T, title, panel: g.panel };
+    });
+  const files = family ? renderJob(ref, post, { project: job.project }) : ref.map(({ name, text }) => ({ name, text }));
+  return Object.assign(files, { reference: ref, post: post || GENERIC_POST });
 }
 
 // ------------------------------------------------------------------ process queue CSV
@@ -605,14 +617,15 @@ export function jobPackage(job, { process = null, extra = [] } = {}) {
   const fd = faceDxfs(job);
   for (const f of fd.files) add(`FACE_DXF/${f.name}`, f.text);
   add('FACE_DXF_MAP.csv', fd.map);
-  if (job.machine.gcode) for (const f of gcodePerPanel(job, job.machine, process)) add(`GCODE/${f.name}`, f.text);
+  const post = postFor(job.machine);
+  if (job.machine.gcode || post.id !== GENERIC_POST.id) for (const f of gcodePerPanel(job, job.machine, process, post)) add(`GCODE/${f.name}`, f.text);
   add('CNC_JOB.profin-cnc.json', jobJSON(job));
   add('CNC_OPERATIONS.csv', opsCSV(job));
   add('BARCODE_CNC_MAP.csv', barcodeMapCSV(job));
   add('MATERIALS_BOARDS.csv', boardsCSV(job));
   if (process) { add('PROCESS_QUEUE.csv', queueCSV(job, process)); add('MACHINE_PROCESS_PROFILE.json', JSON.stringify(process, null, 1)); }
   for (const f of extra) add(f.name, f.text);
-  add('README_MACHINE_TRANSFER.txt', [`PROFIN CNC job package - ${job.project}`, `Machine profile: ${job.machine.maker} - ${job.machine.family} (${job.machine.verification})`, '', VERIFY_NOTE, 'Native programs (CIX, MPR, PGM, HOP, TPA ...) are never generated: import the DXF / CSV in your machine software.', 'Coordinates: panel-local mm, X along length, Y along width, origin lower-left of the TOP face.', ''].join('\r\n'));
+  add('README_MACHINE_TRANSFER.txt', [`PROFIN CNC job package - ${job.project}`, `Machine profile: ${job.machine.maker} - ${job.machine.family} (${job.machine.verification})`, '', VERIFY_NOTE, 'Native programs (CIX, MPR, PGM, HOP, TPA ...) are never generated: import the DXF / CSV in your machine software.', ...(job.machine.gcode || post.id !== GENERIC_POST.id ? [`ISO programs in GCODE/ follow the post "${post.name}" (${post.status}): check it with the test piece before production.`] : []), 'Coordinates: panel-local mm, X along length, Y along width, origin lower-left of the TOP face.', ''].join('\r\n'));
   const manifest = { format: 'PROFIN_CNC_PACKAGE_V1', project: job.project, generated_at: job.generatedAt, machine: job.machine.id, notice: VERIFY_NOTE, files: files.map((f) => ({ name: f.name, bytes: new TextEncoder().encode(f.text).length, sha256: sha256(f.text) })) };
   const mtext = JSON.stringify(manifest, null, 1);
   add('CNC_JOB_MANIFEST.json', mtext);

@@ -2,6 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
+  <script>if (/[?&]station=/.test(location.search)) location.replace(`station.html${location.search}${location.hash}`); // shop-floor tablets (roadmap item 16)</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PROFIN Studio</title>
   <meta name="theme-color" content="#0b0d10" />
@@ -124,6 +125,7 @@
   <link rel="modulepreload" href="js/modules/sections.js" />
   <link rel="modulepreload" href="js/modules/shape-editor.js" />
   <link rel="modulepreload" href="js/modules/shop-drawings.js" />
+  <link rel="modulepreload" href="js/modules/shopfloor.js" />
   <link rel="modulepreload" href="js/modules/sinks.js" />
   <link rel="modulepreload" href="js/modules/staging.js" />
   <link rel="modulepreload" href="js/modules/stair-run.js" />
@@ -135,6 +137,7 @@
   <link rel="modulepreload" href="js/modules/wardrobe-masters.js" />
   <link rel="modulepreload" href="js/modules/wardrobe.js" />
   <link rel="modulepreload" href="js/modules/worktop-pro.js" />
+  <link rel="modulepreload" href="js/production/assembly.js" />
   <link rel="modulepreload" href="js/production/audit.js" />
   <link rel="modulepreload" href="js/production/barcode.js" />
   <link rel="modulepreload" href="js/production/cabinet3d.js" />
@@ -147,6 +150,8 @@
   <link rel="modulepreload" href="js/production/labels.js" />
   <link rel="modulepreload" href="js/production/learn.js" />
   <link rel="modulepreload" href="js/production/machining.js" />
+  <link rel="modulepreload" href="js/production/posts.js" />
+  <link rel="modulepreload" href="js/production/postview.js" />
   <link rel="modulepreload" href="js/production/printables.js" />
   <link rel="modulepreload" href="js/production/process.js" />
   <link rel="modulepreload" href="js/production/prodmat.js" />
