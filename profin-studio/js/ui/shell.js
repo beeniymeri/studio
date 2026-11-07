@@ -235,7 +235,7 @@ export function openPalette(app) {
     const q = input.value.trim().toLowerCase();
     let found;
     if (!q) found = [...base.filter((i) => i.type === 'Tools'), ...base.filter((i) => ['File', 'Edit'].includes(i.type)).slice(0, 8)];
-    else found = [...base.map((i) => ({ i, s: score(i, q) })).filter((x) => x.s >= 0).sort((a, b) => a.s - b.s).map((x) => x.i), ...catalogItems(app, q)].slice(0, 40);
+    else found = [...base.map((i) => ({ i, s: score(i, q) })).filter((x) => x.s >= 0).sort((a, b) => a.s - b.s).map((x) => x.i), ...catalogItems(app, q), ...(REGISTRY.paletteSources || []).flatMap((fn) => { try { return fn(app, q) || []; } catch { return []; } })].slice(0, 48); // modules add results (help, recipes)
     rows = found;
     sel = Math.min(sel, Math.max(0, rows.length - 1));
     let last = '';

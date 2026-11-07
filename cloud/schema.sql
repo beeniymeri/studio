@@ -239,3 +239,15 @@ CREATE TABLE IF NOT EXISTS telemetry (
   value REAL,
   at BIGINT NOT NULL
 );
+
+-- dealer certification (roadmap item 29): graded on the server against cloud/quiz.json; the code verifies it publicly
+CREATE TABLE IF NOT EXISTS certificates (
+  code TEXT PRIMARY KEY,
+  quiz TEXT NOT NULL,
+  name TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  company TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  at BIGINT NOT NULL
+);

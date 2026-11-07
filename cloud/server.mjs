@@ -55,6 +55,8 @@
 //        (ANTHROPIC_API_KEY …, never sent to the browser). The studio shows the plan and runs it after approval.
 //   POST /api/telemetry {install, events: [{kind, name, value?, at?}]} (no account; opt-in in the studio) ·
 //        GET /api/telemetry/summary?days= (X-Admin-Token: TELEMETRY_ADMIN_TOKEN) → counts per kind and name
+//   GET /api/quiz (signed in) → a set of questions without the answers · POST /api/quiz/grade {quiz, answers, name}
+//        → score, the right answers with why, and a certificate when passed · GET /api/certificates/:code (public)
 //   WebSocket /api/live: live editing (roadmap item 20). The first message is { type: 'hello', session, project };
 //        then 'op' { ref, name, patch } (designers) is numbered and relayed to the others in the project's room
 //        ('ack' { ref, serial } back), 'presence' { at, sel } is relayed as is, and 'join' / 'leave' / 'comment' come
@@ -64,6 +66,8 @@ import http from 'http';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { openDB } from './db.mjs';
+import fs from 'fs';
+import path from 'path';
 
 const DAY = 864e5;
 const now = () => Date.now();
@@ -343,6 +347,10 @@ Answer with a plan: a short summary for the designer and the actions that carry 
     try { return JSON.parse(text); } catch { throw fail(502, 'The assistant gave no usable plan'); }
   }
 
+  let QUIZ = null;
+  const QUIZ_KEY = opts.quizKey || process.env.QUIZ_KEY || crypto.randomBytes(32).toString('hex'); // tickets for a quiz set
+  const quiz = () => (QUIZ ||= JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'quiz.json'), 'utf8')));
+
   async function project(pid) {
     const p = await q.get('SELECT * FROM projects WHERE id = ? AND deleted = 0', pid);
     if (!p) throw fail(404, 'Not found');
@@ -466,6 +474,36 @@ Answer with a plan: a short summary for the designer and the actions that carry 
       const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    // ---- dealer certification: the answers stay on the server
+    ['GET', /^\/api\/quiz$/, async (req) => {
+      const u = await userOf(req);
+      const Q = quiz(), pick = [...Q.questions].sort(() => Math.random() - 0.5).slice(0, Q.ask);
+      const ids = pick.map((x) => x.id).join(','), at = now(), ticket = `${at}.${ids}.${crypto.createHmac('sha256', QUIZ_KEY).update(`${u.id}|${ids}|${at}`).digest('hex').slice(0, 32)}`;
+      return { id: Q.id, title: Q.title, pass: Q.pass, ticket, questions: pick.map(({ id, q, choices }) => ({ id, q, choices })) };
+    }],
+    ['POST', /^\/api\/quiz\/grade$/, async (req) => {
+      const u = await userOf(req), { answers = {}, name = '', ticket = '' } = await json(req), Q = quiz();
+      // only the questions this person was given, within two hours
+      const [at, ids, mac] = String(ticket).split('.'), want = crypto.createHmac('sha256', QUIZ_KEY).update(`${u.id}|${ids}|${at}`).digest('hex').slice(0, 32);
+      if (!mac || mac.length !== want.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(want)) || now() - Number(at) > 2 * 3600e3) throw fail(400, 'Start the quiz again: this set of questions has expired');
+      const asked = ids.split(',');
+      if (asked.some((k) => !(k in answers))) throw fail(400, `Answer all ${asked.length} questions`);
+      const results = asked.map((k) => { const x = Q.questions.find((y) => y.id === k); return { id: k, correct: Number(answers[k]) === x.a, right: x.a, why: x.why }; });
+      const score = results.filter((r) => r.correct).length, total = results.length, passed = score / total >= Q.pass;
+      let certificate = null;
+      if (passed) {
+        const who = String(name).trim().slice(0, 80) || u.name || u.email;
+        const comp = (await companies(u))[0], code = crypto.randomBytes(6).toString('hex').toUpperCase();
+        await q.run('INSERT INTO certificates (code, quiz, name, user_id, company, score, total, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', code, Q.id, who, u.id, comp?.name || '', score, total, now());
+        certificate = { code, name: who, company: comp?.name || '', score, total, at: now(), title: Q.title };
+      }
+      return { score, total, passed, pass: Q.pass, results, certificate };
+    }],
+    ['GET', /^\/api\/certificates\/([A-Z0-9]{6,20})$/, async (req, [, code]) => {
+      const c = await q.get('SELECT * FROM certificates WHERE code = ?', code);
+      if (!c) throw fail(404, 'No certificate with this code');
+      return { code: c.code, title: quiz().title, name: c.name, company: c.company, score: Number(c.score), total: Number(c.total), at: Number(c.at) };
     }],
     // ---- opt-in telemetry: counts, never project content
     ['POST', /^\/api\/telemetry$/, async (req) => {

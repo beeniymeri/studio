@@ -407,6 +407,25 @@ Tools ▸ **Privacy & diagnostics…**
 
 **Crash recovery (always on, stays in this browser).** An uncaught error or unhandled promise keeps the error and a snapshot of the project as it was. The snapshot goes in IndexedDB, so it never crowds out the autosave. On the next start the studio offers **Recover last session**, which puts the kept project back as one undo step, or you can keep what autosave has. Code: `js/modules/telemetry.js`.
 
+## Help, videos and certification
+
+**Help inside the studio.**
+
+- **The command palette (Ctrl K)** also answers questions. It finds the "How do I …" recipes (`js/data/recipes.js`: short steps and the command that does it) and the sections of this manual.
+- **Tools ▸ Help ▸ Help… (or F1)** opens the help reader: search, every recipe, the videos and the manual.
+- The manual is not deployed as a file, so `node tools/build-help.mjs` turns README.md into `js/data/help-index.js`. Run it after editing the README.
+
+**Tool videos.** Tooltips of tools with a video say "F1: video"; F1 while pointing at the tool plays it.
+
+- The clips are short (6–11 s), captioned recordings of the real app: move, rotate, push/pull, walls, measure, paint.
+- `cd tools/walkthrough && node make-videos.mjs` records them again (`GPU=1` for a smooth picture). The page records itself with MediaRecorder (WebM in `media/videos/`), so no ffmpeg is needed. Browser-recorded WebM has no length in its header, so players don't show the total time.
+
+**Dealer certification.** Tools ▸ Help ▸ **Dealer certification…** asks 15 questions picked from a bank of 24, one at a time; the keyboard works throughout.
+
+- The questions and answers live on the cloud server (`cloud/quiz.json`), and the browser never gets the answers.
+- The server grades exactly the set it handed out (a signed ticket, valid for two hours), then shows what was right and why.
+- At 80 % it issues a certificate with a code. The certificate prints from the studio (A4 landscape), and anyone can check the code at `certificate.html`. Code: `js/modules/help.js`, `js/modules/academy.js`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

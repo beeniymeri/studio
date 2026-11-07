@@ -77,6 +77,8 @@ const MODULES = [
   './assistant.js',
   './a11y.js',
   './telemetry.js',
+  './help.js',
+  './academy.js',
 ];
 
 const failed = [], status = [];

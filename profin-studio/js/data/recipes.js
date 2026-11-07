@@ -1,0 +1,26 @@
+// Short task recipes for the help search (roadmap item 29): "How do I …" with the steps and, where one command does
+// it, that command. `video` names a clip in media/videos (tools/make-videos.mjs).
+export const RECIPES = [
+  { id: 'first-kitchen', q: 'Start a kitchen from a room size', steps: ['File ▸ New kitchen wizard…', 'Type the room width and depth, pick a layout (straight, L, U, island) and a style', 'Create kitchen — every unit, worktop and wall is then editable'], cmd: 'wizard' },
+  { id: 'move-exact', q: 'Move a unit by an exact distance', steps: ['Select the unit, press M (Move)', 'Drag along an axis, then type the distance (e.g. 600) and press Enter', 'Arrow keys while dragging lock the axis'], tool: 'move', video: 'move' },
+  { id: 'rotate', q: 'Turn a unit by an angle', steps: ['Select it, press Q (Rotate)', 'Drag the ring, or type the angle and press Enter'], tool: 'rotate', video: 'rotate' },
+  { id: 'resize', q: 'Make a unit wider or taller', steps: ['Select the unit: type W,H,D in the Measurements box (e.g. 600,720,560) and press Enter', 'Or press P (Push/Pull) and drag a face, then type the size'], tool: 'push', video: 'push' },
+  { id: 'walls', q: 'Draw the walls of a room', steps: ['Press L (Walls) and click the corners', 'Type a length and press Enter for an exact wall', 'Double-click or Esc to finish'], tool: 'wall', video: 'walls' },
+  { id: 'measure', q: 'Measure a distance', steps: ['Press T (Measure)', 'Click two points: the distance stays on screen until Esc'], tool: 'tape', video: 'measure' },
+  { id: 'paint', q: 'Change the colour or material of a part', steps: ['Press B (Paint), pick a material in the Materials tab', 'Click a surface; Alt+click paints only that part'], tool: 'paint', video: 'paint' },
+  { id: 'style', q: 'Change the whole kitchen to another style', steps: ['Materials tab ▸ Kitchen styles', 'Click a style: fronts, carcass, worktop, handles, walls and floor change together (one undo step)'] },
+  { id: 'worktop', q: 'Put a worktop over the base units', steps: ['Select the base units of a run', 'Press W (Worktop over selection)'], cmd: 'worktop' },
+  { id: 'doors', q: 'Open the doors and drawers to check them', steps: ['Press O (Open / close doors), or select units first to open only those'], cmd: 'toggle-open' },
+  { id: 'plan', q: 'Edit in the plan beside the 3D view', steps: ['Shift+P opens the plan', 'Drag units and walls there; double-click a wall to add a window'], cmd: 'toggle-plan' },
+  { id: 'drawings', q: 'Print the plan and elevations with dimensions', steps: ['Drawings (toolbar) — plan, every wall elevation and the dimensions, as PDF'], cmd: 'drawings' },
+  { id: 'quote', q: 'See the price and send an offer', steps: ['The price pill in the status bar is the live total — click it for the quote', 'Tools ▸ Project ▸ Client portal… sends the offer with options and a signature'], cmd: 'reports' },
+  { id: 'cutlist', q: 'Get the cut list and sheet layout for the workshop', steps: ['Reports ▸ Cut list and Sheet layout', 'Tools ▸ Export machine format… for the saw and CNC files'], cmd: 'reports' },
+  { id: 'render', q: 'Make a photoreal picture', steps: ['Press R (Render): orbit freely, the image refines when you stop', 'Save it from the render panel; Shift+L gives a live path-traced preview while modelling'], cmd: 'render' },
+  { id: 'scenes', q: 'Save a view for later', steps: ['Scenes tab ▸ + Save current view', 'Click a scene to go back to it; render all scenes at once from the render panel'], cmd: 'add-scene' },
+  { id: 'library', q: 'Keep a unit for other projects', steps: ['Select it ▸ Edit ▸ Save selection to My library', 'It appears under Add ▸ My library'], cmd: 'save-library' },
+  { id: 'survey', q: 'Measure a room on site with a tablet', steps: ['Tools ▸ Room ▸ Site survey…', 'Tap the corners, type the laser lengths, mark windows, sockets and pipes, take photos', 'Build room'], cmd: 'site-survey' },
+  { id: 'production', q: 'Send a project to the workshop', steps: ['Tools ▸ Project ▸ Send to production…', 'Add a station link per workshop tablet; parts are scanned and marked done there'], cmd: 'production-send' },
+  { id: 'assistant', q: 'Ask for a change in plain words', steps: ['Tools ▸ Kitchen ▸ Assistant…', 'Describe the change, check the plan, Do it (one undo step)'], cmd: 'assistant' },
+  { id: 'undo', q: 'Undo a mistake', steps: ['Ctrl+Z undoes, Ctrl+Y redoes', 'File ▸ Versions keeps named and automatic versions of the project'], cmd: 'undo' },
+  { id: 'language', q: 'Change the language', steps: ['Menu ▸ the language button (EN) ▸ choose', 'Right-to-left layout is in the same list'], cmd: 'lang-menu' },
+];

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Check a certificate · PROFIN Studio</title>
+  <meta name="robots" content="noindex" />
+  <style>
+    :root { --bg: #f4f5f7; --card: #fff; --text: #15181c; --muted: #6a7380; --line: #e2e5ea; --ok: #0c8f62; --bad: #b42318; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0b0d10; --card: #15181d; --text: #e9ecf0; --muted: #8b949f; --line: #262c34; --ok: #3ecf8e; --bad: #ff6b5e; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; }
+    main { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 28px; max-width: 460px; width: calc(100% - 32px); }
+    h1 { font-size: 20px; margin: 0 0 12px; } .ok { color: var(--ok); } .bad { color: var(--bad); } .m { color: var(--muted); font-size: 14px; } code { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main id="out" aria-live="polite"><p class="m">Checking…</p></main>
+  <script type="module">
+    // Public check of a dealer certificate (roadmap item 29): certificate.html#code=…&api=<cloud url>
+    const H = new URLSearchParams(location.hash.slice(1)), code = H.get('code'), api = (H.get('api') || '').replace(/\/$/, '');
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const out = document.getElementById('out');
+    if (!code || !api) out.innerHTML = '<h1 class="bad">Incomplete link</h1><p class="m">Open the link printed on the certificate.</p>';
+    else fetch(`${api}/api/certificates/${encodeURIComponent(code)}`).then(async (r) => {
+      const c = await r.json();
+      if (!r.ok) { out.innerHTML = `<h1 class="bad">✗ Not a valid certificate</h1><p>No certificate has the code <code>${esc(code)}</code>.</p>`; return; }
+      out.innerHTML = `<h1 class="ok">✓ Valid certificate</h1><p><b>${esc(c.name)}</b>${c.company ? `, ${esc(c.company)}` : ''}</p><p>${esc(c.title)}: ${c.score} of ${c.total} right on ${new Date(c.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.</p><p class="m">Code <code>${esc(c.code)}</code></p>`;
+    }).catch(() => { out.innerHTML = '<h1 class="bad">Could not check</h1><p class="m">The certificate service could not be reached.</p>'; });
+  </script>
+</body>
+</html>

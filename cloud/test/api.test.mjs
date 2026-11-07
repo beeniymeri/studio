@@ -399,3 +399,29 @@ test('telemetry: anonymous events stored as counts, unknown kinds dropped, summa
   assert.ok(!s.events.some((e) => /secret|</.test(e.name)));
   await server.closeAll();
 });
+
+test('certification: questions without answers, graded on the server for the set given, certificate verifiable', async () => {
+  const { server, call, signIn } = await start();
+  const s = await signIn('ana@example.com');
+  assert.equal((await call('GET', '/api/quiz')).status, 401);
+  const qz = (await call('GET', '/api/quiz', null, s.session)).data;
+  assert.equal(qz.questions.length, 15);
+  assert.ok(qz.questions.every((x) => !('a' in x) && !('why' in x)));
+  const bank = JSON.parse((await import('fs')).readFileSync(new URL('../quiz.json', import.meta.url), 'utf8'));
+  const right = Object.fromEntries(qz.questions.map((x) => [x.id, bank.questions.find((b) => b.id === x.id).a]));
+  // answering other questions than the ones given does not count
+  const other = bank.questions.find((b) => !right[b.id] && right[b.id] !== 0);
+  assert.equal((await call('POST', '/api/quiz/grade', { ticket: qz.ticket, answers: { [other.id]: other.a } }, s.session)).status, 400);
+  assert.equal((await call('POST', '/api/quiz/grade', { ticket: 'x.y.z', answers: right }, s.session)).status, 400);
+  // 11 of 15 right: not passed
+  const ids = Object.keys(right), fail4 = { ...right }; for (const k of ids.slice(0, 4)) fail4[k] = (right[k] + 1) % 4;
+  const g1 = (await call('POST', '/api/quiz/grade', { ticket: qz.ticket, answers: fail4, name: 'Ana K' }, s.session)).data;
+  assert.equal(g1.score, 11); assert.equal(g1.passed, false); assert.equal(g1.certificate, null);
+  assert.ok(g1.results.every((r) => typeof r.why === 'string'));
+  const g2 = (await call('POST', '/api/quiz/grade', { ticket: qz.ticket, answers: right, name: 'Ana K' }, s.session)).data;
+  assert.equal(g2.passed, true); assert.equal(g2.score, 15);
+  const v = await call('GET', `/api/certificates/${g2.certificate.code}`);
+  assert.equal(v.data.name, 'Ana K'); assert.equal(v.data.score, 15);
+  assert.equal((await call('GET', '/api/certificates/ABCDEF123456')).status, 404);
+  await server.closeAll();
+});
