@@ -37,7 +37,7 @@ export async function saveVersion(app, name = '', auto = false) {
   for (const e of extra) await tx(db, 'readwrite', (s) => s.delete(e.id));
   return v;
 }
-async function getVersion(id) { const db = await open(); return db && tx(db, 'readonly', (s) => s.get(id)); }
+export async function getVersion(id) { const db = await open(); return db && tx(db, 'readonly', (s) => s.get(id)); }
 async function deleteVersion(id) { const db = await open(); if (db) await tx(db, 'readwrite', (s) => s.delete(id)); }
 
 const when = (t) => { const d = new Date(t), now = Date.now(), m = Math.round((now - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`; if (m < 24 * 60 && new Date().getDate() === d.getDate()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); return d.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };

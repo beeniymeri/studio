@@ -1,0 +1,70 @@
+-- PROFIN cloud: users, companies with roles, projects with every saved version, assets, sign-in.
+-- Runs on SQLite (development, node:sqlite) and PostgreSQL (production); only portable types are used.
+
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL DEFAULT '',
+  created_at BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS companies (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  created_at BIGINT NOT NULL
+);
+
+-- role: owner (manages members) · designer (edits projects) · viewer (reads)
+CREATE TABLE IF NOT EXISTS members (
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
+  role TEXT NOT NULL CHECK (role IN ('owner', 'designer', 'viewer')),
+  PRIMARY KEY (company_id, user_id)
+);
+
+-- magic links: only the SHA-256 of the token is kept
+CREATE TABLE IF NOT EXISTS login_tokens (
+  token_hash TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  expires_at BIGINT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0,
+  created_at BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  expires_at BIGINT NOT NULL,
+  created_at BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS projects (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  name TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  updated_at BIGINT NOT NULL,
+  updated_by TEXT NOT NULL,
+  deleted INTEGER NOT NULL DEFAULT 0
+);
+
+-- every save is kept: version n of a project is its JSON at that save
+CREATE TABLE IF NOT EXISTS project_versions (
+  project_id TEXT NOT NULL REFERENCES projects(id),
+  version INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  created_at BIGINT NOT NULL,
+  created_by TEXT NOT NULL,
+  PRIMARY KEY (project_id, version)
+);
+
+-- large data (imported meshes, plan drawings, swatch photos): metadata here, bytes in the file store
+CREATE TABLE IF NOT EXISTS assets (
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  id TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  created_at BIGINT NOT NULL,
+  PRIMARY KEY (company_id, id)
+);

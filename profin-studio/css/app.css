@@ -145,6 +145,14 @@ code { font: 11.5px var(--mono); background: var(--panel-2); padding: 1px 4px; b
 .save-dot { display: inline-flex; align-items: center; padding: 0 6px 0 2px; }
 .save-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); transition: background 0.3s, box-shadow 0.3s; }
 .save-dot.flash i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+/* cloud sync state (js/cloud/ui.js) */
+.save-dot.sync-synced i { background: var(--ok); }
+.save-dot.sync-pending i { background: var(--info); animation: sync-pulse 1s ease-in-out infinite; }
+.save-dot.sync-offline i { background: var(--faint); box-shadow: inset 0 0 0 1.5px var(--warn); }
+.save-dot.sync-conflict i, .save-dot.sync-error i { background: var(--danger); }
+@keyframes sync-pulse { 50% { opacity: 0.35; } }
+.cloud-list tr.on td { background: var(--accent-soft); }
+.cloud-list td .btn { margin-right: 4px; }
 .tool { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; min-width: 30px; padding: 0 6px; border: 1px solid transparent; background: none; border-radius: 8px; cursor: pointer; flex: none; color: var(--text-2); transition: background 0.12s, color 0.12s; }
 .tool svg, .btn-render svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .tool:hover { background: var(--panel-3); color: var(--text); }

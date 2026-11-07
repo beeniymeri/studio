@@ -20,6 +20,7 @@ export function showStart(app) {
       ${card('room', 'i-room', 'Empty room', 'Start from a rectangular room and add units yourself.')}
       ${card('blank', 'i-chair', 'Furniture', 'Blank workspace for wardrobes, TV units, desks and custom pieces.')}
       ${card('open', 'i-folder', 'Open project', 'Load a saved .json project file.')}
+      ${(REGISTRY.startCards || []).filter((c) => c.show?.() !== false).map((c) => card(c.go, c.icon, c.title, c.text)).join('')}
     </div>
     <div class="start-foot"><span><kbd>Ctrl K</kbd> search tools, units and materials</span><span><kbd>?</kbd> keyboard shortcuts</span><span>Your work autosaves in this browser.</span><button class="btn" data-go="continue">Close</button></div></div>`, { narrow: true });
   body.onclick = (e) => {
@@ -30,6 +31,7 @@ export function showStart(app) {
     if (go === 'room') showNewRoom(app);
     if (go === 'blank') app.cmd('new');
     if (go === 'open') app.cmd('open');
+    (REGISTRY.startCards || []).find((c) => c.go === go)?.run?.(app); // e.g. Cloud projects (js/cloud/ui.js)
   };
 }
 

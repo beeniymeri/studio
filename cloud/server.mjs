@@ -1,0 +1,258 @@
+// PROFIN cloud service: accounts (magic-link sign-in), companies with roles, projects with every version kept,
+// conflict detection by version number, and assets. No dependencies for development (Node 22 + node:sqlite).
+//
+//   node --no-warnings=ExperimentalWarning server.mjs           http://localhost:5190
+//   PORT, DATA_DIR (default ./data), DATABASE_URL (postgres://… → PostgreSQL), APP_URL (where sign-in links point),
+//   DEV_LINKS=1 (the sign-in link comes back in the response instead of an e-mail: development only),
+//   MAIL_WEBHOOK (POST { to, subject, text, link } there to send the e-mail), ALLOWED_ORIGINS (comma list; default *).
+//
+// API (JSON; Authorization: Bearer <session>):
+//   POST /api/auth/request {email}           → { sent, devLink? }
+//   POST /api/auth/verify {token}            → { session, user, companies }
+//   POST /api/auth/logout
+//   GET  /api/me                             → { user, companies: [{ id, name, role }] }
+//   POST /api/companies {name}               → { id }   (you become its owner)
+//   POST /api/companies/:id/members {email, role}        (owner)
+//   GET  /api/projects?company=:id           → [{ id, name, version, updated_at, updated_by }]
+//   POST /api/projects {company, name, data} → { id, version }                 (designer, owner)
+//   GET  /api/projects/:id                   → { id, name, company, version, data }
+//   PUT  /api/projects/:id {baseVersion, data, name?} → { version } · 409 { version, updated_by, updated_at } when
+//                                              someone saved after baseVersion
+//   GET  /api/projects/:id/versions          → [{ version, bytes, created_at, created_by }]
+//   GET  /api/projects/:id/versions/:v       → { version, data }
+//   DELETE /api/projects/:id                                                     (designer, owner)
+//   PUT/GET/HEAD /api/assets/:id?company=:id   raw bytes (content-type kept)
+
+import http from 'http';
+import crypto from 'crypto';
+import { fileURLToPath } from 'url';
+import { openDB } from './db.mjs';
+
+const DAY = 864e5;
+const now = () => Date.now();
+const id = (p) => `${p}${crypto.randomBytes(9).toString('base64url')}`;
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const ROLE_RANK = { viewer: 1, designer: 2, owner: 3 };
+
+export async function createServer(opts = {}) {
+  const { q, files } = opts.db || (await openDB(opts));
+  const devLinks = opts.devLinks ?? process.env.DEV_LINKS === '1';
+  const appUrl = opts.appUrl || process.env.APP_URL || 'http://localhost:5178/';
+  const origins = (opts.origins || process.env.ALLOWED_ORIGINS || '*').split(',').map((s) => s.trim());
+  const lastLink = new Map(); // email → time of the last link (1 per 30 s)
+
+  const send = (res, status, body, headers = {}) => {
+    const data = body === undefined ? '' : Buffer.isBuffer(body) ? body : JSON.stringify(body);
+    res.writeHead(status, { 'Content-Type': Buffer.isBuffer(body) ? headers['Content-Type'] || 'application/octet-stream' : 'application/json', ...headers });
+    res.end(data);
+  };
+  const fail = (status, error) => Object.assign(new Error(error), { status });
+  const readBody = (req, limit = 64 * 1024 * 1024) => new Promise((resolve, reject) => {
+    const chunks = []; let n = 0;
+    req.on('data', (c) => { n += c.length; if (n > limit) { reject(fail(413, 'Too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+  const json = async (req) => { const b = await readBody(req); if (!b.length) return {}; try { return JSON.parse(b.toString('utf8')); } catch { throw fail(400, 'Bad JSON'); } };
+
+  // ---------------------------------------------------------------- auth
+  async function userOf(req) {
+    const m = /^Bearer\s+(\S+)$/.exec(req.headers.authorization || '');
+    if (!m) throw fail(401, 'Sign in first');
+    const s = await q.get('SELECT s.user_id, s.expires_at, u.email, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?', sha(m[1]));
+    if (!s || s.expires_at < now()) throw fail(401, 'Session expired: sign in again');
+    return { id: s.user_id, email: s.email, name: s.name };
+  }
+  async function roleIn(user, company) {
+    const r = await q.get('SELECT role FROM members WHERE company_id = ? AND user_id = ?', company, user.id);
+    return r?.role || null;
+  }
+  async function need(user, company, min) {
+    const role = await roleIn(user, company);
+    if (!role) throw fail(404, 'Not found');
+    if (ROLE_RANK[role] < ROLE_RANK[min]) throw fail(403, `Needs the ${min} role`);
+    return role;
+  }
+  async function companies(user) {
+    return q.all('SELECT c.id, c.name, m.role FROM members m JOIN companies c ON c.id = m.company_id WHERE m.user_id = ? ORDER BY c.created_at', user.id);
+  }
+  async function project(pid) {
+    const p = await q.get('SELECT * FROM projects WHERE id = ? AND deleted = 0', pid);
+    if (!p) throw fail(404, 'Not found');
+    return p;
+  }
+
+  const routes = [
+    ['POST', /^\/api\/auth\/request$/, async (req) => {
+      const { email } = await json(req);
+      const e = String(email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw fail(400, 'Type a valid e-mail address');
+      if (now() - (lastLink.get(e) || 0) < 30000) throw fail(429, 'A link was just sent: check your mail');
+      lastLink.set(e, now());
+      const token = crypto.randomBytes(24).toString('base64url');
+      await q.run('INSERT INTO login_tokens (token_hash, email, expires_at, used, created_at) VALUES (?, ?, ?, 0, ?)', sha(token), e, now() + 15 * 60000, now());
+      const link = `${appUrl}${appUrl.includes('#') ? '&' : '#'}cloud-login=${token}`;
+      if (process.env.MAIL_WEBHOOK) await fetch(process.env.MAIL_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: e, subject: 'Your PROFIN Studio sign-in link', text: `Open this link within 15 minutes to sign in:\n${link}`, link }) }).catch(() => {});
+      return { sent: true, ...(devLinks ? { devLink: link, devToken: token } : {}) };
+    }],
+    ['POST', /^\/api\/auth\/verify$/, async (req) => {
+      const { token } = await json(req);
+      const t = await q.get('SELECT * FROM login_tokens WHERE token_hash = ?', sha(String(token || '')));
+      if (!t || t.used || t.expires_at < now()) throw fail(400, 'This sign-in link has expired: ask for a new one');
+      return q.tx(async (tq) => {
+        await tq.run('UPDATE login_tokens SET used = 1 WHERE token_hash = ?', t.token_hash);
+        let u = await tq.get('SELECT * FROM users WHERE email = ?', t.email);
+        if (!u) {
+          u = { id: id('U'), email: t.email, name: t.email.split('@')[0] };
+          await tq.run('INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?)', u.id, u.email, u.name, now());
+        }
+        // everyone has at least a company of their own
+        if (!(await tq.get('SELECT 1 AS x FROM members WHERE user_id = ?', u.id))) {
+          const c = id('C');
+          await tq.run('INSERT INTO companies (id, name, created_at) VALUES (?, ?, ?)', c, `${u.name}'s company`, now());
+          await tq.run('INSERT INTO members (company_id, user_id, role) VALUES (?, ?, ?)', c, u.id, 'owner');
+        }
+        const session = crypto.randomBytes(32).toString('base64url');
+        await tq.run('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)', sha(session), u.id, now() + 30 * DAY, now());
+        const cs = await tq.all('SELECT c.id, c.name, m.role FROM members m JOIN companies c ON c.id = m.company_id WHERE m.user_id = ?', u.id);
+        return { session, user: { id: u.id, email: u.email, name: u.name }, companies: cs };
+      });
+    }],
+    ['POST', /^\/api\/auth\/logout$/, async (req) => {
+      const m = /^Bearer\s+(\S+)$/.exec(req.headers.authorization || '');
+      if (m) await q.run('DELETE FROM sessions WHERE token_hash = ?', sha(m[1]));
+      return { ok: true };
+    }],
+    ['GET', /^\/api\/me$/, async (req) => { const u = await userOf(req); return { user: u, companies: await companies(u) }; }],
+    ['POST', /^\/api\/companies$/, async (req) => {
+      const u = await userOf(req), { name } = await json(req);
+      const c = id('C');
+      await q.tx(async (tq) => { await tq.run('INSERT INTO companies (id, name, created_at) VALUES (?, ?, ?)', c, String(name || 'Company').slice(0, 120), now()); await tq.run('INSERT INTO members (company_id, user_id, role) VALUES (?, ?, ?)', c, u.id, 'owner'); });
+      return { id: c };
+    }],
+    ['POST', /^\/api\/companies\/([^/]+)\/members$/, async (req, [, c]) => {
+      const u = await userOf(req);
+      await need(u, c, 'owner');
+      const { email, role = 'designer' } = await json(req);
+      if (!ROLE_RANK[role]) throw fail(400, 'Role: owner, designer or viewer');
+      const e = String(email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw fail(400, 'Type a valid e-mail address');
+      let m = await q.get('SELECT id FROM users WHERE email = ?', e);
+      if (!m) { m = { id: id('U') }; await q.run('INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?)', m.id, e, e.split('@')[0], now()); }
+      await q.run('DELETE FROM members WHERE company_id = ? AND user_id = ?', c, m.id);
+      await q.run('INSERT INTO members (company_id, user_id, role) VALUES (?, ?, ?)', c, m.id, role);
+      return { ok: true };
+    }],
+    ['GET', /^\/api\/projects$/, async (req, m, url) => {
+      const u = await userOf(req), c = url.searchParams.get('company');
+      if (!c) throw fail(400, 'Which company?');
+      await need(u, c, 'viewer');
+      return q.all('SELECT id, name, version, updated_at, updated_by FROM projects WHERE company_id = ? AND deleted = 0 ORDER BY updated_at DESC', c);
+    }],
+    ['POST', /^\/api\/projects$/, async (req) => {
+      const u = await userOf(req), { company, name, data } = await json(req);
+      await need(u, company, 'designer');
+      if (!data || typeof data !== 'object') throw fail(400, 'No project data');
+      const pid = id('P'), text = JSON.stringify(data);
+      await q.tx(async (tq) => {
+        await tq.run('INSERT INTO projects (id, company_id, name, version, updated_at, updated_by, deleted) VALUES (?, ?, ?, 1, ?, ?, 0)', pid, company, String(name || 'Project').slice(0, 200), now(), u.email);
+        await tq.run('INSERT INTO project_versions (project_id, version, data, bytes, created_at, created_by) VALUES (?, 1, ?, ?, ?, ?)', pid, text, text.length, now(), u.email);
+      });
+      return { id: pid, version: 1 };
+    }],
+    ['GET', /^\/api\/projects\/([^/]+)$/, async (req, [, pid]) => {
+      const u = await userOf(req), p = await project(pid);
+      await need(u, p.company_id, 'viewer');
+      const v = await q.get('SELECT data FROM project_versions WHERE project_id = ? AND version = ?', pid, p.version);
+      return { id: p.id, name: p.name, company: p.company_id, version: p.version, updated_at: p.updated_at, updated_by: p.updated_by, data: JSON.parse(v.data) };
+    }],
+    ['PUT', /^\/api\/projects\/([^/]+)$/, async (req, [, pid]) => {
+      const u = await userOf(req), body = await json(req);
+      const p = await project(pid);
+      await need(u, p.company_id, 'designer');
+      if (!body.data || typeof body.data !== 'object') throw fail(400, 'No project data');
+      const text = JSON.stringify(body.data);
+      // conflict detection: the save must build on the newest version
+      return q.tx(async (tq) => {
+        const cur = await tq.get('SELECT version, updated_by, updated_at FROM projects WHERE id = ?', pid);
+        if (Number(body.baseVersion) !== cur.version) throw Object.assign(fail(409, 'Someone saved a newer version'), { body: { error: 'conflict', version: cur.version, updated_by: cur.updated_by, updated_at: cur.updated_at } });
+        const v = cur.version + 1;
+        await tq.run('INSERT INTO project_versions (project_id, version, data, bytes, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)', pid, v, text, text.length, now(), u.email);
+        await tq.run('UPDATE projects SET version = ?, updated_at = ?, updated_by = ?, name = ? WHERE id = ?', v, now(), u.email, String(body.name || p.name).slice(0, 200), pid);
+        return { version: v };
+      });
+    }],
+    ['DELETE', /^\/api\/projects\/([^/]+)$/, async (req, [, pid]) => {
+      const u = await userOf(req), p = await project(pid);
+      await need(u, p.company_id, 'designer');
+      await q.run('UPDATE projects SET deleted = 1 WHERE id = ?', pid);
+      return { ok: true };
+    }],
+    ['GET', /^\/api\/projects\/([^/]+)\/versions$/, async (req, [, pid]) => {
+      const u = await userOf(req), p = await project(pid);
+      await need(u, p.company_id, 'viewer');
+      return q.all('SELECT version, bytes, created_at, created_by FROM project_versions WHERE project_id = ? ORDER BY version DESC', pid);
+    }],
+    ['GET', /^\/api\/projects\/([^/]+)\/versions\/(\d+)$/, async (req, [, pid, v]) => {
+      const u = await userOf(req), p = await project(pid);
+      await need(u, p.company_id, 'viewer');
+      const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
+      if (!r) throw fail(404, 'Not found');
+      return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    ['PUT', /^\/api\/assets\/([^/]+)$/, async (req, [, aid], url) => {
+      const u = await userOf(req), c = url.searchParams.get('company');
+      await need(u, c, 'designer');
+      const buf = await readBody(req);
+      await files.put(c, aid, buf);
+      await q.run('DELETE FROM assets WHERE company_id = ? AND id = ?', c, aid);
+      await q.run('INSERT INTO assets (company_id, id, mime, bytes, created_at) VALUES (?, ?, ?, ?, ?)', c, aid, req.headers['content-type'] || 'application/octet-stream', buf.length, now());
+      return { ok: true, bytes: buf.length };
+    }],
+    ['GET', /^\/api\/assets\/([^/]+)$/, async (req, [, aid], url) => {
+      const u = await userOf(req), c = url.searchParams.get('company');
+      await need(u, c, 'viewer');
+      const a = await q.get('SELECT mime FROM assets WHERE company_id = ? AND id = ?', c, aid), buf = a && (await files.get(c, aid));
+      if (!buf) throw fail(404, 'Not found');
+      return Object.assign(buf, { mime: a.mime });
+    }],
+    ['HEAD', /^\/api\/assets\/([^/]+)$/, async (req, [, aid], url) => {
+      const u = await userOf(req), c = url.searchParams.get('company');
+      await need(u, c, 'viewer');
+      if (!(await q.get('SELECT 1 AS x FROM assets WHERE company_id = ? AND id = ?', c, aid))) throw fail(404, 'Not found');
+      return { ok: true };
+    }],
+  ];
+
+  const server = http.createServer(async (req, res) => {
+    const origin = req.headers.origin;
+    const cors = { 'Access-Control-Allow-Origin': origins.includes('*') ? '*' : origins.includes(origin) ? origin : origins[0], 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, HEAD, OPTIONS', 'Access-Control-Max-Age': '600' };
+    if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+    const url = new URL(req.url, 'http://x');
+    try {
+      for (const [method, re, fn] of routes) {
+        if (method !== req.method) continue;
+        const m = re.exec(url.pathname);
+        if (!m) continue;
+        const out = await fn(req, m, url);
+        if (Buffer.isBuffer(out)) return send(res, 200, out, { ...cors, 'Content-Type': out.mime });
+        return send(res, 200, req.method === 'HEAD' ? undefined : out, cors);
+      }
+      if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { service: 'PROFIN cloud', ok: true }, cors);
+      throw fail(404, 'Not found');
+    } catch (e) {
+      const status = e.status || 500;
+      if (status === 500) console.error(e);
+      send(res, status, req.method === 'HEAD' ? undefined : e.body || { error: status === 500 ? 'Server error' : e.message }, cors);
+    }
+  });
+  server.closeAll = async () => { await new Promise((r) => server.close(r)); await q.close(); };
+  return server;
+}
+
+// run directly: node server.mjs
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const port = Number(process.env.PORT || 5190);
+  const server = await createServer();
+  server.listen(port, () => console.log(`PROFIN cloud on http://localhost:${port}${process.env.DEV_LINKS === '1' ? ' (development sign-in links)' : ''}`));
+}

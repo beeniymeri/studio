@@ -107,6 +107,12 @@ The project's price is always on screen: the status pill shows the total incl. V
 - **Price lock**: issuing an offer (Quick offer or a new offer version) stores the price book with the project; later price-book changes leave it alone, and edits made while it is locked change only that project. **Use today's prices** (Quote tab or Price book) removes the lock.
 - Code: `js/core/pricing.js` (`priceOf`, `instancePrice`; quantities memoised per definition id + spec, so only a changed definition is measured again) and `js/ui/pricing.js`; `quote()` in `js/ui/reports.js` delegates to `priceOf`.
 
+## Cloud projects
+
+Sign in with an e-mail link (File ▸ **Sign in to the cloud…**) and projects open on any computer and can be shared with your company. File ▸ **Cloud projects…** lists your companies' projects: open one, save this project there, or open an older version. File ▸ **Save to the cloud** saves now. A project opened from or saved to the cloud stays linked: each change is saved there 2.5 s after the last one, and the save dot shows the state (green synced, blue saving, grey ring offline, red conflict). The browser copy stays the working copy, so work goes on offline and the waiting changes go out when the connection is back. Every save builds on a version number; if someone saved in between, you choose: load their version, keep yours as a copy, or overwrite (all versions stay on the server). After the first sign-in you can upload this browser's project and the versions saved by name. A new project (wizard, new room, new) is not linked until you save it to the cloud.
+
+The client is `js/cloud/cloud.js` (API) and `js/cloud/ui.js` (dialogs, sync, save dot). The server is in `../cloud/` (see its README): run `cd cloud && npm run dev` and a studio on localhost finds it.
+
 ## Walkthrough tests
 
 `tools/walkthrough/` drives the real app headless in the installed Edge or Chrome (playwright-core, no browser download): it serves the folder, builds the wizard kitchen and runs each file in `tests/` with real mouse and keyboard input. Run it before merging:

@@ -18,6 +18,7 @@ import { installHistory } from './ui/history.js';
 import { startTour, tourDone } from './ui/tour.js';
 import { setInferenceEnabled } from './view/inference.js';
 import { PlanView } from './view/plan.js';
+import { installCloud } from './cloud/ui.js';
 import { loadBook, bookFor, ratesFromBook } from './core/pricing.js';
 import { installPricing } from './ui/pricing.js';
 import { installRules, calibrateWorktop } from './core/constraints.js';
@@ -51,6 +52,7 @@ class App {
     this.bindRender();
     installPricing(this); // live price in the status bar and inspector, price book, price lock (before the shell builds the Tools menu)
     installRules(this); // constraint switches and per-unit rules in the inspector; notes in the status bar
+    installCloud(this); // cloud projects: sign-in, open/save, sync with conflict detection (js/cloud/)
     installShell(this);
     installHistory(this);
     this.plan = new PlanView(this); // editable plan beside the 3D view (View ▸ Plan beside 3D, Shift P)

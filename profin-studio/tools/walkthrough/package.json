@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "description": "Headless walkthrough of PROFIN Studio: drives the real app in Edge or Chrome and checks each feature.",
-  "scripts": { "test": "node run.mjs" },
+  "scripts": { "test": "node --no-warnings=ExperimentalWarning run.mjs" },
   "devDependencies": { "playwright-core": "1.48.2" }
 }
