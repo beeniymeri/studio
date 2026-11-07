@@ -42,6 +42,8 @@ export function installPricing(app) {
     app.livePrice = Q;
   };
   app.refreshPrice = () => { clearTimeout(t); update(); };
+  /** Replace the company price book (supplier catalogues, js/modules/suppliers.js); a project with locked prices keeps them. */
+  app.setPriceBook = (b) => { app.book = fullBook(b); saveBook(app.book); app.refreshPrice(); };
   M.on((type) => { if (type === 'selection') return; clearTimeout(t); t = setTimeout(update, 30); });
   update();
 
@@ -115,7 +117,7 @@ function priceBookDialog(app) {
   body.onchange = (e) => {
     const k = e.target.dataset.pb;
     if (!k) return;
-    app.setRate(k, k === 'currency' ? e.target.value : e.target.value === '' && k.startsWith('code:') ? '' : e.target.value);
+    app.setRate(k, k === 'currency' ? e.target.value : e.target.value === '' && (k.startsWith('code:') || k.startsWith('decor:')) ? '' : e.target.value);
     total();
   };
   body.onclick = (e) => { if (e.target.closest('[data-pb-unlock]')) { app.cmd('unlock-prices'); priceBookDialog(app); } };

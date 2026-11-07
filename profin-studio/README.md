@@ -298,6 +298,26 @@ It claims jobs and opens the studio in a headless Chromium with WebGPU. It rende
 
 The walkthrough (`GPU=1 node run.mjs render-farm`) checks the whole loop on an RTX 4070: two views at 640×360 in about 6 s. Without a GPU it only checks the dialog and the queue, because software rendering takes minutes per view. Code: `js/modules/render-farm.js`, and `/api/renders` plus `/api/worker/*` in `cloud/server.mjs`.
 
+## Supplier catalogues
+
+Tools ▸ Materials ▸ **Supplier catalogues…** imports three kinds of supplier list:
+
+- **Price lists.**
+- **Decor lists**, for example Egger or Kronospan.
+- **Hardware catalogues**, for example Blum or Hettich.
+
+Files can be CSV, TSV, Excel (XLSX, read with SheetJS loaded on demand) or a PROFIN catalogue file (JSON with `supplier`, `kind`, `version`, `url` and `items`).
+
+**Column mapping.** You match columns to fields once. The importer guesses the mapping from the header in English, German or Albanian (Artikelnummer, Bezeichnung, Preis, Dekor, Stärke …), and remembers it for later files with the same columns. Prices are read the way suppliers write them: `1.234,56`, `1,234.56`, `12,50`, `€ 7.90`.
+
+**Apply** puts a catalogue to use:
+
+- **Hardware and price lists** set the company price book's price for each PROFIN code. A supplier article reaches PROFIN through its own code or a "PROFIN code" column. The live price follows at once.
+- **Decor lists** add each decor as a project material, with its colour, thickness, wood grain and use, priced per m². The price book now has a price per decor that overrides its group.
+- **3D models.** A hardware row with a glTF URL attaches the model to its code. Hinges and drawer runners with that code are drawn with the supplier's model, including in the exploded view.
+
+**Check for updates** fetches a catalogue that has a URL, shows the price changes (was, now, %) with the new and removed items, and applies the new version when you take it. Code: `js/core/supplier-import.js` (pure, no browser needed) and `js/modules/suppliers.js`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

@@ -21,6 +21,7 @@ export const BOOK_DEFAULT = {
   edging: 1.2, // per metre
   hardware: { hinge: 4.5, runner: 22, lift: 85, handle: 7, leg: 1.2, led: 14, profile: 18, other: 2 }, // per piece (LED, channel: per m)
   codes: {}, // price per hardware code (js/data/hardware.js codes); overrides its category
+  decors: {}, // price per m² by material code (supplier decor lists, js/modules/suppliers.js); overrides its group
   labour: 25, // % of materials
   unitLabour: { base: 0, drawers: 0, sink: 0, wall: 0, tall: 0, corner: 0, other: 0 }, // fixed labour per unit, by type
   margin: 0, // % on materials + labour
@@ -37,6 +38,7 @@ export function fullBook(b = {}) {
     boards: { ...BOOK_DEFAULT.boards, ...(b.boards || {}) },
     hardware: { ...BOOK_DEFAULT.hardware, ...(b.hardware || {}) },
     codes: { ...(b.codes || {}) },
+    decors: { ...(b.decors || {}) },
     unitLabour: { ...BOOK_DEFAULT.unitLabour, ...(b.unitLabour || {}) },
   };
 }
@@ -65,6 +67,7 @@ export function setBookRate(b, key, value) {
   else if (HW_KEYS.includes(key)) b.hardware[key] = v;
   else if (key.startsWith('unit:')) b.unitLabour[key.slice(5)] = v;
   else if (key.startsWith('code:')) { if (value === '' || value == null) delete b.codes[key.slice(5)]; else b.codes[key.slice(5)] = v; }
+  else if (key.startsWith('decor:')) { b.decors ||= {}; if (value === '' || value == null) delete b.decors[key.slice(6)]; else b.decors[key.slice(6)] = v; }
   else b.boards[key] = v;
   return b;
 }
@@ -157,8 +160,9 @@ function priceQ(q, b) {
   const lines = [];
   for (const m of [...q.mats.values()].sort((x, y) => materialName(x.mat).localeCompare(materialName(y.mat)) || x.T - y.T)) {
     const group = board(m.mat)?.group || 'Other';
-    const rate = b.boards[group] ?? b.boards.Carcass;
-    lines.push({ item: `${materialName(m.mat)} ${m.T} mm`, qty: m.area, unit: 'm²', rate, rateKey: group, kind: 'board' });
+    const own = b.decors?.[m.mat];
+    const rate = own ?? b.boards[group] ?? b.boards.Carcass;
+    lines.push({ item: `${materialName(m.mat)} ${m.T} mm`, qty: m.area, unit: 'm²', rate, rateKey: own != null ? `decor:${m.mat}` : group, kind: own != null ? 'decor' : 'board' });
   }
   let edgeM = 0;
   for (const [type, v] of q.edges) if (type !== 'Polished') edgeM += v;

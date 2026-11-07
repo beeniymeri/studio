@@ -541,8 +541,8 @@ export function build(S) {
     }
     // runner rails on the carcass sides (visual placeholder, the runner itself is in the BOM)
     const rl = Math.min(nl, innerD - yb - 2), ry = bz0 + 4;
-    if (ia <= t + 25 && rl > 50) box(`DR${n}-RL`, 'Drawer runner', 'Runner', [ia, yb, ry], [ia + 12, yb + rl, ry + 18], 'M-STEEL', { tag: 'Hardware', noCut: true });
-    if (ib >= W - t - 25 && rl > 50) box(`DR${n}-RR`, 'Drawer runner', 'Runner', [ib - 12, yb, ry], [ib, yb + rl, ry + 18], 'M-STEEL', { tag: 'Hardware', noCut: true });
+    if (ia <= t + 25 && rl > 50) box(`DR${n}-RL`, 'Drawer runner', 'Runner', [ia, yb, ry], [ia + 12, yb + rl, ry + 18], 'M-STEEL', { tag: 'Hardware', noCut: true, hw: sys?.code || S.runner });
+    if (ib >= W - t - 25 && rl > 50) box(`DR${n}-RR`, 'Drawer runner', 'Runner', [ib - 12, yb, ry], [ib, yb + rl, ry + 18], 'M-STEEL', { tag: 'Hardware', noCut: true, hw: sys?.code || S.runner });
     return bh;
   }
 
