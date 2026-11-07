@@ -322,3 +322,45 @@ test('render farm: a job is priced, claimed by a worker, rendered, downloaded; c
   assert.ok(tl.data.some((e) => /Cloud render sent: 2 views, High/.test(e.text)) && tl.data.some((e) => e.text === 'Cloud render finished: 1 image'));
   await server.closeAll();
 });
+
+test('marketplace: publish, search, install, paid checkout (development), reviews, versions, withdraw', async () => {
+  const server = await createServer({ dataDir: ':memory:', devLinks: true, paymentsDev: true });
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const call = async (method, path, body, token) => { const r = await fetch(base + path, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); let d = null; try { d = await r.json(); } catch { /* no body */ } return { status: r.status, data: d }; };
+  const signIn = async (email) => { const a = await call('POST', '/api/auth/request', { email }); return (await call('POST', '/api/auth/verify', { token: a.data.devToken })).data; };
+  const pub = await signIn('studio@example.com'), buy = await signIn('maker@example.com');
+  const P = pub.companies[0].id, B = buy.companies[0].id;
+  assert.equal((await call('POST', '/api/market', { company: P, kind: 'unit', title: 'Corner carousel', licence: 'nope', data: {} }, pub.session)).status, 400);
+  const free = await call('POST', '/api/market', { company: P, kind: 'unit', title: 'Corner carousel 900', description: 'A blind corner with a carousel', tags: 'corner, carousel', licence: 'free', data: { defs: [{ id: 'D1' }] } }, pub.session);
+  const paid = await call('POST', '/api/market', { company: P, kind: 'kitchen', title: 'Scandi L kitchen', licence: 'paid', price: 19, data: { project: { instances: [] } } }, pub.session);
+  assert.equal(paid.status, 200);
+  // search (no account needed)
+  assert.deepEqual((await call('GET', '/api/market?q=carousel')).data.map((x) => x.title), ['Corner carousel 900']);
+  assert.equal((await call('GET', '/api/market?kind=kitchen')).data[0].price, 19);
+  // install: free at once; paid after checkout
+  const inst = await call('POST', `/api/market/${free.data.id}/install`, { company: B }, buy.session);
+  assert.deepEqual(inst.data.data, { defs: [{ id: 'D1' }] });
+  assert.equal((await call('POST', `/api/market/${paid.data.id}/install`, { company: B }, buy.session)).status, 402);
+  assert.equal((await call('POST', `/api/market/${paid.data.id}/checkout`, { company: B }, buy.session)).data.dev, true);
+  assert.equal((await call('POST', `/api/market/${paid.data.id}/install`, { company: B }, buy.session)).status, 200);
+  // reviews: installers only, not the publisher
+  assert.equal((await call('POST', `/api/market/${free.data.id}/reviews`, { stars: 5 }, pub.session)).status, 403);
+  const rv = await call('POST', `/api/market/${free.data.id}/reviews`, { stars: 4, text: 'Fits our blind corners' }, buy.session);
+  assert.equal(rv.data.rating, 4);
+  await call('POST', `/api/market/${free.data.id}/reviews`, { stars: 5, text: 'Even better in v2' }, buy.session); // a second review replaces the first
+  const det = await call('GET', `/api/market/${free.data.id}`);
+  assert.equal(det.data.rating, 5); assert.equal(det.data.reviews, 1); assert.equal(det.data.reviewList[0].text, 'Even better in v2');
+  // a new version: the buyer sees the update, installs it
+  assert.equal((await call('PUT', `/api/market/${free.data.id}`, { data: { defs: [{ id: 'D2' }] }, notes: 'Soft-close shelves' }, pub.session)).data.version, 2);
+  let mine = (await call('GET', `/api/market-owned?company=${B}`, null, buy.session)).data;
+  assert.equal(mine.find((x) => x.id === free.data.id).update, true);
+  assert.deepEqual((await call('POST', `/api/market/${free.data.id}/install`, { company: B }, buy.session)).data.data, { defs: [{ id: 'D2' }] });
+  mine = (await call('GET', `/api/market-owned?company=${B}`, null, buy.session)).data;
+  assert.equal(mine.find((x) => x.id === free.data.id).update, false);
+  // withdrawn: gone from the market, kept by those who have it
+  await call('DELETE', `/api/market/${free.data.id}`, null, pub.session);
+  assert.equal((await call('GET', '/api/market?q=carousel')).data.length, 0);
+  assert.equal((await call('POST', `/api/market/${free.data.id}/install`, { company: B }, buy.session)).status, 200);
+  await server.closeAll();
+});

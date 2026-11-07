@@ -45,6 +45,11 @@
 //        (designer); GET /api/renders?company= · GET /api/renders/:id · GET …/:id/files/:name · DELETE (cancel)
 //   Workers (Authorization: Bearer WORKER_TOKEN): POST /api/worker/claim → { job } · POST /api/worker/jobs/:id/progress
 //        {progress, note} → { cancel } · PUT …/files/:name (PNG bytes) · POST …/done {error?}. Prices: renderPrice().
+//   Marketplace: GET /api/market?q=&kind=&sort= (public) · GET /api/market/:id (+ reviews) · POST /api/market {company,
+//        kind, title, description, tags, licence, price, data, thumb} (designer) · PUT /api/market/:id {data, notes}
+//        (new version) · DELETE (withdraw) · POST /api/market/:id/install {company} → { data, version } (free or bought)
+//        · POST …/checkout {company} → Stripe Checkout or, with PAYMENTS_DEV, owned at once · POST …/reviews {stars,
+//        text} (companies that installed it) · GET /api/market-owned?company= (installed items, newer versions)
 //   WebSocket /api/live: live editing (roadmap item 20). The first message is { type: 'hello', session, project };
 //        then 'op' { ref, name, patch } (designers) is numbered and relayed to the others in the project's room
 //        ('ack' { ref, serial } back), 'presence' { at, sel } is relayed as is, and 'join' / 'leave' / 'comment' come
@@ -274,6 +279,13 @@ export async function createServer(opts = {}) {
   async function renderJob(id) { const j = await q.get('SELECT * FROM render_jobs WHERE id = ?', id); if (!j) throw fail(404, 'Not found'); return j; }
   const jobOut = (j) => ({ id: j.id, name: j.name, project: j.project_id, status: j.status, progress: Number(j.progress), note: j.note, files: JSON.parse(j.files || '[]'), price: Number(j.price), scenes: JSON.parse(j.scenes).length, settings: JSON.parse(j.settings), error: j.error, created_at: Number(j.created_at), started_at: j.started_at && Number(j.started_at), finished_at: j.finished_at && Number(j.finished_at) });
 
+  // ---------------------------------------------------------------- marketplace (roadmap item 22)
+  const MARKET_KINDS = ['unit', 'style', 'kitchen'];
+  const LICENCES = { free: 'Free to use', attribution: 'Free with attribution', commercial: 'Commercial use, one company', paid: 'Paid: one company' };
+  async function marketItem(mid) { const m = await q.get('SELECT * FROM market_items WHERE id = ?', mid); if (!m) throw fail(404, 'Not found'); return m; }
+  const marketOut = (m, extra = {}) => ({ id: m.id, kind: m.kind, title: m.title, description: m.description, tags: m.tags ? m.tags.split(',').filter(Boolean) : [], licence: m.licence, licenceText: LICENCES[m.licence], price: Number(m.price), currency: m.currency, version: Number(m.version), notes: m.notes, publisher: m.publisher, installs: Number(m.installs), rating: m.rating_n ? Math.round((m.rating_sum / m.rating_n) * 10) / 10 : null, reviews: Number(m.rating_n), thumb: !!m.thumb, updated_at: Number(m.updated_at), withdrawn: !!m.withdrawn, ...extra });
+  const owned = (mid, company) => q.get('SELECT * FROM market_owned WHERE item_id = ? AND company_id = ?', mid, company);
+
   async function project(pid) {
     const p = await q.get('SELECT * FROM projects WHERE id = ? AND deleted = 0', pid);
     if (!p) throw fail(404, 'Not found');
@@ -397,6 +409,106 @@ export async function createServer(opts = {}) {
       const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    // ---- marketplace
+    ['GET', /^\/api\/market$/, async (req, m, url) => {
+      const qs = String(url.searchParams.get('q') || '').toLowerCase().trim(), kind = url.searchParams.get('kind'), sort = url.searchParams.get('sort') || 'popular';
+      let list = await q.all('SELECT * FROM market_items WHERE withdrawn = 0');
+      if (kind && MARKET_KINDS.includes(kind)) list = list.filter((x) => x.kind === kind);
+      if (qs) list = list.filter((x) => qs.split(/\s+/).every((w) => `${x.title} ${x.description} ${x.tags} ${x.publisher}`.toLowerCase().includes(w)));
+      const score = { popular: (x) => -(Number(x.installs) + Number(x.rating_sum)), rating: (x) => -(x.rating_n ? x.rating_sum / x.rating_n : 0), new: (x) => -Number(x.updated_at), price: (x) => Number(x.price) }[sort] || ((x) => 0);
+      return list.sort((a, b) => score(a) - score(b)).slice(0, 100).map((x) => marketOut(x));
+    }],
+    ['GET', /^\/api\/market\/([^/]+)$/, async (req, [, mid]) => {
+      const it = await marketItem(mid);
+      return marketOut(it, { reviewList: await q.all('SELECT name, stars, text, at FROM market_reviews WHERE item_id = ? ORDER BY at DESC LIMIT 50', mid) });
+    }],
+    ['GET', /^\/api\/market\/([^/]+)\/thumb$/, async (req, [, mid]) => {
+      const it = await marketItem(mid), buf = it.thumb && (await files.get(it.company_id, `market-${mid}-thumb.jpg`));
+      if (!buf) throw fail(404, 'Not found');
+      return Object.assign(buf, { mime: 'image/jpeg' });
+    }],
+    ['POST', /^\/api\/market$/, async (req) => {
+      const u = await userOf(req), b = await json(req);
+      await need(u, b.company, 'designer');
+      if (!MARKET_KINDS.includes(b.kind)) throw fail(400, `kind: one of ${MARKET_KINDS.join(', ')}`);
+      if (!LICENCES[b.licence]) throw fail(400, `licence: one of ${Object.keys(LICENCES).join(', ')}`);
+      if (String(b.title || '').trim().length < 3) throw fail(400, 'A title of at least 3 letters');
+      if (!b.data) throw fail(400, 'Nothing to publish');
+      const price = b.licence === 'paid' ? Math.round(Number(b.price) * 100) / 100 : 0;
+      if (b.licence === 'paid' && !(price >= 0.5)) throw fail(400, 'A paid item needs a price of at least 0.50');
+      const c = await q.get('SELECT name FROM companies WHERE id = ?', b.company), mid = id_('M');
+      await files.put(b.company, `market-${mid}-v1.json`, Buffer.from(JSON.stringify(b.data)));
+      const thumb = /^data:image\/(jpeg|png);base64,/.test(b.thumb || '') ? Buffer.from(b.thumb.split(',')[1], 'base64') : null;
+      if (thumb) await files.put(b.company, `market-${mid}-thumb.jpg`, thumb);
+      await q.run('INSERT INTO market_items (id, company_id, publisher, kind, title, description, tags, licence, price, currency, version, notes, thumb, installs, rating_sum, rating_n, created_at, updated_at, withdrawn) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0, 0, 0, ?, ?, 0)',
+        mid, b.company, c?.name || u.email, b.kind, String(b.title).trim().slice(0, 120), String(b.description || '').slice(0, 2000), (Array.isArray(b.tags) ? b.tags : String(b.tags || '').split(',')).map((x) => String(x).trim().toLowerCase()).filter(Boolean).slice(0, 12).join(','), b.licence, price, String(b.currency || 'eur').toLowerCase().slice(0, 3), 'First version', thumb ? 'thumb' : null, now(), now());
+      return { id: mid };
+    }],
+    ['PUT', /^\/api\/market\/([^/]+)$/, async (req, [, mid]) => {
+      const u = await userOf(req), it = await marketItem(mid), { data, notes = '' } = await json(req);
+      await need(u, it.company_id, 'designer');
+      if (!data) throw fail(400, 'Nothing to publish');
+      const v = Number(it.version) + 1;
+      await files.put(it.company_id, `market-${mid}-v${v}.json`, Buffer.from(JSON.stringify(data)));
+      await q.run('UPDATE market_items SET version = ?, notes = ?, updated_at = ? WHERE id = ?', v, String(notes).slice(0, 500), now(), mid);
+      return { version: v };
+    }],
+    ['DELETE', /^\/api\/market\/([^/]+)$/, async (req, [, mid]) => {
+      const u = await userOf(req), it = await marketItem(mid);
+      await need(u, it.company_id, 'designer');
+      await q.run('UPDATE market_items SET withdrawn = 1 WHERE id = ?', mid); // companies that installed it keep it
+      return { ok: true };
+    }],
+    ['POST', /^\/api\/market\/([^/]+)\/install$/, async (req, [, mid]) => {
+      const u = await userOf(req), it = await marketItem(mid), { company } = await json(req);
+      await need(u, company, 'designer');
+      const own = await owned(mid, company), mine = it.company_id === company;
+      if (it.withdrawn && !own && !mine) throw fail(404, 'This item was withdrawn');
+      if (it.licence === 'paid' && !own?.paid && !mine) throw fail(402, `Buy it first (${Number(it.price).toFixed(2)} ${it.currency.toUpperCase()})`);
+      const data = JSON.parse((await files.get(it.company_id, `market-${mid}-v${it.version}.json`))?.toString('utf8') || 'null');
+      if (own) await q.run('UPDATE market_owned SET version = ?, at = ? WHERE item_id = ? AND company_id = ?', it.version, now(), mid, company);
+      else { await q.run('INSERT INTO market_owned (item_id, company_id, version, paid, at) VALUES (?, ?, ?, NULL, ?)', mid, company, it.version, now()); await q.run('UPDATE market_items SET installs = installs + 1 WHERE id = ?', mid); }
+      return { data, version: Number(it.version), kind: it.kind, title: it.title, licence: it.licence };
+    }],
+    ['POST', /^\/api\/market\/([^/]+)\/checkout$/, async (req, [, mid]) => {
+      const u = await userOf(req), it = await marketItem(mid), { company, back = '' } = await json(req);
+      await need(u, company, 'designer');
+      if (it.licence !== 'paid') throw fail(400, 'This item is free');
+      const own = await owned(mid, company);
+      if (own?.paid) return { owned: true };
+      const mode = payMode();
+      if (mode === 'none') throw fail(501, 'Online payment is not set up on this server');
+      if (mode === 'dev') {
+        const paid = JSON.stringify({ amount: Number(it.price), currency: it.currency, dev: true, at: now(), by: u.email });
+        if (own) await q.run('UPDATE market_owned SET paid = ? WHERE item_id = ? AND company_id = ?', paid, mid, company);
+        else await q.run('INSERT INTO market_owned (item_id, company_id, version, paid, at) VALUES (?, ?, 0, ?, ?)', mid, company, paid, now());
+        return { owned: true, dev: true };
+      }
+      const form = new URLSearchParams({ mode: 'payment', client_reference_id: `market:${mid}:${company}`, 'metadata[market]': mid, 'metadata[company]': company, success_url: `${back || 'https://example.com/'}#market-paid=${mid}`, cancel_url: back || 'https://example.com/',
+        'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': it.currency, 'line_items[0][price_data][unit_amount]': String(Math.round(Number(it.price) * 100)), 'line_items[0][price_data][product_data][name]': `${it.title} (${LICENCES.paid})` });
+      const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
+      const ses = await r.json();
+      if (!r.ok) throw fail(502, `Payment provider: ${ses.error?.message || r.status}`);
+      return { url: ses.url };
+    }],
+    ['POST', /^\/api\/market\/([^/]+)\/reviews$/, async (req, [, mid]) => {
+      const u = await userOf(req), it = await marketItem(mid), { stars, text = '' } = await json(req);
+      const cs = (await companies(u)).map((c) => c.id);
+      if (!(await q.get(`SELECT item_id FROM market_owned WHERE item_id = ? AND version > 0 AND company_id IN (${cs.map(() => '?').join(',') || "''"})`, mid, ...cs))) throw fail(403, 'Install it before you review it');
+      if (cs.includes(it.company_id)) throw fail(403, 'Publishers do not review their own items');
+      const n = Math.round(Number(stars));
+      if (!(n >= 1 && n <= 5)) throw fail(400, 'Stars: 1 to 5');
+      const old = await q.get('SELECT stars FROM market_reviews WHERE item_id = ? AND user_id = ?', mid, u.id);
+      if (old) { await q.run('UPDATE market_reviews SET stars = ?, text = ?, at = ? WHERE item_id = ? AND user_id = ?', n, String(text).slice(0, 1000), now(), mid, u.id); await q.run('UPDATE market_items SET rating_sum = rating_sum + ? WHERE id = ?', n - old.stars, mid); }
+      else { await q.run('INSERT INTO market_reviews (item_id, user_id, name, stars, text, at) VALUES (?, ?, ?, ?, ?, ?)', mid, u.id, u.name || u.email.split('@')[0], n, String(text).slice(0, 1000), now()); await q.run('UPDATE market_items SET rating_sum = rating_sum + ?, rating_n = rating_n + 1 WHERE id = ?', n, mid); }
+      return marketOut(await marketItem(mid));
+    }],
+    ['GET', /^\/api\/market-owned$/, async (req, m, url) => {
+      const u = await userOf(req), company = url.searchParams.get('company');
+      await need(u, company, 'viewer');
+      const rows = await q.all('SELECT o.version AS installed, o.paid, i.* FROM market_owned o JOIN market_items i ON i.id = o.item_id WHERE o.company_id = ? ORDER BY o.at DESC', company);
+      return rows.map((x) => marketOut(x, { installed: Number(x.installed), owned: true, paid: !!x.paid, update: Number(x.installed) > 0 && Number(x.version) > Number(x.installed) }));
     }],
     // ---- cloud render farm: jobs from the studio, GPU workers claim them
     ['POST', /^\/api\/renders$/, async (req) => {
@@ -691,7 +803,17 @@ export async function createServer(opts = {}) {
       if (!parts.v1 || parts.v1.length !== want.length || !crypto.timingSafeEqual(Buffer.from(parts.v1), Buffer.from(want)) || Math.abs(now() / 1000 - Number(parts.t)) > 300) throw fail(400, 'Bad signature');
       const ev = JSON.parse(raw);
       if (ev.type === 'checkout.session.completed') {
-        const token = ev.data?.object?.client_reference_id, p = token && (await q.get('SELECT * FROM portals WHERE token = ?', token));
+        const ref = String(ev.data?.object?.client_reference_id || '');
+        if (ref.startsWith('market:')) { // a marketplace purchase
+          const [, mid, company] = ref.split(':'), it = await q.get('SELECT * FROM market_items WHERE id = ?', mid);
+          if (it && company) {
+            const paid = JSON.stringify({ amount: Number(it.price), currency: it.currency, session: ev.data.object.id, at: now() });
+            if (await owned(mid, company)) await q.run('UPDATE market_owned SET paid = ? WHERE item_id = ? AND company_id = ?', paid, mid, company);
+            else await q.run('INSERT INTO market_owned (item_id, company_id, version, paid, at) VALUES (?, ?, 0, ?, ?)', mid, company, paid, now());
+          }
+          return { received: true };
+        }
+        const token = ref, p = token && (await q.get('SELECT * FROM portals WHERE token = ?', token));
         if (p) {
           const pay = { ...(p.payment ? JSON.parse(p.payment) : {}), status: 'paid', paidAt: now(), session: ev.data.object.id };
           await q.run('UPDATE portals SET payment = ? WHERE token = ?', JSON.stringify(pay), token);

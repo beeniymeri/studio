@@ -73,6 +73,7 @@ const MODULES = [
   './render-farm.js',
   './suppliers.js',
   './survey.js',
+  './marketplace.js',
 ];
 
 const failed = [], status = [];

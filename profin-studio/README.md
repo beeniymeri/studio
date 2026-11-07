@@ -335,6 +335,30 @@ Tools ▸ Room ▸ **Site survey…** opens a full-screen sketch for a tablet on
 
 The survey stays with the project for the installer, and reopening it shows the photos and marks. The photos go into the project's asset store, so they are saved with the project but kept out of the undo history. Code: `js/modules/survey.js`.
 
+## Marketplace
+
+Tools ▸ Project ▸ **Marketplace…** has three tabs.
+
+**Browse.** Search units, styles and whole kitchens that other companies published. Each shows its picture, publisher, licence, price, rating and number of installs.
+
+- Free items install at once.
+- Paid ones are bought first, through Stripe Checkout on the cloud server; with `PAYMENTS_DEV=1` they are marked owned and no money moves.
+- What an install does depends on the kind: a unit goes to My library (Add tab), a style joins the style list, and a kitchen opens as the project.
+
+**My items.** Everything this company installed, with:
+
+- a flag when a newer version is out, and a one-click update;
+- "Apply to this project" for styles;
+- reviews (1–5 stars, by companies that installed the item, not by its publisher).
+
+**Publish.** Publish any of these with a title, tags, description, a licence (free, attribution, commercial, paid) and a price:
+
+- the selected unit, with its custom materials;
+- this project's style: fronts, carcass, worktop, handle, handleless finish, walls and floor;
+- the whole kitchen.
+
+The picture is the current 3D view. You can publish new versions with notes or withdraw an item; companies that have it keep it. Code: `js/modules/marketplace.js`, `/api/market*` in `cloud/server.mjs`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

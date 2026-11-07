@@ -188,3 +188,44 @@ CREATE TABLE IF NOT EXISTS render_jobs (
   beat_at BIGINT,
   finished_at BIGINT
 );
+
+-- templates and marketplace (roadmap item 22): items a company publishes (a unit, a style, a whole kitchen) with a
+-- licence and a price; every version kept (data in the file store); installs, purchases and reviews
+CREATE TABLE IF NOT EXISTS market_items (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  publisher TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '',
+  licence TEXT NOT NULL,
+  price REAL NOT NULL DEFAULT 0,
+  currency TEXT NOT NULL DEFAULT 'eur',
+  version INTEGER NOT NULL DEFAULT 1,
+  notes TEXT NOT NULL DEFAULT '',
+  thumb TEXT,
+  installs INTEGER NOT NULL DEFAULT 0,
+  rating_sum INTEGER NOT NULL DEFAULT 0,
+  rating_n INTEGER NOT NULL DEFAULT 0,
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL,
+  withdrawn INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS market_owned (
+  item_id TEXT NOT NULL,
+  company_id TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  paid TEXT,
+  at BIGINT NOT NULL,
+  PRIMARY KEY (item_id, company_id)
+);
+CREATE TABLE IF NOT EXISTS market_reviews (
+  item_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  stars INTEGER NOT NULL,
+  text TEXT NOT NULL DEFAULT '',
+  at BIGINT NOT NULL,
+  PRIMARY KEY (item_id, user_id)
+);
