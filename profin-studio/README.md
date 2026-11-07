@@ -87,6 +87,14 @@ Navigation and selection: left drag orbits, right drag pans, the wheel zooms to 
 
 Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · `F` zoom to selection · `V` walk · arrows nudge · `1–6` views · `Shift Z` zoom to fit · `Shift P` plan beside 3D · `[` / `]` library and inspector panels · `Ctrl K` search · `?` shortcut sheet · `Esc` cancel.
 
+## Rules (constraint-aware units)
+
+Every change runs the rules in `REGISTRY.constraints` inside the same op, so a correction is part of the same undo step, and the status bar says what was kept and why (`model.op` → `applyConstraints`; code in `js/core/constraints.js`).
+
+- **Worktops follow their units**: a worktop made by the wizard or with `W` remembers the units under it (`spec.over`); when one of them moves or changes (width, depth, plinth, height) the worktop is fitted again: length, position and height. Extra length past the units (end fillers, overhangs) and a depth set by hand (`spec.extend`, `spec.dFixed`) are kept. Changing the plinth on a run moves its worktop.
+- **Wall-unit band**: the wizard sets `room.wallBand` (bottom 1450 mm, top = bottom + the wall-unit height). A wall unit moved or resized outside it is put back inside. A unit can be freed from the band (Inspector ▸ Rules), the band values and switch are in Scene ▸ Rules, and dragging the blue band line in an elevation moves the band with the units.
+- **Tall units and the wall units' top line**: a tall unit whose top misses the top of the wall units on its wall gets a warning in the inspector (not a silent change) with **Match the wall units**.
+
 ## Live pricing
 
 The project's price is always on screen: the status pill shows the total incl. VAT (🔒 when locked) and opens the Quote report; the inspector's **Price** section shows the selected item's price excl. and incl. VAT, with a **Breakdown** popover (boards, edging, hardware, labour, margin, VAT). A change shows within a frame or two (a front material change in ~40 ms on a laptop).

@@ -256,6 +256,8 @@ const RULES = [
   [/^Width (\d+) mm( · (\d+) neighbours? moved along)?$/, (m, w, x, n) => `Gjerësia ${w} mm${x ? ` · ${n} fqinjë u lëvizën bashkë` : ''}`], [/^Wall (\d+) mm$/, 'Muri $1 mm'], [/^(\d+) units? moved with the wall$/, '$1 elemente u lëvizën me murin'],
   [/^Move (-?\d+), (-?\d+) mm$/, 'Lëviz $1, $2 mm'],
   [/^excl\. VAT · (.+) incl\.$/, 'pa TVSH · $1 me TVSH'], [/^Same rates as the Quote report(.*)\.$/, (m, x) => `Të njëjtat çmime si te Oferta${x ? ' (të bllokuara nga oferta e dërguar)' : ''}.`],
+  [/^Wall unit kept in the band: (bottom|top) at (\d+) mm \(Scene ▸ Rules\)$/, (m, e, v) => `Elementi i murit u mbajt në brez: ${e === 'bottom' ? 'fundi' : 'maja'} në ${v} mm (Skena ▸ Rregullat)`],
+  [/^Free of the wall-unit band(.*)$/, 'I lirë nga brezi i elementeve të murit$1'],
   // inference cues
   [/^(Endpoint|Midpoint|On face|On red axis|On green axis|On blue axis|On edge extension)( \(in line\))?( · locked)?$/, (m, k, l, b) => `${{ Endpoint: 'Pikë fundore', Midpoint: 'Mesore', 'On face': 'Mbi faqe', 'On red axis': 'Në boshtin e kuq', 'On green axis': 'Në boshtin e gjelbër', 'On blue axis': 'Në boshtin blu', 'On edge extension': 'Në vazhdim të skajit' }[k]}${l ? ' (në vijë)' : ''}${b ? ' · e bllokuar' : ''}`],
   // precision input (move / rotate / push-pull, then type a value)

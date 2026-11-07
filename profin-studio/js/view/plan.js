@@ -383,7 +383,10 @@ export class PlanView {
     const M = this.model;
     if (D.band === 'wall') {
       if (!D.dz) return;
-      M.op('Lift wall units', () => { for (const id of D.ids) M.updateInstance(id, (i) => { i.pos = [i.pos[0], i.pos[1], Math.round((D.from.get(id)[2] + D.dz) * 10) / 10]; }); });
+      M.op('Lift wall units', () => {
+        if (M.room.wallBand) M.updateRoom((r) => { r.wallBand = { ...r.wallBand, bottom: r.wallBand.bottom + D.dz, top: r.wallBand.top + D.dz }; }); // the band moves with them
+        for (const id of D.ids) M.updateInstance(id, (i) => { i.pos = [i.pos[0], i.pos[1], Math.round((D.from.get(id)[2] + D.dz) * 10) / 10]; });
+      });
       this.app.toast(`${D.ids.length} wall unit${D.ids.length > 1 ? 's' : ''} ${D.dz > 0 ? 'raised' : 'lowered'} ${Math.abs(D.dz)} mm`);
     } else {
       if (D.splash === D.splash0) return;

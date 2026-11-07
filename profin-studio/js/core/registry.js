@@ -30,6 +30,8 @@ export const REGISTRY = {
   projectTitle: null,
   /** After a placement is committed (its own op): (instanceId, { wall }) => void; may amend that op. */
   afterPlace: [],
+  /** Rules run after every op, inside it: (model, { defs, insts, room, all }) => note | note[] | void (js/core/constraints.js). */
+  constraints: [],
 };
 
 export const register = {

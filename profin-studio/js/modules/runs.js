@@ -299,7 +299,7 @@ export function editRun(app, id, key, value) {
     }
     if (key === 'handle') for (const id2 of defs) M.updateDefinition(id2, (d) => { d.spec.handle = { ...(d.spec.handle || {}), code: value }; });
     if (key === 'front') for (const id2 of defs) M.updateDefinition(id2, (d) => { d.spec.mat = { ...d.spec.mat, front: value }; });
-    if (key === 'wtd') for (const wt of worktopsOver(app, run)) M.updateDefinition(wt.defId, (d) => { d.spec.d = Math.max(300, Number(value) || d.spec.d); });
+    if (key === 'wtd') for (const wt of worktopsOver(app, run)) M.updateDefinition(wt.defId, (d) => { d.spec.d = Math.max(300, Number(value) || d.spec.d); d.spec.dFixed = true; }); // kept when the worktop is fitted again
   });
   app.toast(`${label.replace('Run: ', '')} set for ${cabs.length} units.`);
 }

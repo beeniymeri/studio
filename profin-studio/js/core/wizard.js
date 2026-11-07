@@ -157,7 +157,7 @@ export function generateKitchen(o) {
     }
     placeRun('back', s, s1 - rightCorner, altBase(s1 - rightCorner - s, 0), 0, run);
     if (has('right')) put('back', s1 - CORNER, cab('CB1000-R'), 0, run);
-    worktops.push(worktopFor(run.map((r) => ({ pos: r.pos, rot: r.rot, spec: r.def.spec })), { mat: wtMat }));
+    worktops.push({ ...worktopFor(run.map((r) => ({ pos: r.pos, rot: r.rot, spec: r.def.spec })), { mat: wtMat }), over: run.filter((r) => r.side) });
 
     // window above the sink, sink + tap accessories
     const winW = 1000;
@@ -206,7 +206,7 @@ export function generateKitchen(o) {
     }
     placeRun(side, s, end, altBase(end - s, 0), 0, run);
     if (side === 'right' && has('left') && o.talls) { let ts = end; for (const code of ['TOM600', 'TF600']) { put('right', ts, cab(code), 0, null); ts += 600; } }
-    if (run.length) worktops.push(worktopFor(run.map((r) => ({ pos: r.pos, rot: r.rot, spec: r.def.spec })), { mat: wtMat }));
+    if (run.length) worktops.push({ ...worktopFor(run.map((r) => ({ pos: r.pos, rot: r.rot, spec: r.def.spec })), { mat: wtMat }), over: run.filter((r) => r.side) });
     if (o.wallUnits && side !== 'front') {
       // wall units start after the back wall units' depth and skip the hood zone
       const hob = run.find((r) => r.def.code === 'HB800-3');
@@ -258,6 +258,7 @@ export function generateKitchen(o) {
   for (const wt of worktops) wt.spec.edge ||= 'pencil';
   if (o.sockets !== false) items.push(...sockets(runs, frames, room, top, has));
   if (o.skirting !== false) room.skirting = { on: true, profile: 'flat', h: 80, t: 16, mat: 'F-WHITE', doorGaps: true, skip: skirtSkips(walls, items) };
+  if (o.wallUnits) room.wallBand = { bottom: wallZ, top: wallZ + wallH }; // wall units stay in this band (js/core/constraints.js)
   return { room, items, worktops };
 }
 

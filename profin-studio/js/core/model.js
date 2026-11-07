@@ -5,6 +5,7 @@
 // Every change runs inside model.op(name, fn), which snapshots for undo/redo.
 
 import { defaultRoom } from './room.js';
+import { REGISTRY } from './registry.js';
 
 export const TAGS = ['Cabinets', 'Fronts', 'Hardware', 'Worktop', 'Appliances', 'Accessories', 'Lights', 'Room'];
 
@@ -29,7 +30,33 @@ export class Model {
   }
 
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
-  emit(type, data = {}) { for (const fn of this.listeners) fn(type, data); }
+  emit(type, data = {}) {
+    const ch = this._changes; // inside an op: what changed, for the constraints (js/core/constraints.js)
+    if (ch) {
+      if (type === 'definition') ch.defs.add(data.id);
+      else if (type === 'instance') ch.insts.add(data.id);
+      else if (type === 'room') ch.room = true;
+      else if (type === 'reset') ch.all = true;
+    }
+    for (const fn of this.listeners) fn(type, data);
+  }
+  /**
+   * Run the constraints (REGISTRY.constraints: (model, changes) => note | note[] | void) on what this op changed, until
+   * nothing more changes (at most 3 passes). They correct inside the same op, so a correction is part of the same undo
+   * step. Notes (why something was corrected) come with the 'op' event.
+   */
+  applyConstraints() {
+    const notes = [];
+    for (let pass = 0; pass < 3; pass++) {
+      const ch = this._changes;
+      if (!ch.all && !ch.room && !ch.defs.size && !ch.insts.size) break;
+      this._changes = { defs: new Set(), insts: new Set(), room: false, all: false };
+      for (const c of REGISTRY.constraints || []) {
+        try { const n = c(this, ch); if (n) notes.push(...[].concat(n)); } catch (e) { console.error('Constraint failed:', e); }
+      }
+    }
+    return [...new Set(notes)];
+  }
 
   // ---------- undo ----------
   snapshot() {
@@ -51,15 +78,21 @@ export class Model {
   op(name, fn, opts = {}) {
     const before = this.snapshot();
     const amend = opts.amend && this.undoStack[this.undoStack.length - 1] === opts.amend ? opts.amend : null;
-    let result;
-    try { result = fn(); } catch (e) { this.restore(before); throw e; }
+    let result, notes = [];
+    const outer = !this._changes;
+    if (outer) this._changes = { defs: new Set(), insts: new Set(), room: false, all: false };
+    try {
+      result = fn();
+      if (outer && !opts.noConstraints) notes = this.applyConstraints();
+    } catch (e) { if (outer) this._changes = null; this.restore(before); throw e; }
+    if (outer) this._changes = null;
     if (amend) amend.name = name;
     else {
       this.undoStack.push({ name, snap: before });
       if (this.undoStack.length > 150) this.undoStack.shift();
     }
     this.redoStack = [];
-    this.emit('op', { name });
+    this.emit('op', { name, notes });
     return result;
   }
   /** The newest undo entry (or null): pass it as `amend` to op() to refine that step. */

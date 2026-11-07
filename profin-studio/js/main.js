@@ -20,6 +20,7 @@ import { setInferenceEnabled } from './view/inference.js';
 import { PlanView } from './view/plan.js';
 import { loadBook, bookFor, ratesFromBook } from './core/pricing.js';
 import { installPricing } from './ui/pricing.js';
+import { installRules, calibrateWorktop } from './core/constraints.js';
 
 const $ = (s) => document.querySelector(s);
 const DEG = Math.PI / 180;
@@ -49,6 +50,7 @@ class App {
     this.bindVCB();
     this.bindRender();
     installPricing(this); // live price in the status bar and inspector, price book, price lock (before the shell builds the Tools menu)
+    installRules(this); // constraint switches and per-unit rules in the inspector; notes in the status bar
     installShell(this);
     installHistory(this);
     this.plan = new PlanView(this); // editable plan beside the 3D view (View ▸ Plan beside 3D, Shift P)
@@ -273,6 +275,7 @@ class App {
     if (new Set(cabs.map((i) => Math.round(i.rot))).size > 1 && REGISTRY.commands['worktop-lu']) return REGISTRY.commands['worktop-lu'](this); // L/U runs
     const existing = [...this.model.definitions.values()].find((d) => d.kind === 'worktop');
     const wt = worktopFor(cabs.map((i) => ({ pos: i.pos, rot: i.rot, spec: this.model.definitions.get(i.defId).spec })), { mat: existing?.spec.mat || 'W-QUARTZ' });
+    wt.spec.over = cabs.map((i) => i.id); // it follows these units (js/core/constraints.js)
     const id = this.model.op('Worktop', () => {
       const def = this.model.addDefinition({ kind: 'worktop', code: 'WT', name: this.model.uniqueName('Worktop'), label: 'Worktop', spec: wt.spec });
       return this.model.addInstance(def.id, wt.pos, wt.rot).id;
@@ -339,16 +342,20 @@ class App {
       M.definitions.clear(); M.instances.clear(); M.selection.clear();
       M.annotations = []; // dimensions, labels and section planes belonged to the old units
       M.room = { ...M.room, ...r.room };
+      const idOf = new Map(); // wizard record → instance id (worktops remember the units under them)
       for (const it of r.items) {
         const def = this.defFor(it.def);
         if (!M.definitions.has(def.id)) M.definitions.set(def.id, def);
         const id = uid('I');
+        idOf.set(it, id);
         M.instances.set(id, { id, defId: def.id, name: '', pos: it.pos.map((v) => Math.round(v * 10) / 10), rot: it.rot, hidden: false, locked: false, open: false });
       }
       for (const w of r.worktops) {
+        if (w.over) w.spec.over = w.over.map((rec) => idOf.get(rec)).filter(Boolean); // js/core/constraints.js: the worktop follows them
         const def = M.addDefinition({ kind: 'worktop', code: 'WT', name: M.uniqueName('Worktop'), label: 'Worktop', spec: w.spec });
         const id = uid('I');
         M.instances.set(id, { id, defId: def.id, name: '', pos: w.pos, rot: w.rot, hidden: false, locked: false, open: false });
+        calibrateWorktop(M, M.instances.get(id)); // its extra length past the units (fillers, ends) is kept when it is fitted again
       }
       M.emit('reset');
     });

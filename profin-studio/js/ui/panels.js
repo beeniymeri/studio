@@ -327,6 +327,7 @@ export class UI {
       <button class="btn gold" data-act="render">${ic('i-render')}Render</button>
     </div>
     ${this.sec('room', 'Room', this.roomFields())}
+    ${REGISTRY.inspector.filter((x) => x.kinds?.includes('scene') && x.applies(null, null)).map((x) => this.sec(x.id, x.title, x.html(null, { num, chk, opt, esc, mats, model: this.model }))).join('')}
     ${this.sec('keys', 'Shortcuts', `<div class="shortcuts">
       <kbd>Space</kbd>Select <kbd>M</kbd>Move <kbd>Q</kbd>Rotate <kbd>B</kbd>Paint <kbd>L</kbd>Walls <kbd>T</kbd>Measure<br>
       <kbd>R</kbd>Rotate while placing · Render <kbd>Alt</kbd>+click place many<br>
