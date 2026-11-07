@@ -132,6 +132,26 @@
       }
     });
 
+    // ---------------------------------------------------------------- AR: the kitchen at true scale in the room
+    // iPhone / iPad: AR Quick Look (USDZ, <a rel="ar"> with an <img>); Android: Scene Viewer (the GLB). Both fixed
+    // at 1:1 (no pinch-resizing). Elsewhere the button says to open the link on a phone. The 1 m cube checks the scale.
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const pixel = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    function arLink(label, glb, usdz, title) {
+      if (isIOS && usdz) return `<a rel="ar" data-ar="${label}" href="${usdz}#allowsContentScaling=0"><img src="${pixel}" alt="" width="1" height="1"/>${label}</a>`;
+      if (isAndroid && glb) return `<a data-ar="${label}" href="intent://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(glb)}&mode=ar_preferred&resizable=false&title=${encodeURIComponent(title)}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(location.href)};end;">${label}</a>`;
+      return '';
+    }
+    function arLinks(files, file, name) {
+      if (!files.includes('model.glb') && !files.includes('model.usdz')) return '';
+      const room = arLink('View in your room', files.includes('model.glb') && file('model.glb'), files.includes('model.usdz') && file('model.usdz'), name);
+      const cube = files.includes('cube.glb') || files.includes('cube.usdz') ? arLink('1 m test cube', files.includes('cube.glb') && file('cube.glb'), files.includes('cube.usdz') && file('cube.usdz'), '1 m test cube') : '';
+      if (room) return room + cube;
+      return '<button data-act="ar">View in your room</button>';
+    }
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-act="ar"]')) $('#hint').textContent = 'Open this link on a phone or tablet to place the kitchen in your room, at its real size (AR).'; });
+
     // ---------------------------------------------------------------- start
     const loadTexture = (url) => new Promise((res, rej) => new THREE.TextureLoader().load(url, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; res(t); }, undefined, rej));
     async function start() {
@@ -156,7 +176,7 @@
         addHotspots(share.meta?.hotspots);
         const tabs = [['model', '3D'], ...(files.includes('pano.jpg') ? [['pano', '360°']] : [])];
         $('#tabs').innerHTML = tabs.map(([k, l]) => `<button data-tab="${k}">${l}</button>`).join('');
-        $('#extra').innerHTML = '<button data-act="walk">Walk</button>';
+        $('#extra').innerHTML = `<button data-act="walk">Walk</button>${arLinks(files, file, share.name)}`;
         const sync = () => document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.mode));
         $('#tabs').onclick = async (e) => {
           const t = e.target.closest('[data-tab]')?.dataset.tab;

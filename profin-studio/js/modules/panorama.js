@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { register, REGISTRY } from '../core/registry.js';
 import { materialName } from '../core/materials.js';
+import { uploadAR } from './ar.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PANO_KEY = 'profin-last-pano';
@@ -189,13 +190,19 @@ async function shareCommand(app) {
   };
 }
 /** Upload the model (and the panorama) as a share: { token, link }. */
-export async function createShare(app, { prices = false, pano = false } = {}) {
+export async function createShare(app, { prices = false, pano = false, ar = true } = {}) {
   const C = app.cloud;
   const glb = await app.viewer.exportGLB();
   const files = ['model.glb', ...(pano && app.lastPanorama ? ['pano.jpg'] : [])];
-  const s = await C.api('POST', '/api/shares', { company: app.cloudSync?.project?.company || C.user.companies[0].id, project: app.cloudSync?.project?.id || null, name: app.projectName(), meta: { hotspots: hotspots(app, { prices }), files, prices } });
+  const meta = { hotspots: hotspots(app, { prices }), files, prices };
+  const s = await C.api('POST', '/api/shares', { company: app.cloudSync?.project?.company || C.user.companies[0].id, project: app.cloudSync?.project?.id || null, name: app.projectName(), meta });
   await C.api('PUT', `/api/shares/${s.token}/files/model.glb`, undefined, { raw: glb, type: 'model/gltf-binary' });
   if (files.includes('pano.jpg')) await C.api('PUT', `/api/shares/${s.token}/files/pano.jpg`, undefined, { raw: app.lastPanorama.blob, type: 'image/jpeg' });
+  if (ar) { // AR on site (js/modules/ar.js): USDZ for iOS, the GLB for Android, and the 1 m test cube
+    const extra = await uploadAR(app, s.token);
+    files.push(...extra);
+    await C.api('PUT', `/api/shares/${s.token}`, { meta: { ...meta, files } });
+  }
   return { token: s.token, link: `${new URL('viewer.html', location.href).href}#share=${encodeURIComponent(s.token)}&api=${encodeURIComponent(C.base)}` };
 }
 

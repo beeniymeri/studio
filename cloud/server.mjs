@@ -27,6 +27,7 @@
 //   GET  /api/scans/:id                      → { waiting } or the image bytes
 //   POST /api/shares {company, project?, name, meta} → { token }   a public read-only link (designer)
 //   PUT  /api/shares/:token/files/:name      model.glb, pano.jpg, model.usdz (designer)
+//   PUT  /api/shares/:token {meta?, name?}   update what the link shows (designer)
 //   GET  /api/shares/:token · /files/:name   public; DELETE /api/shares/:token revokes it
 
 import http from 'http';
@@ -221,6 +222,15 @@ export async function createServer(opts = {}) {
       const buf = await readBody(req, 200 * 1024 * 1024);
       await files.put(sh.company_id, `share-${token}-${name}`, buf);
       return { ok: true, bytes: buf.length };
+    }],
+    ['PUT', /^\/api\/shares\/([^/]+)$/, async (req, [, token]) => { // update what the link shows (designer)
+      const u = await userOf(req), sh = await q.get('SELECT company_id FROM shares WHERE token = ? AND revoked = 0', token);
+      if (!sh) throw fail(404, 'Not found');
+      await need(u, sh.company_id, 'designer');
+      const { meta, name } = await json(req);
+      if (meta) await q.run('UPDATE shares SET meta = ? WHERE token = ?', JSON.stringify(meta).slice(0, 2e6), token);
+      if (name) await q.run('UPDATE shares SET name = ? WHERE token = ?', String(name).slice(0, 200), token);
+      return { ok: true };
     }],
     ['GET', /^\/api\/shares\/([^/]+)$/, async (req, [, token]) => { // public
       const sh = await q.get('SELECT name, meta, created_at FROM shares WHERE token = ? AND revoked = 0', token);

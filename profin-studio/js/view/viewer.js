@@ -1566,15 +1566,20 @@ export class Viewer {
     [this.helpers.visible, this.gizmo.visible] = vis;
     return url;
   }
+  /** The model (and the room) for export: metres, Y up — what GLB, USDZ and the share viewer use. */
+  exportWrap() {
+    const wrap = new THREE.Group();
+    const c = this.content.clone();
+    c.traverse((o) => { if (o.userData.helper) o.parent?.remove(o); });
+    wrap.add(c, this.roomGroup.clone());
+    wrap.rotation.x = -Math.PI / 2;
+    wrap.scale.setScalar(0.001);
+    wrap.updateMatrixWorld(true);
+    return wrap;
+  }
   exportGLB() {
     return new Promise((resolve, reject) => {
-      const wrap = new THREE.Group();
-      const c = this.content.clone();
-      c.traverse((o) => { if (o.userData.helper) o.parent?.remove(o); });
-      wrap.add(c, this.roomGroup.clone());
-      wrap.rotation.x = -Math.PI / 2;
-      wrap.scale.setScalar(0.001);
-      new GLTFExporter().parse(wrap, resolve, reject, { binary: true, onlyVisible: true });
+      new GLTFExporter().parse(this.exportWrap(), resolve, reject, { binary: true, onlyVisible: true });
     });
   }
 
