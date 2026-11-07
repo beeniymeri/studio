@@ -436,7 +436,7 @@ export class ProfinRenderer {
     this.displayChanged(interactive);
   }
 
-  /** Display-only settings (ev, autoExposure, whiteBalance, tonemap, contrast, saturation, highlights, glare, vignette, denoise). */
+  /** Display-only settings (ev, autoExposure, whiteBalance, tonemap, contrast, saturation, highlights, glare, vignette, grain, chroma, denoise). */
   setDisplay(patch, { interactive = false } = {}) {
     Object.assign(this.settings, patch);
     this.displayChanged(interactive);
@@ -691,6 +691,7 @@ export class ProfinRenderer {
     else if (Array.isArray(wb) && wb.length === 3) M = [[wb[0], 0, 0], [0, wb[1], 0], [0, 0, wb[2]]];
     M.forEach((r, i) => f.set(r, 16 + i * 4));
     f[19] = auto;
+    f[23] = S.grain ?? 0; f[27] = S.chroma ?? 0; // film grain and lens fringing ride in the unused w of the WB rows
     u[28] = L0 ? L0.w : 0; u[29] = L0 ? L0.h : 0; u[30] = this.bloomLevels?.length || 0; u[31] = this.frame;
     this.slots.forEach((g, k) => {
       const m = this.mix[g] || { on: true, intensity: 1, tint: [1, 1, 1] };

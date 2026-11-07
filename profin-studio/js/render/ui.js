@@ -74,6 +74,8 @@ export function lookSection(ui, studio) {
     ${range('highlights', 'Highlight compression', 0, 1, 0.05, L.highlights, (v) => Number(v).toFixed(2))}
     ${range('glare', 'Glare', 0, 1, 0.05, L.glare, (v) => Number(v).toFixed(2))}
     ${range('vignette', 'Vignette', 0, 1, 0.05, L.vignette, (v) => Number(v).toFixed(2))}
+    ${range('grain', 'Film grain', 0, 1, 0.05, L.grain || 0, (v) => Number(v).toFixed(2))}
+    ${range('chroma', 'Lens fringing', 0, 1, 0.05, L.chroma || 0, (v) => Number(v).toFixed(2))}
   </div><div class="btn-row"><button class="btn" data-lookp="natural">Reset look</button></div>`;
   return ui.sec('r-look', 'Camera & look', camera + look);
 }
@@ -86,7 +88,7 @@ export function elementsButton(studio) {
 // ---------------------------------------------------------------- events
 const FMT = {
   dof: (v) => String(v), ev: (v) => (v > 0 ? '+' : '') + v.toFixed(1), kelvin: (v) => `${v} K`,
-  contrast: (v) => v.toFixed(2), saturation: (v) => v.toFixed(2), highlights: (v) => v.toFixed(2), glare: (v) => v.toFixed(2), vignette: (v) => v.toFixed(2),
+  contrast: (v) => v.toFixed(2), saturation: (v) => v.toFixed(2), highlights: (v) => v.toFixed(2), glare: (v) => v.toFixed(2), vignette: (v) => v.toFixed(2), grain: (v) => v.toFixed(2), chroma: (v) => v.toFixed(2),
 };
 
 /** Input/change events from the render panel. Returns true when handled. */

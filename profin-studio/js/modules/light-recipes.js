@@ -43,6 +43,12 @@ export const RECIPES = {
     desc: 'Neutral soft boxes for a single unit or a catalogue picture.',
     set: { lighting: 'studio', interior: 0, led: false, pendants: false, ceiling: false, exposure: 0.9 },
   },
+  photo: {
+    icon: '📷', label: 'Photo', aim: 'sun', lens: true,
+    desc: 'Looks like a real photograph: 24 mm for rooms (35 mm and depth of field for close details), soft daylight, light glare, vignette, film grain and a hint of lens fringing.',
+    set: { lighting: 'day', sunMode: 'manual', sunEl: 30, turbidity: 2.8, clouds: 0.25, interior: 0.25, led: true, pendants: false, ceiling: false, exposure: 1 },
+    look: { autoExposure: true, glare: 0.2, vignette: 0.3, grain: 0.15, chroma: 0.3 },
+  },
   night: {
     icon: '✨', label: 'Night drama', aim: null,
     desc: 'Dark outside, narrow spots and LED lines make the kitchen glow.',
@@ -112,6 +118,13 @@ export function applyRecipe(app, key) {
   if (R.aim === 'sun') ({ az: patch.sunAz, how } = aimSun(app));
   else if (R.aim === 'key') { const { p, q } = cameraPlan(app); patch.sunAz = Math.round(norm(Math.atan2(q[1] - p[1], q[0] - p[0]) / DEG + 180 - 40)); }
   S.set(patch);
+  if (R.look) { S.setLook({ ...R.look }); S.pr?.setDisplay?.({ key: 0.18 }); } // exposure key 0.18: a photographer's mid-grey
+  if (R.lens) {
+    // a room shot on a 24 mm lens; a close detail (camera within 1.8 m of what it looks at) on 35 mm with depth of field
+    const { p, q } = cameraPlan(app), dist = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), detail = dist < 1800;
+    S.set({ fov: (2 * Math.atan(12 / (detail ? 35 : 24))) / DEG });
+    S.set(detail ? { dof: 8, focus: dist } : { dof: 0 });
+  }
   app.ui?.renderInspector();
   app.toast?.(how === 'window' ? `${t(R.label)}: ${t('sun aimed through the window.')}` : how === 'camera' ? `${t(R.label)}: ${t('sun aimed from behind the camera.')}` : `${t(R.label)}: ${t('set.')}`);
 }
@@ -183,7 +196,9 @@ export function renderTips(app) {
 
 register.sq({
   'Ready-made lighting': 'Ndriçim i gatshëm', 'One click sets sky, sun, lamps and exposure for a balanced image.': 'Një klik vendos qiellin, diellin, llambat dhe ekspozimin për një imazh të balancuar.',
-  'Bright daylight': 'Dritë e ndritshme dite', 'Soft overcast': 'Vranët e butë', 'Cosy evening': 'Mbrëmje e ngrohtë', 'Studio product': 'Produkt në studio', 'Night drama': 'Natë dramatike',
+  'Bright daylight': 'Dritë e ndritshme dite', 'Photo': 'Foto',
+  'Looks like a real photograph: 24 mm for rooms (35 mm and depth of field for close details), soft daylight, light glare, vignette, film grain and a hint of lens fringing.': 'Duket si fotografi e vërtetë: 24 mm për dhomat (35 mm dhe thellësi fushe për detajet nga afër), dritë e butë dite, pak shkëlqim, vinjetë, kokrriza filmi dhe pak ngjyrim i skajeve të objektivit.',
+  'Film grain': 'Kokrrizat e filmit', 'Lens fringing': 'Ngjyrimi i skajeve', 'Soft overcast': 'Vranët e butë', 'Cosy evening': 'Mbrëmje e ngrohtë', 'Studio product': 'Produkt në studio', 'Night drama': 'Natë dramatike',
   'Clean catalogue look: sun 35° high, raking through the window, lamps off.': 'Pamje e pastër katalogu: dielli 35° lart, hyn pjerrtas nga dritarja, llambat fikur.',
   'No hard shadows. The truest front colours, ideal for showing finishes.': 'Pa hije të forta. Ngjyrat më të sakta të fronteve, ideale për të treguar përfundimet.',
   'Warm low sun with long light patches. Pendants on for a glow.': 'Diell i ulët e i ngrohtë me njolla të gjata drite. Llambat e varura ndezur për shkëlqim.',

@@ -356,6 +356,8 @@ class App {
     setTimeout(() => this.viewer.setView('iso'), 50);
     this.toast(`Kitchen created: ${r.items.length + r.worktops.length} items. Click anything to change it — or press Render.`);
     if (!tourDone()) setTimeout(() => startTour(this), 900); // first kitchen: a quick look around the interface
+    // real-life look: the simple plant, vases and fruit bowl become real CC0 models (Poly Haven) when online
+    if (o.realProps && REGISTRY.commands['props-real'] && navigator.onLine !== false) setTimeout(() => { try { REGISTRY.commands['props-real'](this); } catch (e) { console.warn('Real props:', e.message); } }, 1200);
   }
   newRoom(w, d, h, t) {
     this.model.op('New room', () => this.model.updateRoom((r) => { r.walls = rectangleWalls(w, d, h, t, undefined); r.openings = []; r.height = h; }));

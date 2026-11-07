@@ -2,7 +2,7 @@
 // from a handful of choices. Also home of the style and worktop helpers shared with the app.
 
 import { CATALOG, fromCatalog, accessoryDef, panelDef } from './catalog.js';
-import { rectangleWalls, rid } from './room.js';
+import { rectangleWalls, rid, wallFrame } from './room.js';
 import { STYLES, board } from './materials.js';
 
 export const LAYOUTS = {
@@ -82,7 +82,7 @@ export function generateKitchen(o) {
     const d = fromCatalog(it);
     Object.assign(d.spec, over);
     applyStyle(d.spec, style);
-    if (d.spec.type === 'wall') d.spec.led = true;
+    if (d.spec.type === 'wall') { d.spec.led = true; d.spec.shadowGap = true; } // real-life look: LED and the shadow reveal
     return d;
   };
   const filler = (w, h) => panelDef({ code: `FILL-${w}`, name: `Filler ${w}`, spec: { w, d: 18, h, mat: style.front, label: 'Filler' } });
@@ -99,7 +99,7 @@ export function generateKitchen(o) {
     // fillers sit in the front plane of the run: base units are 564 deep, wall units 324, fronts 20 in front
     const back = def.kind === 'cabinet' ? depthOf(def.spec) : z > 0 ? 344 : 584;
     const [x, y] = f.at(s, back, def.spec.w);
-    const rec = { def, pos: [x, y, z], rot: f.rot };
+    const rec = { def, pos: [x, y, z], rot: f.rot, side, s };
     items.push(rec);
     run?.push(rec);
     return rec;
@@ -253,5 +253,69 @@ export function generateKitchen(o) {
   // ---- door & decor
   room.openings.push({ id: rid('O'), wall: has('left') ? frontW.id : leftW.id, type: 'door', at: has('left') ? W / 2 - 450 : 200, w: 900, h: 2100, sill: 0 });
   items.push({ def: accessoryDef('plant', 0), pos: [W - 520, -Dp + 300, 0], rot: 0 });
+
+  // ---- real-life finish: rounded worktop edges, sockets above the worktop, skirting along the free walls
+  for (const wt of worktops) wt.spec.edge ||= 'pencil';
+  if (o.sockets !== false) items.push(...sockets(runs, frames, room, top, has));
+  if (o.skirting !== false) room.skirting = { on: true, profile: 'flat', h: 80, t: 16, mat: 'F-WHITE', doorGaps: true, skip: skirtSkips(walls, items) };
   return { room, items, worktops };
+}
+
+/**
+ * Double sockets 220 mm above the worktop, about every 1200 mm along each run, kept clear of the hob, the sink, tall
+ * units and windows. Sides are measured like the runs (s from the run's start corner).
+ */
+function sockets(runs, frames, room, top, has) {
+  const out = [], SW = 160;
+  for (const [side, run] of Object.entries(runs)) {
+    const base = run.filter((r) => r.side === side && r.pos[2] === 0 && r.def.kind === 'cabinet');
+    if (!base.length) continue;
+    const S0 = Math.min(...base.map((r) => r.s)), S1 = Math.max(...base.map((r) => r.s + r.def.spec.w));
+    const blocked = [];
+    for (const r of base) {
+      const c = r.def.code || '';
+      if (/^HB/.test(c)) blocked.push([r.s - 150, r.s + r.def.spec.w + 150]); // hob: no sockets behind it
+      if (/^S\d/.test(c)) blocked.push([r.s - 50, r.s + r.def.spec.w + 50]); // sink and tap
+      if (/^CB/.test(c)) blocked.push([r.s, r.s + r.def.spec.w]); // corner unit: the other run's worktop meets it
+    }
+    const wall = room.walls[{ back: 0, right: 1, front: 2, left: 3 }[side]];
+    for (const o of room.openings.filter((x) => x.wall === wall?.id)) {
+      const a = side === 'left' ? Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]) - o.at - o.w : o.at;
+      blocked.push([a - 100, a + o.w + 100]);
+    }
+    const free = (s) => !blocked.some(([a, b]) => s + SW > a && s < b);
+    for (let s = S0 + 300; s + SW <= S1 - 200; s += 1200) {
+      let p = s;
+      while (!free(p) && p + SW <= S1 - 200) p += 50;
+      if (p + SW > S1 - 200 || !free(p)) continue;
+      const f = frames[side], [x, y] = f.at(p, 0, SW);
+      out.push({ def: accessoryDef('socket', 1), pos: [Math.round(x), Math.round(y), top + 220], rot: f.rot });
+    }
+  }
+  return out;
+}
+
+/** Spans of each wall with a floor unit or filler standing against it (skirting is left out there). */
+function skirtSkips(walls, items) {
+  const out = [];
+  for (const w of walls) {
+    const f = wallFrame(w), spans = [];
+    for (const it of items) {
+      const sp = it.def.spec || {};
+      if (it.pos[2] !== 0 || !['cabinet', 'panel'].includes(it.def.kind) || !sp.w || !sp.d) continue;
+      const c = Math.cos((it.rot * Math.PI) / 180), s = Math.sin((it.rot * Math.PI) / 180);
+      const pts = [[0, 0], [sp.w, 0], [sp.w, sp.d], [0, sp.d]].map(([x, y]) => [it.pos[0] + x * c - y * s, it.pos[1] + x * s + y * c]);
+      const pr = pts.map((p) => [(p[0] - w.a[0]) * f.u[0] + (p[1] - w.a[1]) * f.u[1], (p[0] - w.a[0]) * f.n[0] + (p[1] - w.a[1]) * f.n[1]]);
+      const near = pr.filter(([al, off]) => Math.abs(off) < 40 && al > -40 && al < f.L + 40);
+      if (near.length < 2) continue;
+      spans.push([Math.max(0, Math.min(...pr.map((q) => q[0]))), Math.min(f.L, Math.max(...pr.map((q) => q[0])))]);
+    }
+    spans.sort((a, b) => a[0] - b[0]);
+    for (const [a, b] of spans) {
+      const last = out.at(-1);
+      if (last && last.wall === w.id && a <= last.b + 60) last.b = Math.max(last.b, b); // close small gaps between units
+      else out.push({ wall: w.id, a: Math.round(a), b: Math.round(b) });
+    }
+  }
+  return out;
 }

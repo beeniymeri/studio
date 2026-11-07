@@ -34,7 +34,7 @@ export function showStart(app) {
 }
 
 export function showWizard(app) {
-  const o = { layout: 'Lisland', width: 4200, depth: 3800, height: 2600, talls: true, wallUnits: true, wallH: 720, style: 'sage', ...app.lastWizard };
+  const o = { layout: 'Lisland', width: 4200, depth: 3800, height: 2600, talls: true, wallUnits: true, wallH: 720, style: 'sage', realProps: REGISTRY.commands['props-real'] && navigator.onLine !== false ? 1 : 0, ...app.lastWizard };
   const field = (k, label, extra = '') => `<label class="f"><span>${label}</span><input type="number" data-o="${k}" value="${o[k]}" ${extra}/></label>`;
   const step = (n, title, hint) => `<div class="wiz-section"><span class="num">${n}</span>${title}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
   const body = app.modal('Kitchen wizard', `
@@ -44,6 +44,7 @@ export function showWizard(app) {
     <div class="wiz-fields">${field('width', 'Back wall length (mm)', 'step="100" min="1800"')}${field('depth', 'Side wall length (mm)', 'step="100" min="1800"')}${field('height', 'Ceiling height (mm)', 'step="50"')}
       <label class="f"><span>Wall units</span><select data-o="wallH"><option value="0">None</option><option value="720" ${o.wallUnits && o.wallH === 720 ? 'selected' : ''}>720 mm high</option><option value="900" ${o.wallUnits && o.wallH === 900 ? 'selected' : ''}>900 mm high</option></select></label>
       <label class="f"><span>Tall units</span><select data-o="talls"><option value="1" ${o.talls ? 'selected' : ''}>Fridge + oven tower</option><option value="0" ${o.talls ? '' : 'selected'}>None</option></select></label>
+      ${REGISTRY.commands['props-real'] ? `<label class="f"><span>Plants &amp; bowls</span><select data-o="realProps"><option value="1" ${o.realProps ? 'selected' : ''}>Real 3D models (internet)</option><option value="0" ${o.realProps ? '' : 'selected'}>Simple shapes</option></select></label>` : ''}
       ${REGISTRY.commands.staging ? `<label class="f"><span>Add styling</span><select data-o="staging">${[[0, 'None'], [2, 'Lived-in'], [1, 'Minimal'], [3, 'Showroom']].map(([v, l]) => `<option value="${v}" ${(o.staging || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}</div>
     ${step(3, 'Style', 'Fronts · worktop · carcass · floor')}
     <div class="wiz-styles">${STYLES.map((s) => `<button class="style-card ${o.style === s.id ? 'on' : ''}" data-style="${s.id}"><div class="sw">${[s.front, s.worktop, s.body, s.floor].map((k) => `<span style="background:${swatchCSS(k)}"></span>`).join('')}</div><b>${esc(s.name)}</b></button>`).join('')}</div>

@@ -274,6 +274,8 @@ export function skirtingRuns(room, sk = room.skirting) {
       const a = o.at, b = o.at + o.w;
       iv = iv.flatMap(([p, q]) => (b <= p || a >= q ? [[p, q]] : [[p, Math.min(q, a)], [Math.max(p, b), q]].filter(([x, y]) => y - x > 1)));
     }
+    // spans kept free (behind the units the kitchen wizard stood against this wall): sk.skip = [{ wall, a, b }]
+    if (!B) for (const k of (sk.skip || []).filter((x) => x.wall === w.id)) iv = iv.flatMap(([p, q]) => (k.b <= p || k.a >= q ? [[p, q]] : [[p, Math.min(q, k.a)], [Math.max(p, k.b), q]].filter(([x, y]) => y - x > 1)));
     for (const [a, b] of iv) out.push({ wall: w, a: w.a, u: f.u, n: f.n, ang: f.angle, s0: a, s1: b, len: b - a, flip: B, base: B ? w.t : 0 });
   }
   for (const P of room.skirtPaths || []) {

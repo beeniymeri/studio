@@ -801,6 +801,10 @@ export function build(S) {
     if (alu) hw('GF-ALU', `Aluminium glass-door frame ${r1(fw)} mm (${materialName(fm)})`, r1((2 * (x1 - x0 + z1 - z0)) / 1000), 'm');
   }
 
+  // ---- shadow gap under wall units: a dark 2 mm reveal along the back of the bottom (reads as the contact shadow
+  // where the unit meets the wall in renders; drawn only, never a part)
+  if (S.shadowGap && S.type === 'wall') prims.push({ t: 'box', code: 'SHADOW', label: 'Shadow gap', role: 'Shadow', tag: 'Cabinets', min: [t, Math.max(60, S.d - 80), z0 - 2], size: [W - 2 * t, Math.min(78, S.d - 60), 2], mat: 'M-BLACK' });
+
   // ---- under-cabinet LED
   if (S.led && S.type === 'wall') {
     prims.push({ t: 'box', code: 'LED', label: 'LED strip', role: 'LED', tag: 'Lights', min: [t + 10, 30, z0 - 6], size: [W - 2 * t - 20, 12, 6], mat: 'L-WARM' });

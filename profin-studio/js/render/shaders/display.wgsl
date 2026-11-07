@@ -7,7 +7,8 @@
 //   bloom_down_main / bloom_up_main: glare — bright energy spread by a multi-scale kernel (sum of blurs with a
 //                    heavy tail, like a lens/eye point-spread function), energy conserving
 //   vs_main/fs_main: exposure, white balance, glare, contrast, highlight compression, saturation, tone map
-//                    (AgX, ACES, Neutral), natural vignetting (cos⁴), sRGB + dither
+//                    (AgX, ACES, Neutral), natural vignetting (cos⁴), film grain, lens fringing (lateral chromatic
+//                    aberration), sRGB + dither
 
 #include "common.wgsl"
 
@@ -16,7 +17,7 @@ struct DisplayU {
   exposure: f32, auto_exposure: u32, key: f32, tonemap: u32,   // tonemap 0 AgX · 1 ACES · 2 Neutral · 3 linear
   saturation: f32, contrast: f32, highlights: f32, glare: f32,
   vignette: f32, tan_half_fov: f32, aspect: f32, adapt: f32,   // adapt: exposure smoothing (1 = jump to the metered value)
-  wb0: vec4f, wb1: vec4f, wb2: vec4f,                          // white-balance matrix rows; wb0.w = auto WB strength
+  wb0: vec4f, wb1: vec4f, wb2: vec4f,                          // white-balance matrix rows; wb0.w = auto WB strength, wb1.w = film grain, wb2.w = lens fringing
   bloom_w: u32, bloom_h: u32, bloom_levels: u32, frame: u32,   // bloom level 0 = half resolution
   weights: array<vec4f, 8>,                                    // per accumulation slot: rgb weight (on × intensity × tint)
 }
@@ -268,6 +269,18 @@ fn tonemap_neutral(c_in: vec3f) -> vec3f {
   return mix(c, vec3f(np), g);
 }
 
+// bilinear read of the final (denoised) image at pixel coordinates (pixel centres at +0.5)
+fn img_at(p: vec2f) -> vec3f {
+  let f = p - 0.5;
+  let i = vec2i(floor(f));
+  let t = f - floor(f);
+  let x0 = u32(clamp(i.x, 0, i32(D.width) - 1)); let x1 = u32(clamp(i.x + 1, 0, i32(D.width) - 1));
+  let y0 = u32(clamp(i.y, 0, i32(D.height) - 1)); let y1 = u32(clamp(i.y + 1, 0, i32(D.height) - 1));
+  let a = mix(final_img[y0 * D.width + x0].rgb, final_img[y0 * D.width + x1].rgb, t.x);
+  let b = mix(final_img[y1 * D.width + x0].rgb, final_img[y1 * D.width + x1].rgb, t.x);
+  return mix(a, b, t.y);
+}
+
 struct VSOut { @builtin(position) pos: vec4f }
 
 @vertex
@@ -291,7 +304,17 @@ fn fs_main(in: VSOut) -> @location(0) vec4f {
     return vec4f(vec3f(v), 1.0);
   }
   let k = exposure_scale();
-  var c = max(b.rgb, vec3f(0.0));
+  var src = b.rgb;
+  // lens fringing (lateral chromatic aberration): red a touch larger, blue a touch smaller than green, growing
+  // towards the edges — strength 1 shifts the corners by ~0.5 % of the frame
+  let fringe = D.wb2.w;
+  if (fringe > 0.0) {
+    let ctr = vec2f(f32(D.width), f32(D.height)) * 0.5;
+    let d = in.pos.xy - ctr;
+    let s = fringe * 0.006;
+    src = vec3f(img_at(ctr + d * (1.0 + s)).r, src.g, img_at(ctr + d * (1.0 - s)).b);
+  }
+  var c = max(src, vec3f(0.0));
   // glare (energy conserving: the scattered part moves from the pixel into the halo)
   if (D.glare > 0.0 && D.bloom_w > 0u) {
     let g = 0.12 * D.glare;
@@ -320,6 +343,16 @@ fn fs_main(in: VSOut) -> @location(0) vec4f {
     let sy = (2.0 * in.pos.y / f32(D.height) - 1.0) * D.tan_half_fov;
     let c2 = 1.0 / (1.0 + sx * sx + sy * sy);
     c *= mix(1.0, c2 * c2, D.vignette);
+  }
+  // film grain: monochrome, multiplicative, stronger in the shadows (like a photo), refreshed every frame
+  let grain = D.wb1.w;
+  if (grain > 0.0) {
+    let g1 = f32(pcg_hash((x * 2654435u) ^ (y * 40503u + D.frame * 7177u)) & 0xffffu) / 65535.0;
+    let g2 = f32(pcg_hash((x * 9781u) ^ (y * 6271u + D.frame * 3301u + 7u)) & 0xffffu) / 65535.0;
+    let n = g1 + g2 - 1.0; // triangular, −1…1
+    let lg = luminance(c);
+    let amt = grain * 0.5 * (1.0 - 0.7 * smoothstep(0.0, 0.8, sqrt(max(lg, 0.0))));
+    c = max(c * (1.0 + amt * n), vec3f(0.0));
   }
   if (D.tonemap == 0u) { c = tonemap_agx(c); }
   else if (D.tonemap == 1u) { c = tonemap_aces(c); }

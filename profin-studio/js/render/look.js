@@ -105,6 +105,7 @@ export const TONEMAP_LABELS = { agx: 'AgX (natural)', aces: 'Filmic (ACES)', neu
 export const defaultLook = () => ({
   preset: 'natural', ev: 0, autoExposure: true, kelvin: 6500, autoWB: false,
   tonemap: 'agx', contrast: 1, saturation: 1, highlights: 0, glare: 0.25, vignette: 0.25,
+  grain: 0, chroma: 0, // film grain and lens fringing (lateral chromatic aberration): off unless a photo look asks
 });
 
 /** Look presets: patches over the default look. */
@@ -122,5 +123,6 @@ export function lookToSettings(look) {
   return {
     ev: L.ev, autoExposure: L.autoExposure, tonemap: L.tonemap, contrast: L.contrast, saturation: L.saturation,
     highlights: L.highlights, glare: L.glare, vignette: L.vignette, whiteBalance: L.autoWB ? 'auto' : L.kelvin,
+    grain: L.grain || 0, chroma: L.chroma || 0,
   };
 }
