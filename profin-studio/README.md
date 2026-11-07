@@ -208,6 +208,16 @@ The family posts are drafts: they follow each family's usual conventions and mus
 
 Code: `js/modules/shopfloor.js`, `js/station.js`, `js/production/assembly.js`, and `/api/projects/:id/orders`, `/api/stations` and `/api/station/:token` in `cloud/server.mjs`.
 
+## Assembly instructions
+
+Tools ▸ Production ▸ **Assembly booklet (A4)** prints one section per cabinet. Each section has:
+
+- the parts table in assembly order, with step numbers and label barcodes;
+- one exploded drawing per step: bottom, sides, top and rails, back, shelves, drawer boxes, fronts, plinth. The step's parts are in yellow, the parts already in place pale and the later ones left out;
+- hardware callouts with codes on the step where each item is fitted: cam connectors and dowels with the sides, legs with the bottom, shelf pins with the shelves, hinges, plates and handles with the fronts, kickboard clips with the plinth.
+
+**Assembly overview (wall page)** is one A4 landscape page with every unit assembled (size, parts, steps) and the hardware totals for the project. Both are also on the Assembly report tab. The drawings use the exploded view's rules by role, so they match the 3D viewer and the shop-floor station. Code: `js/production/booklet.js`, `js/production/assembly.js`, `js/modules/assembly-booklet.js`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

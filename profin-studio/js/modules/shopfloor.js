@@ -9,6 +9,7 @@
 import { register, REGISTRY } from '../core/registry.js';
 import { cncSettings } from './production.js';
 import { stepOf, assemblySteps } from '../production/assembly.js';
+import { explodeOffsets } from './exploded.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const STATIONS = [['cut', 'Cutting'], ['edge', 'Edge banding'], ['drill', 'CNC machining'], ['assembly', 'Assembly']];
@@ -41,11 +42,17 @@ export async function buildOrder(app) {
     const steps = assemblySteps(own).map((x) => ({ key: x.key, label: x.label, n: x.n, codes: x.parts.map((p) => p.code) }));
     units.push({
       pos: u.pos, name: u.name, label: u.label || u.name, size: u.size, steps,
-      boxes: scene.boxes.map((b) => ({ code: b.code, role: b.role, center: b.center.map((v) => Math.round(v)), size: b.size.map((v) => Math.round(v)) })),
+      boxes: withOffsets(scene.boxes).map((b) => ({ code: b.code, role: b.role, center: b.center.map((v) => Math.round(v)), size: b.size.map((v) => Math.round(v)), off: b.off.map((v) => Math.round(v)) })),
       hardware: (u.data?.hardware || []).map((h) => ({ code: h.code, name: h.name, qty: h.qty, unit: h.unit || '' })),
     });
   }
   return { name: app.projectName(), data: { project: app.projectName(), sentAt: Date.now(), units, parts } };
+}
+
+/** Each box with its exploded-view offset (the 3D viewer's rules by role: sides out, back to the wall, fronts forward …). */
+export function withOffsets(boxes, amount = 1) {
+  const offs = explodeOffsets(boxes.map((b) => ({ role: b.role, code: b.code, c: b.center })), amount);
+  return boxes.map((b, i) => ({ ...b, off: offs[i] }));
 }
 
 const C = (app) => app.cloud;

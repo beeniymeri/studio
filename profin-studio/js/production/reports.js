@@ -125,7 +125,7 @@ const STEPS = [
 export function connectorPlan(P) { return 2 * Math.max(2, Math.ceil(Math.max(P.L, P.W) / 250)); }
 
 export function assemblyTab(job) {
-  let h = toolbar(btn('cnc-labels', 'Print labels'));
+  let h = toolbar(btn('cnc-labels', 'Print labels') + btn('assembly-booklet', 'Assembly booklet (A4)') + btn('assembly-summary', 'Assembly overview (wall page)'));
   if (!job.units.length) return h + '<p class="empty">No units yet.</p>';
   for (const u of job.units) {
     const roles = new Map();

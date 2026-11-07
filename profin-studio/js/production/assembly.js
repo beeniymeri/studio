@@ -31,9 +31,10 @@ export function assemblySteps(parts) {
 /**
  * Exploded isometric drawing of a unit (SVG string). boxes: [{ code, center:[x,y,z], size:[x,y,z] }] in mm, Z up.
  * `highlight`: codes drawn strong; `faded`: codes drawn pale (already placed); the rest outlined only.
- * `explode` pushes every part away from the unit centre by that share of its offset.
+ * Boxes with an `off` ([dx, dy, dz] mm, from exploded.js's rules by role) move by it times `offScale`; the others
+ * move away from the unit centre by `explode` times their offset from it. explode 0 + offScale 0 = assembled.
  */
-export function explodedSVG(boxes, { highlight = [], faded = [], hidden = [], explode = 0.35, w = 420, h = 320, labels = true } = {}) {
+export function explodedSVG(boxes, { highlight = [], faded = [], hidden = [], explode = 0.35, offScale = 1, w = 420, h = 320, labels = true } = {}) {
   const list = boxes.filter((b) => !hidden.includes(b.code));
   if (!list.length) return `<svg viewBox="0 0 ${w} ${h}" width="100%"></svg>`;
   const mn = [0, 1, 2].map((i) => Math.min(...list.map((b) => b.center[i] - b.size[i] / 2))), mx = [0, 1, 2].map((i) => Math.max(...list.map((b) => b.center[i] + b.size[i] / 2)));
@@ -41,7 +42,7 @@ export function explodedSVG(boxes, { highlight = [], faded = [], hidden = [], ex
   const ca = Math.cos(Math.PI / 6), sa = Math.sin(Math.PI / 6);
   const iso = ([x, y, z]) => [(x - y) * ca, -(z + (x + y) * sa)];
   const moved = list.map((b) => {
-    const off = b.center.map((v, i) => (v - c[i]) * explode);
+    const off = b.off ? b.off.map((v) => v * offScale) : b.center.map((v, i) => (v - c[i]) * explode);
     return { ...b, at: b.center.map((v, i) => v + off[i]) };
   });
   const corners = (b) => { const out = []; for (const dx of [-1, 1]) for (const dy of [-1, 1]) for (const dz of [-1, 1]) out.push([b.at[0] + dx * b.size[0] / 2, b.at[1] + dy * b.size[1] / 2, b.at[2] + dz * b.size[2] / 2]); return out; };
