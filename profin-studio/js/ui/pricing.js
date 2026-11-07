@@ -6,12 +6,13 @@
 //   • price lock: once an offer is sent, the project keeps a snapshot of the book (js/modules/project.js), so later
 //     price changes do not alter it; "Use today's prices" removes the lock.
 
+import { fmtMoney } from './i18n.js';
 import { register } from '../core/registry.js';
 import { priceOf, instancePrice, bookFor, saveBook, setBookRate, fullBook, quantities, hwKey, BOARD_GROUPS, HW_KEYS, UNIT_TYPES } from '../core/pricing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const money = (v, c) => `${c} ${Number(v || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const money0 = (v, c) => `${c} ${Math.round(v || 0).toLocaleString('en-GB')}`;
+const money = (v, c) => fmtMoney(v, c, 2); // the interface language's number format (js/ui/i18n.js)
+const money0 = (v, c) => fmtMoney(Math.round(v || 0), c, 0);
 const HW_LABELS = { hinge: 'Hinge', runner: 'Drawer runner (pair)', lift: 'Lift-up fitting', handle: 'Handle', leg: 'Leg / clip', led: 'LED strip (m)', profile: 'Handleless channel (m)', other: 'Small hardware' };
 const TYPE_LABELS = { base: 'Base unit', drawers: 'Drawer unit', sink: 'Sink unit', wall: 'Wall unit', tall: 'Tall unit', corner: 'Corner unit', other: 'Other unit' };
 

@@ -609,6 +609,7 @@ class App {
   bindKeys() {
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button, a[href], summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"]')) return; // keyboard users press the focused control
       const k = e.key, ctrl = e.ctrlKey || e.metaKey, V = this.viewer;
       const kl = k.toLowerCase();
       if (ctrl) {

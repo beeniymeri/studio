@@ -1,5 +1,7 @@
-// Interface language. English is the source; Albanian (sq) is applied by translating text nodes,
-// titles and placeholders as they appear in the page (including dynamically rendered panels).
+// Interface language. English is the source; the others are applied by translating text nodes, titles, placeholders
+// and aria-labels as they appear in the page (including dynamically rendered panels). Albanian (sq) covers the whole
+// app (with pattern rules for messages that carry numbers); German, Italian, Turkish and Spanish cover the shell
+// (js/ui/locales/*.js) and leave the rest in English. Numbers, sizes and prices follow the language's locale (fmt*).
 
 const SQ = {
   // menus & toolbar
@@ -277,17 +279,52 @@ const RULES = [
 ];
 
 import { REGISTRY } from '../core/registry.js';
+import DE from './locales/de.js';
+import IT from './locales/it.js';
+import TR from './locales/tr.js';
+import ES from './locales/es.js';
 
-export const LANGS = { en: 'English', sq: 'Shqip' };
+export const LANGS = { en: 'English', sq: 'Shqip', de: 'Deutsch', it: 'Italiano', tr: 'Türkçe', es: 'Español' };
+const DICTS = { de: DE, it: IT, tr: TR, es: ES };
+/** The dictionary of a language (English → it), for coverage counts and the translators' export. */
+export const dictOf = (lang) => (lang === 'sq' ? { ...SQ, ...REGISTRY.sq } : DICTS[lang] || {});
+/** Locale for numbers and money per interface language. */
+export const LOCALES = { en: 'en-GB', sq: 'sq-AL', de: 'de-DE', it: 'it-IT', tr: 'tr-TR', es: 'es-ES' };
+const RTL_LANGS = new Set(['ar', 'he', 'fa', 'ur']);
+export const locale = () => LOCALES[getLang()] || 'en-GB';
+/** A number in the interface language's format (1 234,5 · 1.234,5 · 1,234.5). */
+export const fmtNum = (v, d = 0) => (Number.isFinite(+v) ? new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(+v) : String(v ?? ''));
+/** A length in mm, formatted for the locale. */
+export const fmtMm = (v) => `${fmtNum(Math.round(+v))} mm`;
+/** Money: the currency symbol where the locale puts it (e.g. "1.234,50 €" in German, "€1,234.50" in English). */
+export function fmtMoney(v, cur = '€', d = 2) {
+  if (getLang() === 'en') return `${cur} ${fmtNum(v, d)}`; // the studio's own style in English
+  const code = { '€': 'EUR', $: 'USD', '£': 'GBP', CHF: 'CHF', ALL: 'ALL', Lek: 'ALL', '₺': 'TRY', TL: 'TRY' }[cur];
+  if (!code) return `${cur} ${fmtNum(v, d)}`;
+  try { return new Intl.NumberFormat(locale(), { style: 'currency', currency: code, minimumFractionDigits: d, maximumFractionDigits: d }).format(+v || 0); } catch { return `${cur} ${fmtNum(v, d)}`; }
+}
+/** Right-to-left layout: 'auto' follows the language (none of the current ones is RTL), or forced 'rtl' / 'ltr'. */
+export function getDir() { let d = 'auto'; try { d = localStorage.getItem('profin-dir') || 'auto'; } catch { /* storage off */ } return d === 'auto' ? (RTL_LANGS.has(getLang()) ? 'rtl' : 'ltr') : d; }
+export function setDir(d) { try { localStorage.setItem('profin-dir', d); } catch { /* storage off */ } applyDir(); }
+export function applyDir() {
+  const dir = getDir();
+  document.documentElement.dir = dir;
+  let link = document.getElementById('rtl-css');
+  if (dir === 'rtl' && !link) { link = Object.assign(document.createElement('link'), { id: 'rtl-css', rel: 'stylesheet', href: 'css/rtl.css' }); document.head.appendChild(link); }
+  if (dir !== 'rtl') link?.remove();
+}
+/** Every English source string of the core dictionary (the translators' list, js/modules/a11y.js). */
+export const SOURCE_STRINGS = () => Object.keys(SQ);
 export function getLang() { try { return localStorage.getItem('profin-lang') || 'en'; } catch { return 'en'; } }
 export function setLang(l) { try { localStorage.setItem('profin-lang', l); } catch { /* storage unavailable */ } location.reload(); }
 
+let LANG = 'en', DICT = null;
 function tr(text) {
   const s = text.trim();
   if (!s || s.length > 200) return null;
-  let out = SQ[s] ?? REGISTRY.sq[s];
-  if (out === undefined && s.endsWith(':')) { const b = SQ[s.slice(0, -1).trim()]; if (b) out = b + ':'; }
-  if (out === undefined) {
+  let out = LANG === 'sq' ? SQ[s] ?? REGISTRY.sq[s] : DICT[s];
+  if (out === undefined && s.endsWith(':')) { const k = s.slice(0, -1).trim(), b = LANG === 'sq' ? SQ[k] : DICT[k]; if (b) out = b + ':'; }
+  if (out === undefined && LANG === 'sq') {
     for (const [re, rep] of RULES) if (re.test(s)) { out = s.replace(re, rep); break; }
   }
   if (out === undefined || out === s) return null;
@@ -297,7 +334,7 @@ function tr(text) {
 function translateNode(root) {
   if (root.nodeType === 3) { const t = tr(root.nodeValue); if (t !== null) root.nodeValue = t; return; }
   if (root.nodeType !== 1 || root.tagName === 'SCRIPT' || root.tagName === 'STYLE') return;
-  for (const attr of ['title', 'placeholder']) if (root.hasAttribute?.(attr)) { const t = tr(root.getAttribute(attr)); if (t !== null) root.setAttribute(attr, t); }
+  for (const attr of ['title', 'placeholder', 'aria-label']) if (root.hasAttribute?.(attr)) { const t = tr(root.getAttribute(attr)); if (t !== null) root.setAttribute(attr, t); }
   if (root.tagName === 'OPTION') { const t = tr(root.textContent); if (t !== null) root.textContent = t; return; }
   for (const c of root.childNodes) translateNode(c);
 }
@@ -306,7 +343,9 @@ function translateNode(root) {
 export function startI18n() {
   const lang = getLang();
   document.documentElement.lang = lang;
+  applyDir();
   if (lang === 'en') return;
+  LANG = lang; DICT = DICTS[lang] || {};
   translateNode(document.body);
   new MutationObserver((list) => {
     for (const m of list) {
@@ -314,5 +353,5 @@ export function startI18n() {
       else m.addedNodes.forEach(translateNode);
       if (m.type === 'attributes') translateNode(m.target);
     }
-  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder'] });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label'] });
 }

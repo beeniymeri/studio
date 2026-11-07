@@ -1,0 +1,16 @@
+/* Right-to-left layout (roadmap item 27): loaded when <html dir="rtl"> (View ▸ Right-to-left layout, or an RTL
+   interface language). Flex and grid rows already follow `dir`; this file mirrors what is positioned by hand. The 3D
+   view, the plan and the drawings keep their geometry: only the interface around them mirrors. */
+[dir="rtl"] #left { left: auto; right: var(--gap); }
+[dir="rtl"] #right { right: auto; left: var(--gap); }
+[dir="rtl"] #left-resizer { right: auto; left: -4px; }
+[dir="rtl"] #right-resizer { left: auto; right: -4px; }
+[dir="rtl"] .viewctl { right: auto; left: var(--gap); }
+[dir="rtl"] .hud-brand { padding-left: 4px; padding-right: 5px; }
+[dir="rtl"] #app.plan-open #viewport { left: 0; right: var(--plan-w); }
+[dir="rtl"] .plan-pane { left: auto; right: 0; }
+[dir="rtl"] .plan-divider { right: auto; left: -4px; }
+[dir="rtl"] .item, [dir="rtl"] .fields, [dir="rtl"] #inspector, [dir="rtl"] .modal-card, [dir="rtl"] #statusbar { text-align: right; }
+[dir="rtl"] .num, [dir="rtl"] td.num, [dir="rtl"] td.n { text-align: left; }
+[dir="rtl"] canvas, [dir="rtl"] .plan-svg, [dir="rtl"] .sv-svg { direction: ltr; } /* drawings and the 3D view are not mirrored */
+[dir="rtl"] .floating { direction: rtl; }

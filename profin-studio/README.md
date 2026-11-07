@@ -376,6 +376,25 @@ Tools ▸ Kitchen ▸ **Assistant…** takes a request in your own words, for ex
 
 The walkthrough checks the whole flow with a stand-in for the model that answers in the same schema; no request to Claude has been made from this repository's tests. Code: `js/modules/assistant.js` (the action API, the context, the parser, the layout scores), and `/api/assistant` in `cloud/server.mjs`.
 
+## Accessibility and languages
+
+**Screen readers and keyboard.**
+
+- **Names and roles.** The toolbars, library and inspector have names; the library tabs are tabs with the selected one marked; the 3D view is a labelled image; the status bar and toasts are announced. Every visible button has a name: icon-only buttons take their title, and the view-cube faces say which side they show.
+- **Dialogs.** Each dialog is a labelled modal. Focus moves into it, Tab and Shift+Tab stay inside, and Esc closes it and returns focus to the button that opened it.
+- **Clickable cards.** Cards and rows in dialogs that aren't buttons (marketplace cards, job lists …) get the button role, a place in the tab order, and Enter / Space.
+- **Shortcuts.** Space and Enter on a focused control press that control instead of triggering the Select-tool shortcut.
+
+**Languages.** The language button opens a list of six languages:
+
+- English and Shqip (Albanian) cover the whole studio.
+- Deutsch, Italiano, Türkçe and Español cover the menus, tools, library, materials, outliner and the inspector's main settings: about 28 % of the 739 core interface strings. The rest stays in English.
+- Prices and numbers follow the language's own format, for example `4.070 €` in German.
+
+Tools ▸ **Export strings for translators** downloads every interface string (7,650, most of them catalogue names) with the translations so far as CSV, and shows the coverage per language. New translations go in `js/ui/locales/<lang>.js`.
+
+**Right-to-left.** View ▸ **Right-to-left layout** (also in the language list) mirrors the interface: panels, toolbars and text alignment (`css/rtl.css`). The 3D view and the drawings keep their geometry. A future RTL language switches it on by itself. Code: `js/modules/a11y.js`, `js/ui/i18n.js`, `js/ui/locales/`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.
