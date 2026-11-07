@@ -53,6 +53,7 @@ export const BEAMS = { narrow: 'Narrow spot (25°)', medium: 'Downlight (45°)',
 
 export const OUTPUT = {
   viewport: { label: 'Viewport' },
+  preview: { label: '640×360 (preview)', w: 640, h: 360 },
   hd720: { label: '1280×720 (draft)', w: 1280, h: 720 },
   hd: { label: '1920×1080', w: 1920, h: 1080 },
   qhd: { label: '2560×1440', w: 2560, h: 1440 },
@@ -356,7 +357,7 @@ export class RenderStudio {
     this.buildLights();
     if (this.engine === 'profin') {
       V.updateCutaway(true);
-      this.pr.setSettings({ quality: S.quality, exposure: S.exposure, denoise: S.denoise });
+      this.pr.setSettings({ samples: S.samples || undefined, quality: S.quality, exposure: S.exposure, denoise: S.denoise });
       await this.compileProfin(rebuildScene);
       if (!this.active || this.engine !== 'profin') return; // (fell back to the classic engine)
       this.syncCamera(true);
@@ -690,7 +691,7 @@ export class RenderStudio {
       pt.setScene(this.v.scene, this.cam);
     }
     if (!moving && this.engine === 'vray') this.updateVrayPortals(); // camera went into / out of a closed room
-    const target = (QUALITY[this.settings.quality] || QUALITY.good).samples;
+    const target = this.settings.samples || (QUALITY[this.settings.quality] || QUALITY.good).samples; // samples: a fixed count (cloud render jobs)
     if (pt.samples < target || moving) {
       // adapt tile count to keep frames around 60–150 ms
       const now = performance.now();

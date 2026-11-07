@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from '../server.mjs';
 
 async function start() {
-  const server = await createServer({ dataDir: ':memory:', devLinks: true, appUrl: 'http://app.test/' });
+  const server = await createServer({ dataDir: ':memory:', devLinks: true, appUrl: 'http://app.test/', workerToken: 'wk-secret' });
   await new Promise((r) => server.listen(0, r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const call = async (method, path, body, token, raw) => {
@@ -279,5 +279,46 @@ test('live editing: hello, ops numbered and relayed, presence, comments, viewers
   const x = await connect('nope');
   assert.match((await x.next('error')).error, /Session/);
   a.close(); e.close();
+  await server.closeAll();
+});
+
+test('render farm: a job is priced, claimed by a worker, rendered, downloaded; cancel and stale jobs', async () => {
+  const { server, call, signIn } = await start();
+  const s = await signIn('ana@example.com'), co = s.companies[0].id;
+  const p = await call('POST', '/api/projects', { company: co, name: 'K', data: { v: 1 } }, s.session);
+  const data = { instances: [], definitions: [], room: {} }, view = { name: 'Front', p: [0, -3000, 1500], t: [0, 0, 900] };
+  assert.equal((await call('POST', '/api/renders', { company: co, data, scenes: [] }, s.session)).status, 400);
+  const j = await call('POST', '/api/renders', { company: co, project: p.data.id, name: 'K', data, settings: { quality: 'high', output: 'hd' }, scenes: [view, { ...view, name: 'Side' }] }, s.session);
+  assert.equal(j.status, 200);
+  assert.equal(j.data.price, 1.55); // 2 × 0.15 × 2.07 MP × 2.5
+  // workers need the token
+  const w = (method, path, body, raw) => fetch(`http://127.0.0.1:${server.address().port}${path}`, { method, headers: { Authorization: 'Bearer wk-secret', 'X-Worker': 'gpu-1', ...(raw ? {} : { 'Content-Type': 'application/json' }) }, body: raw || (body ? JSON.stringify(body) : undefined) }).then(async (r) => ({ status: r.status, data: await r.json().catch(() => null) }));
+  assert.equal((await fetch(`http://127.0.0.1:${server.address().port}/api/worker/claim`, { method: 'POST', headers: { Authorization: 'Bearer nope' } })).status, 401);
+  const c = await w('POST', '/api/worker/claim');
+  assert.equal(c.data.job.id, j.data.id);
+  assert.deepEqual(c.data.job.data, data);
+  assert.equal(c.data.job.scenes.length, 2);
+  assert.equal((await w('POST', '/api/worker/claim')).data.job, null); // nothing else queued
+  assert.equal((await w('POST', `/api/worker/jobs/${j.data.id}/progress`, { progress: 0.5, note: 'view 1 of 2' })).data.cancel, false);
+  const png = Buffer.from('89504e470d0a1a0a', 'hex');
+  assert.equal((await w('PUT', `/api/worker/jobs/${j.data.id}/files/01-Front.png`, null, png)).status, 200);
+  assert.equal((await w('POST', `/api/worker/jobs/${j.data.id}/done`, {})).data.status, 'done');
+  const got = await call('GET', `/api/renders/${j.data.id}`, null, s.session);
+  assert.equal(got.data.status, 'done');
+  assert.deepEqual(got.data.files, ['01-Front.png']);
+  const file = await fetch(`http://127.0.0.1:${server.address().port}/api/renders/${j.data.id}/files/01-Front.png`, { headers: { Authorization: `Bearer ${s.session}` } });
+  assert.equal(file.headers.get('content-type'), 'image/png');
+  assert.equal(Buffer.from(await file.arrayBuffer()).toString('hex'), '89504e470d0a1a0a');
+  // cancel: queued at once, running at the next progress report
+  const k = await call('POST', '/api/renders', { company: co, data, scenes: [view] }, s.session);
+  assert.equal((await call('DELETE', `/api/renders/${k.data.id}`, null, s.session)).data.status, 'cancelled');
+  const r = await call('POST', '/api/renders', { company: co, data, scenes: [view] }, s.session);
+  await w('POST', '/api/worker/claim');
+  await call('DELETE', `/api/renders/${r.data.id}`, null, s.session);
+  assert.equal((await w('POST', `/api/worker/jobs/${r.data.id}/progress`, { progress: 0.1 })).data.cancel, true);
+  assert.equal((await w('POST', `/api/worker/jobs/${r.data.id}/done`, {})).data.status, 'cancelled');
+  // the timeline
+  const tl = await call('GET', `/api/projects/${p.data.id}/timeline`, null, s.session);
+  assert.ok(tl.data.some((e) => /Cloud render sent: 2 views, High/.test(e.text)) && tl.data.some((e) => e.text === 'Cloud render finished: 1 image'));
   await server.closeAll();
 });

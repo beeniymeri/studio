@@ -164,3 +164,27 @@ CREATE TABLE IF NOT EXISTS comments (
   at BIGINT NOT NULL,
   resolved INTEGER NOT NULL DEFAULT 0
 );
+
+-- cloud render farm (roadmap item 11): a job is a project (stored as a file), render settings and the scenes to render;
+-- GPU workers claim jobs, report progress and upload the images
+CREATE TABLE IF NOT EXISTS render_jobs (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  project_id TEXT,
+  name TEXT NOT NULL,
+  settings TEXT NOT NULL,
+  scenes TEXT NOT NULL,
+  status TEXT NOT NULL,
+  progress REAL NOT NULL DEFAULT 0,
+  note TEXT,
+  files TEXT NOT NULL DEFAULT '[]',
+  price REAL NOT NULL DEFAULT 0,
+  worker TEXT,
+  error TEXT,
+  cancel INTEGER NOT NULL DEFAULT 0,
+  created_by TEXT NOT NULL,
+  created_at BIGINT NOT NULL,
+  started_at BIGINT,
+  beat_at BIGINT,
+  finished_at BIGINT
+);

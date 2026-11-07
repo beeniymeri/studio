@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node --no-warnings=ExperimentalWarning server.mjs",
     "dev": "DEV_LINKS=1 node --no-warnings=ExperimentalWarning server.mjs",
+    "worker": "node --no-warnings=ExperimentalWarning render-worker.mjs",
     "test": "node --no-warnings=ExperimentalWarning --test"
   },
-  "optionalDependencies": { "pg": "^8.13.0" }
+  "optionalDependencies": { "pg": "^8.13.0", "playwright-core": "1.48.2" }
 }

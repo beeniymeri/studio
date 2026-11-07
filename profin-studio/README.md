@@ -276,6 +276,28 @@ Running the walkthrough with `GPU=1` on a machine with a GPU also checks the ren
 - Render: the Good-quality render matches its stored baseline in `baselines/win32-gpu`.
 - Budget: 255 units take 12.4 ms per frame (95 %) with the instanced drawing.
 
+## Cloud render farm
+
+Tools ▸ Presentation ▸ **Render in the cloud…** sends the project to the cloud queue. You choose:
+
+- the views: the current view and any saved scenes;
+- the quality (Draft, Good, High or Final) and the size (640×360 up to 4K);
+- optionally the render elements (albedo, normal and depth).
+
+The dialog shows the price before sending. The server works out the price itself: per view, € 0.15 × megapixels × the quality factor (Draft ½, Good 1, High 2½, Final 6), at least € 0.10, and +25 % for the render elements. Billing is not connected yet: the price is kept with the job.
+
+The job list shows each job's progress and lets you cancel it or download the images. The project timeline records when a job is sent and when it finishes.
+
+GPU machines run `cloud/render-worker.mjs`:
+
+```bash
+API=… WORKER_TOKEN=… STUDIO_URL=… npm run worker
+```
+
+It claims jobs and opens the studio in a headless Chromium with WebGPU. It renders each view with PROFIN Render, the same engine as on your screen, and uploads the PNGs, reporting progress as it goes. It also notices a cancel. A job without a heartbeat for 10 minutes goes back to the queue.
+
+The walkthrough (`GPU=1 node run.mjs render-farm`) checks the whole loop on an RTX 4070: two views at 640×360 in about 6 s. Without a GPU it only checks the dialog and the queue, because software rendering takes minutes per view. Code: `js/modules/render-farm.js`, and `/api/renders` plus `/api/worker/*` in `cloud/server.mjs`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

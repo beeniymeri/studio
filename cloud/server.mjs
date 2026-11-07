@@ -41,6 +41,10 @@
 //        {order, barcode, undo?}   (marks the part done at the station; the project and the portal show the progress)
 //   GET  /api/projects/:id/comments → [{ id, target, parent, text, by, at, resolved }] · POST {target, text, parent?}
 //        (designer) · PUT /api/comments/:id {resolved} — comments pinned to instance ids, in threads
+//   POST /api/renders {company, project?, name, data, settings, scenes} → { id, price, ahead }   cloud render job
+//        (designer); GET /api/renders?company= · GET /api/renders/:id · GET …/:id/files/:name · DELETE (cancel)
+//   Workers (Authorization: Bearer WORKER_TOKEN): POST /api/worker/claim → { job } · POST /api/worker/jobs/:id/progress
+//        {progress, note} → { cancel } · PUT …/files/:name (PNG bytes) · POST …/done {error?}. Prices: renderPrice().
 //   WebSocket /api/live: live editing (roadmap item 20). The first message is { type: 'hello', session, project };
 //        then 'op' { ref, name, patch } (designers) is numbered and relayed to the others in the project's room
 //        ('ack' { ref, serial } back), 'presence' { at, sel } is relayed as is, and 'join' / 'leave' / 'comment' come
@@ -54,6 +58,15 @@ import { openDB } from './db.mjs';
 const DAY = 864e5;
 const now = () => Date.now();
 const id = (p) => `${p}${crypto.randomBytes(9).toString('base64url')}`;
+const id_ = id;
+/** Render tiers (cloud render farm): what a view costs by output size and quality — shown before sending, kept with the job. */
+export const RENDER_QUALITY = { draft: { label: 'Draft', k: 0.5 }, good: { label: 'Good', k: 1 }, high: { label: 'High', k: 2.5 }, ultra: { label: 'Final', k: 6 } };
+export const RENDER_OUTPUT = { preview: { label: '640×360', mp: 0.23 }, hd720: { label: '1280×720', mp: 0.92 }, hd: { label: '1920×1080', mp: 2.07 }, qhd: { label: '2560×1440', mp: 3.69 }, uhd: { label: '3840×2160 (4K)', mp: 8.29 }, square: { label: '2000×2000', mp: 4 }, portrait: { label: '1440×1800', mp: 2.59 } };
+/** € per job: per view 0.15 € × megapixels × quality factor (at least 0.10 €), render elements +25 %. */
+export function renderPrice(S, views) {
+  const one = Math.max(0.1, 0.15 * RENDER_OUTPUT[S.output].mp * RENDER_QUALITY[S.quality].k) * (S.elements ? 1.25 : 1);
+  return Math.round(one * views * 100) / 100;
+}
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const ROLE_RANK = { viewer: 1, designer: 2, owner: 3 };
 
@@ -248,6 +261,19 @@ export async function createServer(opts = {}) {
     };
   }
 
+  // ---------------------------------------------------------------- cloud render farm (roadmap item 11)
+  const workerToken = opts.workerToken ?? process.env.WORKER_TOKEN ?? '';
+  const STALE_MS = 10 * 60e3; // a running job without a heartbeat for this long goes back to the queue
+  async function worker(req) {
+    const m = /^Bearer\s+(\S+)$/.exec(req.headers.authorization || '');
+    if (!workerToken) throw fail(503, 'No render workers are configured (WORKER_TOKEN)');
+    const a = Buffer.from(sha(m?.[1] || '')), b = Buffer.from(sha(workerToken));
+    if (!m || !crypto.timingSafeEqual(a, b)) throw fail(401, 'Not a render worker');
+    return String(req.headers['x-worker'] || 'worker').slice(0, 60);
+  }
+  async function renderJob(id) { const j = await q.get('SELECT * FROM render_jobs WHERE id = ?', id); if (!j) throw fail(404, 'Not found'); return j; }
+  const jobOut = (j) => ({ id: j.id, name: j.name, project: j.project_id, status: j.status, progress: Number(j.progress), note: j.note, files: JSON.parse(j.files || '[]'), price: Number(j.price), scenes: JSON.parse(j.scenes).length, settings: JSON.parse(j.settings), error: j.error, created_at: Number(j.created_at), started_at: j.started_at && Number(j.started_at), finished_at: j.finished_at && Number(j.finished_at) });
+
   async function project(pid) {
     const p = await q.get('SELECT * FROM projects WHERE id = ? AND deleted = 0', pid);
     if (!p) throw fail(404, 'Not found');
@@ -371,6 +397,80 @@ export async function createServer(opts = {}) {
       const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    // ---- cloud render farm: jobs from the studio, GPU workers claim them
+    ['POST', /^\/api\/renders$/, async (req) => {
+      const u = await userOf(req), { company, project: pid = null, name = 'Render', data, settings = {}, scenes = [] } = await json(req);
+      await need(u, company, 'designer');
+      if (!data?.instances || !Array.isArray(scenes) || !scenes.length) throw fail(400, 'A render job needs the project and at least one view');
+      if (scenes.length > 40) throw fail(400, 'At most 40 views per job');
+      if (pid) { const pr = await project(pid); if (pr.company_id !== company) throw fail(404, 'Not found'); }
+      const S = { quality: RENDER_QUALITY[settings.quality] ? settings.quality : 'good', output: RENDER_OUTPUT[settings.output] ? settings.output : 'hd', lighting: String(settings.lighting || 'day').slice(0, 20), elements: !!settings.elements, ...(Number.isFinite(settings.samples) ? { samples: Math.max(1, Math.min(4096, settings.samples)) } : {}) };
+      const views = scenes.map((v, i) => ({ name: String(v.name || `View ${i + 1}`).slice(0, 60), p: (v.p || []).slice(0, 3).map(Number), t: (v.t || []).slice(0, 3).map(Number), ...(v.fov > 0 ? { fov: Number(v.fov) } : {}) }));
+      if (views.some((v) => v.p.length !== 3 || v.t.length !== 3 || [...v.p, ...v.t].some((x) => !Number.isFinite(x)))) throw fail(400, 'Every view needs a camera position and target');
+      const id = id_('R'), price = renderPrice(S, views.length);
+      await files.put(company, `render-${id}-job.json`, Buffer.from(JSON.stringify(data)));
+      await q.run('INSERT INTO render_jobs (id, company_id, project_id, name, settings, scenes, status, progress, files, price, cancel, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?)', id, company, pid, String(name).slice(0, 120), JSON.stringify(S), JSON.stringify(views), 'queued', '[]', price, u.email, now());
+      const ahead = (await q.get("SELECT COUNT(*) AS n FROM render_jobs WHERE status IN ('queued', 'running') AND id <> ?", id)).n;
+      if (pid) await logEvent(company, pid, null, 'render', `Cloud render sent: ${views.length} view${views.length > 1 ? 's' : ''}, ${RENDER_QUALITY[S.quality].label}, ${RENDER_OUTPUT[S.output].label}`, u.email);
+      return { id, price, ahead: Number(ahead) };
+    }],
+    ['GET', /^\/api\/renders$/, async (req, m, url) => {
+      const u = await userOf(req), company = url.searchParams.get('company');
+      await need(u, company, 'viewer');
+      return (await q.all('SELECT * FROM render_jobs WHERE company_id = ? ORDER BY created_at DESC LIMIT 50', company)).map(jobOut);
+    }],
+    ['GET', /^\/api\/renders\/([^/]+)$/, async (req, [, rid]) => {
+      const u = await userOf(req), j = await renderJob(rid);
+      await need(u, j.company_id, 'viewer');
+      return jobOut(j);
+    }],
+    ['GET', /^\/api\/renders\/([^/]+)\/files\/([A-Za-z0-9_.-]+)$/, async (req, [, rid, name]) => {
+      const u = await userOf(req), j = await renderJob(rid);
+      await need(u, j.company_id, 'viewer');
+      const buf = await files.get(j.company_id, `render-${rid}-${name}`);
+      if (!buf) throw fail(404, 'Not found');
+      return Object.assign(buf, { mime: /\.png$/.test(name) ? 'image/png' : /\.jpe?g$/.test(name) ? 'image/jpeg' : 'application/octet-stream' });
+    }],
+    ['DELETE', /^\/api\/renders\/([^/]+)$/, async (req, [, rid]) => {
+      const u = await userOf(req), j = await renderJob(rid);
+      await need(u, j.company_id, 'designer');
+      if (j.status === 'queued') await q.run("UPDATE render_jobs SET status = 'cancelled', finished_at = ? WHERE id = ?", now(), rid);
+      else if (j.status === 'running') await q.run('UPDATE render_jobs SET cancel = 1 WHERE id = ?', rid);
+      return jobOut(await renderJob(rid));
+    }],
+    ['POST', /^\/api\/worker\/claim$/, async (req) => {
+      const w = await worker(req);
+      await q.run("UPDATE render_jobs SET status = 'queued', worker = NULL WHERE status = 'running' AND beat_at < ?", now() - STALE_MS);
+      const j = await q.get("SELECT * FROM render_jobs WHERE status = 'queued' ORDER BY created_at LIMIT 1");
+      if (!j) return { job: null };
+      await q.run("UPDATE render_jobs SET status = 'running', worker = ?, started_at = ?, beat_at = ?, progress = 0 WHERE id = ? AND status = 'queued'", w, now(), now(), j.id);
+      const data = JSON.parse((await files.get(j.company_id, `render-${j.id}-job.json`))?.toString('utf8') || 'null');
+      return { job: { id: j.id, name: j.name, data, settings: JSON.parse(j.settings), scenes: JSON.parse(j.scenes) } };
+    }],
+    ['POST', /^\/api\/worker\/jobs\/([^/]+)\/progress$/, async (req, [, rid]) => {
+      await worker(req);
+      const j = await renderJob(rid), { progress = 0, note = '' } = await json(req);
+      await q.run('UPDATE render_jobs SET progress = ?, note = ?, beat_at = ? WHERE id = ?', Math.max(0, Math.min(1, Number(progress) || 0)), String(note).slice(0, 200), now(), rid);
+      return { cancel: !!j.cancel };
+    }],
+    ['PUT', /^\/api\/worker\/jobs\/([^/]+)\/files\/([A-Za-z0-9_.-]+)$/, async (req, [, rid, name]) => {
+      await worker(req);
+      const j = await renderJob(rid);
+      if (j.status !== 'running') throw fail(409, 'The job is not running');
+      await files.put(j.company_id, `render-${rid}-${name}`, await readBody(req, 80 * 1024 * 1024));
+      const list = JSON.parse(j.files || '[]');
+      if (!list.includes(name)) list.push(name);
+      await q.run('UPDATE render_jobs SET files = ?, beat_at = ? WHERE id = ?', JSON.stringify(list), now(), rid);
+      return { ok: true };
+    }],
+    ['POST', /^\/api\/worker\/jobs\/([^/]+)\/done$/, async (req, [, rid]) => {
+      await worker(req);
+      const j = await renderJob(rid), { error = null } = await json(req);
+      const status = j.cancel ? 'cancelled' : error ? 'failed' : 'done';
+      await q.run('UPDATE render_jobs SET status = ?, error = ?, progress = ?, finished_at = ? WHERE id = ?', status, error ? String(error).slice(0, 400) : null, status === 'done' ? 1 : Number(j.progress), now(), rid);
+      if (j.project_id) await logEvent(j.company_id, j.project_id, null, 'render', status === 'done' ? `Cloud render finished: ${((n) => `${n} image${n === 1 ? '' : 's'}`)(JSON.parse(j.files || '[]').length)}` : `Cloud render ${status}${error ? `: ${String(error).slice(0, 120)}` : ''}`, 'render farm');
+      return { status };
     }],
     // ---- comments pinned to instances (threads), shown live to everyone in the project
     ['GET', /^\/api\/projects\/([^/]+)\/comments$/, async (req, [, pid]) => {

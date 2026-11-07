@@ -70,6 +70,7 @@ const MODULES = [
   './plugins.js',
   './performance.js',
   './live-light.js',
+  './render-farm.js',
 ];
 
 const failed = [], status = [];
