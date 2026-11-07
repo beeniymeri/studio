@@ -6,6 +6,7 @@ import { board, materialName } from '../core/materials.js';
 import { swatchCSS } from './thumbs.js';
 import { REGISTRY } from '../core/registry.js';
 import { nestParts, loadNestSettings, renderNestTab } from '../modules/nesting.js';
+import { priceOf, bookFromRates } from '../core/pricing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n, d = 0) => Number(n).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -70,30 +71,9 @@ export function nest(parts, opts = {}) {
   return nestParts(parts, { ...loadNestSettings(), ...o });
 }
 
+/** The quote: the live price (js/core/pricing.js) with these rates; `rates.book` carries per-code and per-unit prices. */
 export function quote(model, rates) {
-  const { parts, hardware } = collect(model);
-  const S = summary(parts);
-  const lines = [];
-  for (const m of S.mats) {
-    const rate = rates[m.group] ?? rates.Carcass;
-    lines.push({ item: `${materialName(m.mat)} ${m.T} mm`, qty: m.area, unit: 'm²', rate, rateKey: m.group });
-  }
-  const edgeM = S.edges.filter(([k]) => k !== 'Polished').reduce((a, [, v]) => a + v, 0);
-  if (edgeM) lines.push({ item: 'Edge banding', qty: edgeM, unit: 'm', rate: rates.edging, rateKey: 'edging' });
-  const hwKey = (h) => (h.code.startsWith('HG-') && h.code !== 'HG-PLATE' ? 'hinge' : h.code.startsWith('RN-') ? 'runner' : h.code.startsWith('LF-') ? 'lift' : h.code.startsWith('PH-') ? 'handle' : h.code.startsWith('LG-') || h.code === 'KB-CLIP' ? 'leg' : h.code.startsWith('LED') ? 'led' : h.code.startsWith('GP-') ? 'profile' : h.code.startsWith('AP-') || /^[A-Z0-9]+-\d+$/.test(h.code) ? null : 'other');
-  const hw = new Map();
-  for (const h of hardware) {
-    const k = hwKey(h);
-    if (!k) continue;
-    hw.set(k, (hw.get(k) || 0) + h.qty);
-  }
-  const hwNames = { hinge: 'Hinges', runner: 'Drawer runners (pairs)', lift: 'Lift-up fittings', handle: 'Handles', leg: 'Legs & clips', led: 'LED strip (m)', profile: 'Handleless channel (m)', other: 'Small hardware' };
-  for (const [k, q] of hw) lines.push({ item: hwNames[k], qty: q, unit: ['led', 'profile'].includes(k) ? 'm' : 'pcs', rate: rates[k], rateKey: k });
-  const materials = lines.reduce((a, l) => a + l.qty * l.rate, 0);
-  const labour = (materials * rates.labour) / 100;
-  const net = materials + labour;
-  const vat = (net * rates.vat) / 100;
-  return { lines, materials, labour, net, vat, total: net + vat };
+  return priceOf(model, rates.book || bookFromRates(rates));
 }
 
 const csv = (rows) => '﻿' + rows.map((r) => r.map((v) => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
@@ -133,15 +113,17 @@ export function renderReports(model, tab, rates) {
   const ext = REGISTRY.reportTabs.find((t) => t.id === tab);
   if (ext) h += ext.html(model, { collect, parts, hardware, rates, buildDef, lookup: (id) => model.definitions.get(id) });
   if (tab === 'quote') {
-    const Q = quote(model, rates), c = rates.currency;
-    h += `<table class="grid"><thead><tr><th>Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Rate (${esc(c)})</th><th class="num">Amount</th></tr></thead><tbody>
-      ${Q.lines.map((l) => `<tr><td>${esc(l.item)}</td><td class="num">${fmt(l.qty, l.unit === 'pcs' ? 0 : 2)}</td><td>${l.unit}</td><td class="num"><input type="number" step="0.5" data-rate="${l.rateKey}" value="${l.rate}"/></td><td class="num">${fmt(l.qty * l.rate, 2)}</td></tr>`).join('')}
+    const Q = quote(model, rates), c = rates.currency, locked = model.room.project?.pricebook;
+    h += `${locked ? `<div class="note-bar"><b>🔒 Prices locked</b> — this project keeps the price book from when its offer was sent. Edits here change only this project. <button class="btn" data-cmd-reg="unlock-prices">Use today's prices</button></div>` : ''}
+      <table class="grid"><thead><tr><th>Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Rate (${esc(c)})</th><th class="num">Amount</th></tr></thead><tbody>
+      ${Q.lines.map((l) => `<tr><td>${esc(l.item)}</td><td class="num">${fmt(l.qty, l.unit === 'pcs' ? 0 : 2)}</td><td>${l.unit}</td><td class="num"><input type="number" step="0.5" data-rate="${esc(l.rateKey)}" value="${l.rate}"/></td><td class="num">${fmt(l.qty * l.rate, 2)}</td></tr>`).join('')}
       <tr class="total"><td colspan="4">Materials & hardware</td><td class="num">${fmt(Q.materials, 2)}</td></tr>
-      <tr><td colspan="3">Labour, assembly & installation</td><td class="num"><input type="number" data-rate="labour" value="${rates.labour}"/> %</td><td class="num">${fmt(Q.labour, 2)}</td></tr>
+      <tr><td colspan="3">Labour, assembly & installation${Q.unitLabour ? ` <span class="hint-inline">incl. ${fmt(Q.unitLabour, 2)} per-unit labour</span>` : ''}</td><td class="num"><input type="number" data-rate="labour" value="${rates.labour}"/> %</td><td class="num">${fmt(Q.labour, 2)}</td></tr>
+      ${Q.margin || rates.margin ? `<tr><td colspan="3">Margin</td><td class="num"><input type="number" data-rate="margin" value="${rates.margin || 0}"/> %</td><td class="num">${fmt(Q.margin, 2)}</td></tr>` : ''}
       <tr><td colspan="3">VAT</td><td class="num"><input type="number" data-rate="vat" value="${rates.vat}"/> %</td><td class="num">${fmt(Q.vat, 2)}</td></tr>
       <tr class="total"><td colspan="4">Total</td><td class="num">${esc(c)} ${fmt(Q.total, 2)}</td></tr></tbody></table>
-      <p class="hint">Rates are saved in this browser. Appliances, sinks and decor are excluded (client-supplied).</p>
-      ${REGISTRY.commands['quick-offer'] ? '<div class="btn-row"><button class="btn primary" data-cmd-reg="quick-offer">Quick offer from this quote</button><button class="btn" data-rtab="offer">Offer tab</button></div>' : ''}`;
+      <p class="hint">The same price shows live in the status bar and per unit in the inspector. Rates come from the company price book (Tools ▸ Price book… for per-code hardware, labour per unit type and margin). Appliances, sinks and decor are excluded (client-supplied).</p>
+      <div class="btn-row">${REGISTRY.commands['price-book'] ? '<button class="btn" data-cmd-reg="price-book">Price book…</button>' : ''}${REGISTRY.commands['quick-offer'] ? '<button class="btn primary" data-cmd-reg="quick-offer">Quick offer from this quote</button><button class="btn" data-rtab="offer">Offer tab</button>' : ''}</div>`;
   }
   return h;
 }

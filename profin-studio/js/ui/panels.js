@@ -404,7 +404,7 @@ export class UI {
     h += this.sec('hardware', 'Hardware', `<div class="fields one">
       ${sel(S('hinge'), 'Hinges', s.hinge, HINGES.map((x) => [x.code, x.name]))}${sel(S('runner'), 'Drawer runners', s.runner, RUNNERS.map((x) => [x.code, x.name]))}${sel(S('lift'), 'Lift-up fitting', s.lift, LIFTS.map((x) => [x.code, x.name]))}</div>`);
     // sections added by feature modules (fields use data-bind="spec.path" like the built-in ones)
-    for (const sec of REGISTRY.inspector) if ((!sec.kinds || sec.kinds.includes('cabinet')) && sec.applies(s, def)) h += this.sec(sec.id, sec.title, sec.html(s, { num, sel, chk, opt, esc, S, mats }));
+    for (const sec of REGISTRY.inspector) if ((!sec.kinds || sec.kinds.includes('cabinet')) && sec.applies(s, def)) h += this.sec(sec.id, sec.title, sec.html(s, { num, sel, chk, opt, esc, S, mats, def, inst: this.model.selected()[0], model: this.model }));
     const nP = data.parts.reduce((a, p) => a + p.qty, 0);
     h += this.sec('parts', `Parts (${nP}) · hardware (${data.hardware.length})`, `<table class="grid" style="font-size:11px"><tbody>
       ${data.parts.map((p) => `<tr><td>${esc(p.name)}</td><td class="num">${p.L}×${p.W}×${p.T}</td><td class="num">${p.qty}</td></tr>`).join('')}</tbody></table>

@@ -18,6 +18,8 @@ import { installHistory } from './ui/history.js';
 import { startTour, tourDone } from './ui/tour.js';
 import { setInferenceEnabled } from './view/inference.js';
 import { PlanView } from './view/plan.js';
+import { loadBook, bookFor, ratesFromBook } from './core/pricing.js';
+import { installPricing } from './ui/pricing.js';
 
 const $ = (s) => document.querySelector(s);
 const DEG = Math.PI / 180;
@@ -40,12 +42,13 @@ class App {
     this.ctrl = { step: 10, gap: 0 };
     this.lastSwap = {};
     this.library = store.get('profin-library', []);
-    this.rates = { ...DEFAULT_RATES, ...store.get('profin-rates', {}) };
+    this.book = loadBook(); // company price book (js/core/pricing.js); this.rates is its flat alias view
     this.ui = new UI(this);
     this.bindMenus();
     this.bindKeys();
     this.bindVCB();
     this.bindRender();
+    installPricing(this); // live price in the status bar and inspector, price book, price lock (before the shell builds the Tools menu)
     installShell(this);
     installHistory(this);
     this.plan = new PlanView(this); // editable plan beside the 3D view (View ▸ Plan beside 3D, Shift P)
@@ -80,6 +83,9 @@ class App {
     this.syncChecks();
     for (const fn of REGISTRY.onStart || []) { try { fn(this); } catch (e) { console.error('Module start-up failed:', e); } } // feature modules that need the running app
   }
+
+  /** The Quote-tab rates (aliases of the project's price book: locked snapshot or company book). */
+  get rates() { return ratesFromBook(bookFor(this.model, this.book)); }
 
   // ---------------------------------------------------------------- feedback & modal
   status(msg, vcb) {
@@ -700,8 +706,7 @@ class App {
     body.onchange = (e) => {
       const r = e.target.dataset.rate;
       if (!r) return;
-      this.rates[r] = Number(e.target.value) || 0;
-      store.set('profin-rates', this.rates);
+      this.setRate(r, e.target.value);
       this.openReports('quote');
     };
     $('#csv-cut').onclick = () => this.download('cut-list.csv', new Blob([cutListCSV(collect(this.model).parts)], { type: 'text/csv' }));

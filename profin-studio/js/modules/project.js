@@ -189,6 +189,7 @@ function issueVersion(app, note = '') {
   if (!P.code) { P.code = nextNumber('PRJ', 5); noteNumber(P.code); }
   const snap = snapshot(offerLines({ ...M, room: { ...M.room, project: P } }, app.rates || {}), { note });
   P.versions = addVersion(P.versions, snap);
+  if (!P.pricebook && app.book) P.pricebook = clone(app.book); // price lock: later price-book changes leave this offer alone (js/core/pricing.js)
   saveProject(app, 'Issue offer version', P);
   recordOffer(app, P, P.versions.at(-1)).catch(() => {});
   return P.versions.at(-1);

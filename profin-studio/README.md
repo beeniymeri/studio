@@ -85,6 +85,14 @@ Navigation and selection: left drag orbits, right drag pans, the wheel zooms to 
 
 Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · `F` zoom to selection · `V` walk · arrows nudge · `1–6` views · `Shift Z` zoom to fit · `Shift P` plan beside 3D · `[` / `]` library and inspector panels · `Ctrl K` search · `?` shortcut sheet · `Esc` cancel.
 
+## Live pricing
+
+The project's price is always on screen: the status pill shows the total incl. VAT (🔒 when locked) and opens the Quote report; the inspector's **Price** section shows the selected item's price excl. and incl. VAT, with a **Breakdown** popover (boards, edging, hardware, labour, margin, VAT). A change shows within a frame or two (a front material change in ~40 ms on a laptop).
+
+- **Price book** (Tools ▸ Price book…), stored with the company: boards per m² by material group, edge banding per metre, hardware per category and **per code** (the codes used in the project are listed), labour as % of materials plus a fixed amount **per unit type** (base, drawers, sink, wall, tall, corner), **margin %**, VAT and currency. The Quote tab's rates are the same book (the old keys stay as aliases), so the quote, the status pill, the inspector and the offers always agree.
+- **Price lock**: issuing an offer (Quick offer or a new offer version) stores the price book with the project; later price-book changes leave it alone, and edits made while it is locked change only that project. **Use today's prices** (Quote tab or Price book) removes the lock.
+- Code: `js/core/pricing.js` (`priceOf`, `instancePrice`; quantities memoised per definition id + spec, so only a changed definition is measured again) and `js/ui/pricing.js`; `quote()` in `js/ui/reports.js` delegates to `priceOf`.
+
 ## Walkthrough tests
 
 `tools/walkthrough/` drives the real app headless in the installed Edge or Chrome (playwright-core, no browser download): it serves the folder, builds the wizard kitchen and runs each file in `tests/` with real mouse and keyboard input. Run it before merging:

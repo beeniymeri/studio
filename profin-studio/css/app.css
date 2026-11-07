@@ -250,6 +250,16 @@ code { font: 11.5px var(--mono); background: var(--panel-2); padding: 1px 4px; b
 .floating button { margin-left: 10px; border: 0; border-radius: 6px; padding: 3px 9px; cursor: pointer; background: rgba(255, 255, 255, 0.92); color: var(--accent-ink); font-weight: 600; }
 .dim-label { position: absolute; left: 0; top: 0; display: none; padding: 3px 8px; background: var(--accent); color: #fff; font: 11.5px var(--mono); border-radius: 6px; pointer-events: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); z-index: 4; }
 .dim-label.tape, .dim-label.fixed { background: #e5484d; color: #fff; }
+.status-price { border: 0; background: var(--accent-soft); color: var(--accent-ink); font: 600 11.5px var(--mono); padding: 3px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.status-price:hover { filter: brightness(1.15); }
+.status-price .lock { margin-right: 4px; font-size: 10px; }
+.note-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; margin-bottom: 10px; border-radius: var(--radius-sm); background: var(--warn-soft); color: var(--text); font-size: 12px; }
+.price-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.price-line > div { display: flex; flex-direction: column; }
+.price-line span { color: var(--muted); font-size: 11.5px; }
+.price-big { font: 600 16px var(--mono); }
+.price-pop { max-width: 420px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel); color: var(--text); box-shadow: var(--shadow-lg); }
+.price-pop h4 { margin: 0 0 8px; }
 .dim-label.infer { font: 600 11px var(--sans, system-ui); padding: 2px 7px; z-index: 5; }
 #toasts { position: absolute; left: 50%; bottom: calc(var(--hud-bottom) + 8px); transform: translateX(-50%); display: flex; flex-direction: column-reverse; gap: 6px; z-index: 8; pointer-events: none; max-width: min(460px, calc(100% - 24px)); }
 .toast { display: flex; align-items: flex-start; gap: 9px; padding: 9px 13px; background: var(--glass-2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--text); border: 1px solid var(--glass-line); border-radius: 10px; box-shadow: var(--shadow); opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: auto; font-size: 12.5px; line-height: 1.4; }
