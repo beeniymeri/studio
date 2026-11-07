@@ -102,6 +102,10 @@ export function installCloud(app) {
       }
       setState('synced');
     } catch (e) {
+      if (e instanceof CloudError && e.status === 409 && app.collab?.live) { // live editing: everyone has the same model, so save on top
+        S.project.version = e.body?.version ?? S.project.version; ls.set(BIND, S.project); S.dirty = true; setState('pending');
+        return;
+      }
       if (e instanceof CloudError && e.status === 409) { setState('conflict'); conflictDialog(e.body); }
       else if (e instanceof CloudError && e.status === 401) { setState('error', 'sign in again'); app.toast('Cloud: your session ended. Sign in again to keep syncing.', 'warn'); }
       else if (e instanceof CloudError) setState('error', e.message);
@@ -114,7 +118,8 @@ export function installCloud(app) {
   const schedule = () => { if (!S.project || !C.signedIn) return; S.dirty = true; setState(S.state === 'offline' ? 'offline' : 'pending'); clearTimeout(S.timer); S.timer = setTimeout(sync, SYNC_MS); };
   app.cloudPush = push;
 
-  M.on((type) => { if (type === 'selection' || S.loading || S.state === 'conflict') return; if (S.project) schedule(); });
+  // someone else's live change is saved by them, not here (js/modules/collab.js)
+  M.on((type) => { if (type === 'selection' || S.loading || S.state === 'conflict' || M.applyingRemote) return; if (S.project) schedule(); });
   window.addEventListener('online', () => { if (S.project && (S.dirty || S.state === 'offline')) sync(); });
   // a new project in the studio is not the cloud project any more
   for (const k of ['generate', 'newRoom']) { const f = app[k].bind(app); app[k] = (...a) => { if (S.project) { bind(null); app.toast('New project: Save to the cloud to keep it there.'); } return f(...a); }; }

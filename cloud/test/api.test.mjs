@@ -219,3 +219,65 @@ test('production: an order, station links, scans, progress in the project and th
   assert.equal((await call('GET', `/api/station/${cut}`)).status, 404);
   await server.closeAll();
 });
+
+test('live editing: hello, ops numbered and relayed, presence, comments, viewers read only', async () => {
+  const { server, call, signIn } = await start();
+  const ana = await signIn('ana@example.com'), c = ana.companies[0].id;
+  const ben = await signIn('ben@example.com'), eve = await signIn('eve@example.com');
+  await call('POST', `/api/companies/${c}/members`, { email: 'ben@example.com', role: 'designer' }, ana.session);
+  await call('POST', `/api/companies/${c}/members`, { email: 'eve@example.com', role: 'viewer' }, ana.session);
+  const p = await call('POST', '/api/projects', { company: c, name: 'K', data: { a: 1 } }, ana.session);
+  const url = `ws://127.0.0.1:${server.address().port}/api/live`;
+  const connect = (session, project = p.data.id) => new Promise((resolve, reject) => {
+    const ws = new WebSocket(url), inbox = [], waiters = [];
+    ws.next = (type) => new Promise((r) => { const i = inbox.findIndex((m) => m.type === type); if (i >= 0) r(inbox.splice(i, 1)[0]); else waiters.push([type, r]); });
+    ws.onmessage = (e) => { const m = JSON.parse(e.data), w = waiters.findIndex(([t]) => t === m.type); if (w >= 0) waiters.splice(w, 1)[0][1](m); else inbox.push(m); };
+    ws.onopen = () => { ws.send(JSON.stringify({ type: 'hello', session, project })); resolve(ws); };
+    ws.onerror = reject;
+  });
+  const a = await connect(ana.session);
+  const wa = await a.next('welcome');
+  assert.equal(wa.peers.length, 0);
+  assert.equal(wa.you.edit, true);
+  const b = await connect(ben.session);
+  const wb = await b.next('welcome');
+  assert.equal(wb.peers[0].name, 'ana');
+  assert.equal((await a.next('join')).peer.name, 'ben');
+  // an op from Ben: numbered, relayed to Ana, acknowledged to Ben
+  const patch = { insts: { I1: { id: 'I1', defId: 'D1', pos: [100, 0, 0] } } };
+  b.send(JSON.stringify({ type: 'op', ref: 7, name: 'Move', patch }));
+  const op = await a.next('op'), ack = await b.next('ack');
+  assert.deepEqual(op.patch, patch);
+  assert.equal(op.from, wb.you.id);
+  assert.equal(ack.ref, 7);
+  assert.equal(ack.serial, op.serial);
+  // presence
+  a.send(JSON.stringify({ type: 'presence', at: [1, 2, 3], sel: ['I1'] }));
+  const pr = await b.next('presence');
+  assert.deepEqual(pr.at, [1, 2, 3]);
+  // a viewer watches but cannot edit
+  const e = await connect(eve.session);
+  assert.equal((await e.next('welcome')).you.edit, false);
+  e.send(JSON.stringify({ type: 'op', ref: 1, name: 'X', patch }));
+  assert.match((await e.next('error')).error, /Viewers/);
+  // comments pinned to an instance reach everyone live
+  const cm = await call('POST', `/api/projects/${p.data.id}/comments`, { target: 'I1', text: 'Move this 50 mm left?' }, ana.session);
+  assert.equal(cm.status, 200);
+  assert.equal((await b.next('comment')).comment.text, 'Move this 50 mm left?');
+  const reply = await call('POST', `/api/projects/${p.data.id}/comments`, { target: 'I1', text: 'Done', parent: cm.data.id }, ben.session);
+  await call('PUT', `/api/comments/${cm.data.id}`, { resolved: true }, ana.session);
+  const list = await call('GET', `/api/projects/${p.data.id}/comments`, null, eve.session);
+  assert.equal(list.data.length, 2);
+  assert.ok(list.data.every((x) => x.resolved));
+  assert.equal(list.data[1].parent, cm.data.id);
+  assert.equal((await call('POST', `/api/projects/${p.data.id}/comments`, { target: 'I1', text: 'x' }, eve.session)).status, 403);
+  void reply;
+  // leaving
+  b.close();
+  assert.equal((await a.next('leave')).id, wb.you.id);
+  // a bad session is refused
+  const x = await connect('nope');
+  assert.match((await x.next('error')).error, /Session/);
+  a.close(); e.close();
+  await server.closeAll();
+});

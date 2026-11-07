@@ -218,6 +218,20 @@ Tools ▸ Production ▸ **Assembly booklet (A4)** prints one section per cabine
 
 **Assembly overview (wall page)** is one A4 landscape page with every unit assembled (size, parts, steps) and the hardware totals for the project. Both are also on the Assembly report tab. The drawings use the exploded view's rules by role, so they match the 3D viewer and the shop-floor station. Code: `js/production/booklet.js`, `js/production/assembly.js`, `js/modules/assembly-booklet.js`.
 
+## Live editing and comments
+
+Tools ▸ Project ▸ **Live editing…** joins the cloud project's room, and everyone in it edits the same kitchen. Joining takes the current state from those already there.
+
+- **Changes travel as they happen.** Every change (and every undo or redo) goes out as the parts of the project it touched: units, unit types, the room and its scenes. Others see it at once.
+- **Undo stays your own.** Other people's changes add nothing to your undo list. While live, undo keeps your last 20 steps and never takes back what others did.
+- **The last change wins** when two people change the same unit at the same moment. That change is kept for everyone, and both people get a message saying so.
+- **Presence.** A marker with each person's name stands where they point in 3D, and their selection is outlined in their colour.
+- **Comments pinned to units.** The inspector's **Comments** section holds the selected unit's thread (type and press Enter). The live panel lists every open and resolved thread, with reply, resolve and go-to-unit. New comments reach everyone live.
+
+The status bar shows **Live** with each person's initial and the number of open comments. A dropped connection reconnects on its own, and a project that was live rejoins after a reload.
+
+Saving keeps working while live: a version conflict saves on top, because everyone has the same model. Viewers can watch and read but not edit. Code: `js/modules/collab.js`, and the WebSocket room `/api/live` plus `/api/projects/:id/comments` in `cloud/server.mjs` (no new dependency). One server process keeps the rooms.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

@@ -39,6 +39,12 @@
 //   POST /api/stations {company, station, name} → { token }   a shop-floor tablet link (designer); GET ?company=, DELETE
 //   GET  /api/station/:token (no account) → open orders · GET …/orders/:id · POST …/scan {barcode} · POST …/done
 //        {order, barcode, undo?}   (marks the part done at the station; the project and the portal show the progress)
+//   GET  /api/projects/:id/comments → [{ id, target, parent, text, by, at, resolved }] · POST {target, text, parent?}
+//        (designer) · PUT /api/comments/:id {resolved} — comments pinned to instance ids, in threads
+//   WebSocket /api/live: live editing (roadmap item 20). The first message is { type: 'hello', session, project };
+//        then 'op' { ref, name, patch } (designers) is numbered and relayed to the others in the project's room
+//        ('ack' { ref, serial } back), 'presence' { at, sel } is relayed as is, and 'join' / 'leave' / 'comment' come
+//        from the server; 'sync-request' / 'sync' {to, state} hand the current state to a newcomer. One process keeps the rooms (run a single instance, or put a pub/sub behind it).
 
 import http from 'http';
 import crypto from 'crypto';
@@ -76,6 +82,10 @@ export async function createServer(opts = {}) {
   async function userOf(req) {
     const m = /^Bearer\s+(\S+)$/.exec(req.headers.authorization || '');
     if (!m) throw fail(401, 'Sign in first');
+    return userByToken(m[1]);
+  }
+  async function userByToken(token) {
+    const m = [null, token];
     const s = await q.get('SELECT s.user_id, s.expires_at, u.email, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?', sha(m[1]));
     if (!s || s.expires_at < now()) throw fail(401, 'Session expired: sign in again');
     return { id: s.user_id, email: s.email, name: s.name };
@@ -150,6 +160,92 @@ export async function createServer(opts = {}) {
       if (part) return { o, data, part };
     }
     throw fail(404, `No open order has the part ${c}`);
+  }
+
+  const commentOut = (c) => ({ id: c.id, target: c.target, parent: c.parent || null, text: c.text, by: c.by_whom, at: Number(c.at), resolved: !!c.resolved });
+
+  // ---------------------------------------------------------------- live editing (WebSocket, RFC 6455, no dependency)
+  const COLORS = ['#e8590c', '#2f9e44', '#1971c2', '#c2255c', '#6741d9', '#0c8599', '#e67700', '#5c940d'];
+  const live = {
+    rooms: new Map(), // project id → { serial, clients: Set }
+    room(pid) { if (!this.rooms.has(pid)) this.rooms.set(pid, { serial: 0, clients: new Set() }); return this.rooms.get(pid); },
+    broadcast(pid, msg, except = null) { const r = this.rooms.get(pid); if (!r) return; const data = JSON.stringify(msg); for (const c of r.clients) if (c !== except) c.send(data); },
+  };
+  function wsAccept(req, socket) {
+    const key = req.headers['sec-websocket-key'];
+    if (!key || (req.headers.upgrade || '').toLowerCase() !== 'websocket') { socket.destroy(); return null; }
+    const accept = crypto.createHash('sha1').update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
+    socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+    socket.setNoDelay(true);
+    let buf = Buffer.alloc(0), parts = [], closed = false;
+    const frame = (op, payload) => {
+      const n = payload.length, head = n < 126 ? Buffer.from([0x80 | op, n]) : n < 65536 ? Buffer.from([0x80 | op, 126, n >> 8, n & 255]) : Buffer.concat([Buffer.from([0x80 | op, 127]), (() => { const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt(n)); return b; })()]);
+      if (!closed) socket.write(Buffer.concat([head, payload]));
+    };
+    const ws = {
+      send: (text) => frame(1, Buffer.from(text, 'utf8')),
+      close: (code = 1000) => { if (closed) return; const b = Buffer.alloc(2); b.writeUInt16BE(code); frame(8, b); closed = true; socket.end(); },
+      onmessage: null, onclose: null,
+    };
+    socket.on('data', (chunk) => {
+      buf = Buffer.concat([buf, chunk]);
+      for (;;) {
+        if (buf.length < 2) return;
+        const fin = buf[0] & 0x80, op = buf[0] & 15, masked = buf[1] & 0x80;
+        let len = buf[1] & 127, off = 2;
+        if (len === 126) { if (buf.length < 4) return; len = buf.readUInt16BE(2); off = 4; } else if (len === 127) { if (buf.length < 10) return; len = Number(buf.readBigUInt64BE(2)); off = 10; }
+        if (len > 16 * 1024 * 1024 || !masked) { ws.close(1009); return; } // clients must mask; 16 MB at most
+        if (buf.length < off + 4 + len) return;
+        const mask = buf.subarray(off, off + 4), data = Buffer.from(buf.subarray(off + 4, off + 4 + len));
+        for (let i = 0; i < data.length; i++) data[i] ^= mask[i & 3];
+        buf = buf.subarray(off + 4 + len);
+        if (op === 8) { ws.close(); return; }
+        if (op === 9) { frame(10, data); continue; }
+        if (op === 10) continue;
+        parts.push(data);
+        if (fin) { const text = Buffer.concat(parts).toString('utf8'); parts = []; try { ws.onmessage?.(text); } catch (e) { console.error(e); } }
+      }
+    });
+    const gone = () => { if (ws.gone) return; ws.gone = true; closed = true; ws.onclose?.(); };
+    socket.on('close', gone); socket.on('error', gone); socket.on('end', gone);
+    return ws;
+  }
+  async function liveSession(ws) {
+    let me = null, room = null;
+    ws.onclose = () => { if (room && me) { room.clients.delete(ws); live.broadcast(me.project, { type: 'leave', id: me.id }); if (!room.clients.size) live.rooms.delete(me.project); } };
+    ws.onmessage = async (text) => {
+      let m; try { m = JSON.parse(text); } catch { return; }
+      if (!me) {
+        if (m.type !== 'hello') return ws.close(4001);
+        try {
+          const u = await userByToken(m.session), pr = await project(m.project), role = await need(u, pr.company_id, 'viewer');
+          room = live.room(pr.id);
+          const n = room.clients.size;
+          me = { id: crypto.randomBytes(6).toString('base64url'), user: u.email, name: u.name || u.email.split('@')[0], color: COLORS[(room.serial + n) % COLORS.length], role, project: pr.id, edit: ROLE_RANK[role] >= ROLE_RANK.designer };
+          ws.me = me;
+          const peers = [...room.clients].map((c) => ({ id: c.me.id, name: c.me.name, color: c.me.color, at: c.at || null, sel: c.sel || [] }));
+          room.clients.add(ws);
+          ws.send(JSON.stringify({ type: 'welcome', you: { id: me.id, name: me.name, color: me.color, edit: me.edit }, peers, serial: room.serial }));
+          live.broadcast(pr.id, { type: 'join', peer: { id: me.id, name: me.name, color: me.color } }, ws);
+        } catch (e) { ws.send(JSON.stringify({ type: 'error', error: e.message })); ws.close(4003); }
+        return;
+      }
+      if (m.type === 'op') {
+        if (!me.edit) return ws.send(JSON.stringify({ type: 'error', error: 'Viewers can watch but not edit', ref: m.ref }));
+        const serial = ++room.serial;
+        live.broadcast(me.project, { type: 'op', from: me.id, name: String(m.name || 'Edit').slice(0, 120), patch: m.patch, serial }, ws);
+        ws.send(JSON.stringify({ type: 'ack', ref: m.ref, serial }));
+      } else if (m.type === 'sync-request') { // a newcomer asks someone already editing for the current state
+        const other = [...room.clients].find((c) => c !== ws && c.me);
+        if (other) other.send(JSON.stringify({ type: 'sync-request', from: me.id }));
+      } else if (m.type === 'sync' && m.to) {
+        const to = [...room.clients].find((c) => c.me?.id === m.to);
+        to?.send(JSON.stringify({ type: 'sync', from: me.id, state: m.state }));
+      } else if (m.type === 'presence') {
+        ws.at = Array.isArray(m.at) ? m.at.slice(0, 3).map(Number) : null; ws.sel = Array.isArray(m.sel) ? m.sel.slice(0, 50).map(String) : [];
+        live.broadcast(me.project, { type: 'presence', from: me.id, at: ws.at, sel: ws.sel }, ws);
+      }
+    };
   }
 
   async function project(pid) {
@@ -275,6 +371,32 @@ export async function createServer(opts = {}) {
       const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    // ---- comments pinned to instances (threads), shown live to everyone in the project
+    ['GET', /^\/api\/projects\/([^/]+)\/comments$/, async (req, [, pid]) => {
+      const u = await userOf(req), pr = await project(pid);
+      await need(u, pr.company_id, 'viewer');
+      return (await q.all('SELECT * FROM comments WHERE project_id = ? ORDER BY at', pid)).map(commentOut);
+    }],
+    ['POST', /^\/api\/projects\/([^/]+)\/comments$/, async (req, [, pid]) => {
+      const u = await userOf(req), pr = await project(pid), { target, text, parent = null } = await json(req);
+      await need(u, pr.company_id, 'designer');
+      if (!target || !String(text || '').trim()) throw fail(400, 'A comment needs a target and some text');
+      const c = { id: id('C'), project_id: pid, target: String(target).slice(0, 80), parent, text: String(text).trim().slice(0, 4000), by_whom: u.name || u.email, at: now(), resolved: 0 };
+      await q.run('INSERT INTO comments (id, project_id, target, parent, text, by_whom, at, resolved) VALUES (?, ?, ?, ?, ?, ?, ?, 0)', c.id, pid, c.target, parent, c.text, c.by_whom, c.at);
+      live.broadcast(pid, { type: 'comment', comment: commentOut(c) });
+      return commentOut(c);
+    }],
+    ['PUT', /^\/api\/comments\/([^/]+)$/, async (req, [, cid]) => {
+      const u = await userOf(req), c = await q.get('SELECT * FROM comments WHERE id = ?', cid);
+      if (!c) throw fail(404, 'Not found');
+      const pr = await project(c.project_id);
+      await need(u, pr.company_id, 'designer');
+      const { resolved } = await json(req);
+      await q.run('UPDATE comments SET resolved = ? WHERE id = ? OR parent = ?', resolved ? 1 : 0, cid, cid);
+      const out = commentOut({ ...c, resolved: resolved ? 1 : 0 });
+      live.broadcast(c.project_id, { type: 'comment', comment: out });
+      return out;
     }],
     // ---- production: orders from the studio, stations on the shop floor (js/modules/shopfloor.js, station.html)
     ['POST', /^\/api\/projects\/([^/]+)\/orders$/, async (req, [, pid]) => {
@@ -594,7 +716,12 @@ export async function createServer(opts = {}) {
       send(res, status, req.method === 'HEAD' ? undefined : e.body || { error: status === 500 ? 'Server error' : e.message }, cors);
     }
   });
-  server.closeAll = async () => { await new Promise((r) => server.close(r)); await q.close(); };
+  server.on('upgrade', (req, socket) => {
+    if (new URL(req.url, 'http://x').pathname !== '/api/live') return socket.destroy();
+    const ws = wsAccept(req, socket);
+    if (ws) liveSession(ws);
+  });
+  server.closeAll = async () => { for (const r of live.rooms.values()) for (const c of r.clients) c.close(1001); live.rooms.clear(); server.closeAllConnections?.(); await new Promise((r) => server.close(r)); await q.close(); };
   return server;
 }
 

@@ -152,3 +152,15 @@ CREATE TABLE IF NOT EXISTS stations (
   created_at BIGINT NOT NULL,
   revoked INTEGER NOT NULL DEFAULT 0
 );
+
+-- comments pinned to an instance (or a wall / opening) of a project, in threads (roadmap item 20)
+CREATE TABLE IF NOT EXISTS comments (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  target TEXT NOT NULL,
+  parent TEXT,
+  text TEXT NOT NULL,
+  by_whom TEXT NOT NULL,
+  at BIGINT NOT NULL,
+  resolved INTEGER NOT NULL DEFAULT 0
+);

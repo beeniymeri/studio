@@ -62,18 +62,20 @@ export class Model {
   snapshot() {
     return JSON.stringify({ d: [...this.definitions.values()], i: [...this.instances.values()], t: this.tags, r: this.room, s: this.scenes, m: this.materials, a: this.annotations });
   }
-  restore(snap) {
+  restore(snap, cause = 'restore') {
     const s = JSON.parse(snap);
     this.definitions = new Map(s.d.map((d) => [d.id, d]));
     this.instances = new Map(s.i.map((i) => [i.id, i]));
     this.tags = s.t; this.room = s.r; this.scenes = s.s || []; this.materials = s.m || [];
     this.annotations = s.a || [];
     for (const id of [...this.selection]) if (!this.exists(id)) this.selection.delete(id);
-    this.emit('reset');
+    this.emit('reset', { cause });
   }
   /**
    * Run `fn` as one undo step. `opts.amend`: an undo entry (from lastOp()) that this change refines — when it is still
    * the newest step, the change joins it instead of adding a second step (typing an exact value after a drag).
+   * `opts.remote`: a change made by someone else in a live session (js/modules/collab.js) — it adds no undo step, keeps
+   * the redo stack, and the 'op' event says remote: true so it is not sent back out.
    */
   op(name, fn, opts = {}) {
     const before = this.snapshot();
@@ -86,13 +88,13 @@ export class Model {
       if (outer && !opts.noConstraints) notes = this.applyConstraints();
     } catch (e) { if (outer) this._changes = null; this.restore(before); throw e; }
     if (outer) this._changes = null;
-    if (amend) amend.name = name;
+    if (opts.remote) { /* someone else's change: not on this user's undo stack */ } else if (amend) amend.name = name;
     else {
       this.undoStack.push({ name, snap: before });
       if (this.undoStack.length > 150) this.undoStack.shift();
     }
-    this.redoStack = [];
-    this.emit('op', { name, notes });
+    if (!opts.remote) this.redoStack = [];
+    this.emit('op', { name, notes, remote: !!opts.remote });
     return result;
   }
   /** The newest undo entry (or null): pass it as `amend` to op() to refine that step. */
@@ -103,7 +105,7 @@ export class Model {
     const e = from.pop();
     if (!e) return null;
     to.push({ name: e.name, snap: this.snapshot() });
-    this.restore(e.snap);
+    this.restore(e.snap, from === this.undoStack ? 'undo' : 'redo');
     return e.name;
   }
 
@@ -254,7 +256,7 @@ export class Model {
     this.assets = new Map(Object.entries(json.assets || {}));
     this.selection.clear();
     this.undoStack = []; this.redoStack = [];
-    this.emit('reset');
+    this.emit('reset', { cause: 'load' });
   }
   clear() {
     this.definitions.clear(); this.instances.clear(); this.selection.clear();
