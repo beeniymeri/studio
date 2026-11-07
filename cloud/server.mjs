@@ -50,6 +50,9 @@
 //        (new version) · DELETE (withdraw) · POST /api/market/:id/install {company} → { data, version } (free or bought)
 //        · POST …/checkout {company} → Stripe Checkout or, with PAYMENTS_DEV, owned at once · POST …/reviews {stars,
 //        text} (companies that installed it) · GET /api/market-owned?company= (installed items, newer versions)
+//   POST /api/assistant {company, prompt, context} → { summary, actions }   the AI assistant's plan (designer). Claude
+//        (ASSISTANT_MODEL, default claude-opus-5-5) with structured outputs; credentials from the environment
+//        (ANTHROPIC_API_KEY …, never sent to the browser). The studio shows the plan and runs it after approval.
 //   WebSocket /api/live: live editing (roadmap item 20). The first message is { type: 'hello', session, project };
 //        then 'op' { ref, name, patch } (designers) is numbered and relayed to the others in the project's room
 //        ('ack' { ref, serial } back), 'presence' { at, sel } is relayed as is, and 'join' / 'leave' / 'comment' come
@@ -286,6 +289,58 @@ export async function createServer(opts = {}) {
   const marketOut = (m, extra = {}) => ({ id: m.id, kind: m.kind, title: m.title, description: m.description, tags: m.tags ? m.tags.split(',').filter(Boolean) : [], licence: m.licence, licenceText: LICENCES[m.licence], price: Number(m.price), currency: m.currency, version: Number(m.version), notes: m.notes, publisher: m.publisher, installs: Number(m.installs), rating: m.rating_n ? Math.round((m.rating_sum / m.rating_n) * 10) / 10 : null, reviews: Number(m.rating_n), thumb: !!m.thumb, updated_at: Number(m.updated_at), withdrawn: !!m.withdrawn, ...extra });
   const owned = (mid, company) => q.get('SELECT * FROM market_owned WHERE item_id = ? AND company_id = ?', mid, company);
 
+  // ---------------------------------------------------------------- AI assistant (roadmap item 24)
+  const NUM = { anyOf: [{ type: 'number' }, { type: 'null' }] }, STR = { anyOf: [{ type: 'string' }, { type: 'null' }] };
+  const PLAN_SCHEMA = {
+    type: 'object', additionalProperties: false, required: ['summary', 'actions'],
+    properties: {
+      summary: { type: 'string' },
+      actions: { type: 'array', items: { type: 'object', additionalProperties: false,
+        required: ['op', 'ids', 'dx', 'dy', 'dz', 'angle', 'width', 'style', 'part', 'material', 'code', 'x', 'y', 'open', 'why'],
+        properties: {
+          op: { type: 'string', enum: ['move', 'rotate', 'delete', 'set_width', 'set_style', 'set_material', 'set_handle', 'add_unit', 'open'] },
+          ids: { type: 'array', items: { type: 'string' } }, dx: NUM, dy: NUM, dz: NUM, angle: NUM, width: NUM, style: STR,
+          part: { anyOf: [{ type: 'string', enum: ['front', 'body', 'worktop', 'floor', 'walls'] }, { type: 'null' }] },
+          material: STR, code: STR, x: NUM, y: NUM, open: { anyOf: [{ type: 'boolean' }, { type: 'null' }] }, why: { type: 'string' },
+        } } },
+    },
+  };
+  const PLAN_SYSTEM = `You plan edits to a kitchen design in PROFIN Studio, a cabinet design app.
+The user message has the project (units with ids, sizes in mm, positions; the styles, materials and catalogue codes you may use) and a request.
+Answer with a plan: a short summary for the designer and the actions that carry the request out.
+- Use only the actions in the schema, and only ids, style ids, material codes, handle codes and catalogue codes that appear in the project. Never invent one.
+- Coordinates are mm: x to the right along the back wall, y negative towards the room, z up; angles in degrees. move takes dx/dy/dz (relative); rotate takes angle (relative); set_width takes width; set_material takes part and material (ids empty = every unit); set_handle takes code (ids empty = every unit); add_unit takes code, x, y, angle; open takes open.
+- Fill every field; put null in the ones an action doesn't use, and [] for ids it doesn't use.
+- Keep the plan as small as the request allows. If something can't be done with these actions, leave it out and say so in the summary.`;
+  async function assistantPlan(prompt, context) {
+    if (opts.assistant) return opts.assistant(prompt, context, { schema: PLAN_SCHEMA, system: PLAN_SYSTEM }); // tests
+    let Anthropic;
+    try { ({ default: Anthropic } = await import('@anthropic-ai/sdk')); } catch { throw fail(501, 'The assistant is not set up on this server: npm install @anthropic-ai/sdk and set the credentials'); }
+    const client = new Anthropic();
+    let res;
+    try {
+      res = await client.beta.messages.create({
+        model: process.env.ASSISTANT_MODEL || 'claude-opus-5-5',
+        max_tokens: 16000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'medium', format: { type: 'json_schema', schema: PLAN_SCHEMA } },
+        system: PLAN_SYSTEM,
+        messages: [{ role: 'user', content: [{ type: 'text', text: `The project:\n${JSON.stringify(context)}` }, { type: 'text', text: `Request: ${prompt}` }] }],
+      });
+    } catch (e) {
+      if (e instanceof Anthropic.AuthenticationError) throw fail(501, 'The assistant is not set up on this server: no valid credentials');
+      if (e instanceof Anthropic.RateLimitError) throw fail(429, 'The assistant is busy: try again in a minute');
+      if (e instanceof Anthropic.APIError) throw fail(502, `The assistant failed (${e.status})`);
+      if (/authentication|api key|credentials/i.test(String(e?.message))) throw fail(501, 'The assistant is not set up on this server: no credentials');
+      throw e;
+    }
+    if (res.stop_reason === 'refusal') throw fail(422, 'The assistant declined this request');
+    if (res.stop_reason === 'max_tokens') throw fail(502, 'The plan was cut short: ask for less at once');
+    const text = res.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+    try { return JSON.parse(text); } catch { throw fail(502, 'The assistant gave no usable plan'); }
+  }
+
   async function project(pid) {
     const p = await q.get('SELECT * FROM projects WHERE id = ? AND deleted = 0', pid);
     if (!p) throw fail(404, 'Not found');
@@ -409,6 +464,16 @@ export async function createServer(opts = {}) {
       const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    // ---- AI assistant
+    ['POST', /^\/api\/assistant$/, async (req) => {
+      const u = await userOf(req), { company, prompt, context } = await json(req);
+      await need(u, company, 'designer');
+      if (!String(prompt || '').trim()) throw fail(400, 'Ask for something');
+      if (JSON.stringify(context || {}).length > 400000) throw fail(413, 'The project is too large for the assistant');
+      const plan = await assistantPlan(String(prompt).slice(0, 4000), context || {});
+      if (!plan || !Array.isArray(plan.actions)) throw fail(502, 'The assistant gave no usable plan');
+      return { summary: String(plan.summary || ''), actions: plan.actions.slice(0, 60) };
     }],
     // ---- marketplace
     ['GET', /^\/api\/market$/, async (req, m, url) => {

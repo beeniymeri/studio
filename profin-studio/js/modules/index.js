@@ -74,6 +74,7 @@ const MODULES = [
   './suppliers.js',
   './survey.js',
   './marketplace.js',
+  './assistant.js',
 ];
 
 const failed = [], status = [];

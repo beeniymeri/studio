@@ -359,6 +359,23 @@ Tools ▸ Project ▸ **Marketplace…** has three tabs.
 
 The picture is the current 3D view. You can publish new versions with notes or withdraw an item; companies that have it keep it. Code: `js/modules/marketplace.js`, `/api/market*` in `cloud/server.mjs`.
 
+## Assistant
+
+Tools ▸ Kitchen ▸ **Assistant…** takes a request in your own words, for example "Move the tall unit 600 mm to the right and make the fronts oak".
+
+1. The request and a compact description of the project (units with their ids, sizes and positions; the styles, materials, handles and catalogue codes it may use) go to the cloud server.
+2. The server asks Claude (`claude-opus-5-5` by default, `ASSISTANT_MODEL` to change it) for a plan. The plan comes back as structured output in a fixed schema: a summary and a list of typed actions — move, rotate, delete, set width, set style, set material, set handle, add a unit, open or close.
+3. The plan is shown with every action ticked. An action naming a unit or code the project doesn't have is refused, with the reason.
+4. **Do it** runs the ticked actions as one undo step, so a single undo takes all of it back.
+
+**Suggest layouts** tries three wizard layouts that fit the room: straight, L, U, galley or with an island. Each is scored, with a picture: appliance checks cost points (item 7), so does a work triangle (sink–hob–fridge) outside 4–7.9 m, and so does a missing triangle member. Trying them leaves the project and its undo history as they were, and **Use this layout** builds the chosen one.
+
+**Finishes in plain words** ("oak fronts, white worktop, grey floor") go through the plan. They also work offline: when no assistant is set up, a built-in parser matches the words against the material names of each part.
+
+**Setting it up.** Run `npm install @anthropic-ai/sdk` in `cloud/` and give the server credentials (`ANTHROPIC_API_KEY`, or an `ant auth login` profile). The key never reaches the browser. Without them, the endpoint answers that the assistant is not set up, and the studio falls back to the offline parser. Refusals are retried on another model on the server (fallbacks), and every action is checked again in the studio before it runs.
+
+The walkthrough checks the whole flow with a stand-in for the model that answers in the same schema; no request to Claude has been made from this repository's tests. Code: `js/modules/assistant.js` (the action API, the context, the parser, the layout scores), and `/api/assistant` in `cloud/server.mjs`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

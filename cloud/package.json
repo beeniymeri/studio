@@ -10,5 +10,5 @@
     "worker": "node --no-warnings=ExperimentalWarning render-worker.mjs",
     "test": "node --no-warnings=ExperimentalWarning --test"
   },
-  "optionalDependencies": { "pg": "^8.13.0", "playwright-core": "1.48.2" }
+  "optionalDependencies": { "pg": "^8.13.0", "playwright-core": "1.48.2", "@anthropic-ai/sdk": "*" }
 }

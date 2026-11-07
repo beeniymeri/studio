@@ -364,3 +364,21 @@ test('marketplace: publish, search, install, paid checkout (development), review
   assert.equal((await call('POST', `/api/market/${free.data.id}/install`, { company: B }, buy.session)).status, 200);
   await server.closeAll();
 });
+
+test('assistant: a plan from the model hook; not set up → 501; empty prompt → 400', async () => {
+  const { server, call, signIn } = await start();
+  const s = await signIn('ana@example.com'), co = s.companies[0].id;
+  assert.equal((await call('POST', '/api/assistant', { company: co, prompt: '' }, s.session)).status, 400);
+  const r = await call('POST', '/api/assistant', { company: co, prompt: 'oak fronts', context: { units: [] } }, s.session);
+  assert.ok([501, 502].includes(r.status)); // no SDK or no credentials here: says it is not set up
+  await server.closeAll();
+  const srv = await createServer({ dataDir: ':memory:', devLinks: true, assistant: async (prompt, ctx, { schema }) => ({ summary: `${prompt} (${ctx.units.length})`, actions: [{ op: 'set_style', ids: [], style: 'nordic', why: schema.required.join(',') }] }) });
+  await new Promise((res) => srv.listen(0, res));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const a = await fetch(`${base}/api/auth/request`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ben@example.com' }) }).then((x) => x.json());
+  const v = await fetch(`${base}/api/auth/verify`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: a.devToken }) }).then((x) => x.json());
+  const p = await fetch(`${base}/api/assistant`, { method: 'POST', headers: { Authorization: `Bearer ${v.session}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ company: v.companies[0].id, prompt: 'Nordic please', context: { units: [1, 2] } }) }).then((x) => x.json());
+  assert.equal(p.summary, 'Nordic please (2)');
+  assert.equal(p.actions[0].why, 'summary,actions');
+  await srv.closeAll();
+});
