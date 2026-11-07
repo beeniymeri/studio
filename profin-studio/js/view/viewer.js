@@ -9,6 +9,8 @@ import { proceduralTexture, proceduralNormal, NORMAL_STRENGTH, skyTexture, onTex
 import { requestPhoto, onPhotoApplied } from '../render/photo-materials.js';
 import { buildRoom, wallFrame, projectOnWall, rid } from '../core/room.js';
 import { Inference, boxCorners } from './inference.js';
+import { Batcher, HIDDEN_LAYER } from './batching.js';
+import { prebuild, WORKER_MIN } from '../core/engine-pool.js';
 import { REGISTRY } from '../core/registry.js';
 
 const DEG = Math.PI / 180;
@@ -78,6 +80,7 @@ export class Viewer {
     this.snap = { grid: 10, angle: 15, enabled: true };
     this.wallT = 100;
     this.raycaster = new THREE.Raycaster();
+    this.raycaster.layers.enable(HIDDEN_LAYER); // the clones of batched units (js/view/batching.js) stay pickable
     this.pointer = new THREE.Vector2();
     this.placing = null;
     this.tape = null;
@@ -86,6 +89,7 @@ export class Viewer {
     this.measures = new THREE.Group();
     this.helpers.add(this.measures);
     this.editCtx = null;
+    this.batcher = new Batcher(this); // identical units drawn as InstancedMesh (large projects)
     this.cutaway = true;
 
     this.labelEl = this.makeLabel('dim-label');
@@ -425,12 +429,23 @@ export class Viewer {
   // ------------------------------------------------------------------ model sync
   onModel(type, data) {
     if (type !== 'selection') this.inference?.invalidate();
+    // a large project being opened: the cabinet engine runs in a worker first, then the scene is built (item 26)
+    if (type === 'reset' && data?.cause === 'load' && this.model.instances.size >= WORKER_MIN && !this.loadingBig) {
+      this.loadingBig = true;
+      for (const o of this.objects.values()) this.content.remove(o);
+      this.objects.clear();
+      this.emit('building', { units: this.model.instances.size });
+      prebuild(this.model).catch(() => 0).then((n) => { this.loadingBig = false; this.lastPrebuild = n; this.rebuildAll(true); this.emit('built', { units: this.model.instances.size, prebuilt: n }); this.needsRender = true; });
+      return;
+    }
+    if (this.loadingBig && type !== 'selection') return; // the build after the worker covers it
     if (type === 'reset' || type === 'op') this.rebuildAll(type === 'reset');
     else if (type === 'definition') this.rebuildDefinition(data.id);
     else if (type === 'instance') { this.syncInstance(data.id); this.updateSelection(); }
     else if (type === 'room') { this.buildRoom(); this.updateSelection(); }
     else if (type === 'selection') this.updateSelection();
     if (this.editCtx && type !== 'selection') { if (!this.model.instances.has(this.editCtx.id)) this.exitEdit(); else this.fadeOthers(true); }
+    this.batcher?.schedule();
   }
   rebuildAll(force = false) {
     for (const [id, o] of this.objects) if (!this.model.instances.has(id)) { this.content.remove(o); this.objects.delete(id); }
@@ -487,6 +502,7 @@ export class Viewer {
     if (fn) Object.assign(E, { fn, cache: new WeakMap(), ids: ids ? new Set(ids) : null });
     E.to = fn ? 1 : 0;
     if (E.k) for (const o of this.objects.values()) this.applyExplode(o, E.k);
+    this.batcher?.schedule(0);
   }
   applyExplode(o, k) {
     const E = this.explode;
@@ -962,6 +978,7 @@ export class Viewer {
     this.model.select([id]);
     this.fadeOthers(true);
     this.gizmo.detach();
+    this.batcher?.schedule(0);
     this.emit('editContext', this.editCtx);
   }
   exitEdit() {
@@ -971,6 +988,7 @@ export class Viewer {
     this.partHover?.parent?.remove(this.partHover);
     this.editCtx = null;
     this.attachGizmo();
+    this.batcher?.schedule(0);
     this.emit('editContext', null);
   }
   fadeOthers(on) {
@@ -1598,9 +1616,11 @@ export class Viewer {
       moving = true;
     }
     for (const a of this.anim) { a.t = Math.min(1, a.t + dt * 2.2); this.applyOpen(a.o, a.from + (a.to - a.from) * a.t); moving = true; }
+    const animating = this.anim.length;
     this.anim = this.anim.filter((a) => a.t < 1);
+    if (this.anim.length < animating) this.batcher?.schedule(60); // a door finished moving: back into its batch
     const E = this.explode;
-    if (E && E.k !== E.to) { E.k = E.to > E.k ? Math.min(E.to, E.k + dt * 1.8) : Math.max(E.to, E.k - dt * 1.8); for (const o of this.objects.values()) this.applyExplode(o, E.k); moving = true; }
+    if (E && E.k !== E.to) { E.k = E.to > E.k ? Math.min(E.to, E.k + dt * 1.8) : Math.max(E.to, E.k - dt * 1.8); for (const o of this.objects.values()) this.applyExplode(o, E.k); moving = true; if (E.k === 0) this.batcher?.schedule(0); }
     if (this.walk) { this.walk.update(dt); moving = true; } // first-person walk (js/view/walk.js)
     else if (this.controls.update()) moving = true;
     if (this.straight) this.levelCamera(); // two-point perspective (render views)

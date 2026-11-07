@@ -7,7 +7,7 @@ for d, _, fs in os.walk('js'):
     for f in fs:
         if f.endswith('.js') and not f.endswith('_test.mjs'):
             files.append(os.path.join(d, f).replace(os.sep, '/'))
-files = [f for f in files if f not in ('js/thumbs_test.mjs', 'js/station.js')]  # station.js: the shop-floor page's own script
+files = [f for f in files if f not in ('js/thumbs_test.mjs', 'js/station.js', 'js/core/engine-worker.js')]  # the shop-floor page's own script; the engine worker
 # main.js first, then core, ui, view, render, modules, production, data: the order only affects the request queue
 order = ['js/main.js', 'js/config.js', 'js/core/', 'js/ui/', 'js/view/', 'js/render/', 'js/modules/', 'js/production/', 'js/data/']
 files.sort(key=lambda f: (next((i for i, o in enumerate(order) if f == o or f.startswith(o)), 99), f))

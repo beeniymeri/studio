@@ -68,6 +68,7 @@ const MODULES = [
   './assembly-booklet.js',
   './collab.js',
   './plugins.js',
+  './performance.js',
 ];
 
 const failed = [], status = [];

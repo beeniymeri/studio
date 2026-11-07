@@ -87,7 +87,7 @@ export const accessoryDef = (family, variant) => ({ kind: 'accessory', code: `${
 export const panelDef = (b) => ({ kind: 'panel', code: b.code, name: b.code, label: b.name, spec: { ...b.spec } });
 export const openingDef = (type) => ({ kind: 'opening', code: type.toUpperCase(), name: OPENING_TYPES[type].label, label: OPENING_TYPES[type].label, spec: { type, ...OPENING_TYPES[type] } });
 
-const cache = new Map();
+const cache = new Map(), CACHE_MAX = 2000; // built definitions by kind + spec (large projects need room)
 /**
  * Geometry recipe for a definition. Groups need `lookup(defId)` to reach their children;
  * their prims are not flattened (the viewer instantiates child templates) but parts/hardware/bbox are.
@@ -107,9 +107,16 @@ export function buildDef(def, lookup) {
     else if (def.kind === 'opening') r = openingPreview(def.spec);
     else r = buildAccessory(def.spec);
     cache.set(key, r);
-    if (cache.size > 800) cache.delete(cache.keys().next().value);
+    if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
   }
   return r;
+}
+/** Fill the build cache with results built in the engine worker (js/core/engine-pool.js): [{ key, r }]; returns how many were new. */
+export function primeCache(entries) {
+  let n = 0;
+  for (const { key, r } of entries) if (!cache.has(key)) { cache.set(key, r); n++; }
+  while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
+  return n;
 }
 
 function buildGroup(def, lookup) {

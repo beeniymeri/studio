@@ -253,6 +253,13 @@ Each hook needs its permission. The project is read through copies (`model:read`
 
 How to write one: [`docs/PLUGINS.md`](docs/PLUGINS.md). The sample plugin is [`plugins/hello-profin/`](plugins/hello-profin/). It adds a command, a report tab, an inspector section, a catalogue unit and a design rule, and keeps a setting.
 
+## Large projects
+
+- **Identical units drawn together.** Units placed from the same definition are drawn as one `InstancedMesh` per part of their template, and their edge lines as one merged line set (`js/view/batching.js`). In the walkthrough's 255-unit project, draw calls drop from 19,868 to 1,379 for the same picture. Each unit's own copy stays in the scene for picking, selection, the gizmo, opening doors, exploded views, exports and the path tracers. A selected, opening, exploded or edited unit draws itself until it is done. Renders switch the grouping off while they run.
+- **Level of detail.** An imported model over 30 k triangles is drawn in the viewport with about a quarter of them, using the same vertex clustering as on import. Renders swap the full mesh in and back afterwards.
+- **The cabinet engine in a worker.** A project of 100 units or more is built in a worker while it opens (`js/core/engine-worker.js`), and the results fill the engine's cache. A sample of each kind and cabinet type is rebuilt on the main thread and compared first. Any difference switches the worker off for the session, and everything is built as before.
+- **The budget.** Tools ▸ View ▸ **Performance…** measures the viewport: frame time over 60 frames (average and 95 %), draw calls and triangles, against the budget of a frame under 16 ms with 200 units on an integrated GPU. It also switches the grouping on or off. Measured on an RTX 4070 (Windows, ANGLE/D3D11) with 233 units in view: 10.7 ms at the 95th percentile with the grouping, 21.9 ms without. An integrated GPU has not been measured yet. Groups are culled as a whole, so they trade some off-screen triangles for far fewer draw calls. The walkthrough checks the draw calls everywhere, but the 16 ms only with a real GPU (`GPU=1`), because the headless browser draws in software.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

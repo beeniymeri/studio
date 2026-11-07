@@ -11,6 +11,7 @@ import { photoReady } from '../render/photo-materials.js';
 import { sunPosition, dayOfYear } from '../render/sky.js';
 import { vrayEnvironment, hdriIntensity, physicalLight, meterExposure } from '../render/vray-sky.js';
 import { VrayDenoiser, aiDenoiseSupported } from '../render/vray-denoise.js';
+import { renderDetail } from './batching.js';
 import { defaultMix, defaultLook, mixToEngine, lookToSettings, applyLookPreset } from '../render/look.js';
 
 export const QUALITY = {
@@ -194,6 +195,8 @@ export class RenderStudio {
     return this._starting;
   }
   async startNow(patch) {
+    this.v.batcher?.suspend(true); // the path tracers collect plain meshes: every unit draws itself while rendering
+    renderDetail(this.v, true); // and imported models at full detail (level of detail, js/view/batching.js)
     Object.assign(this.settings, patch);
     const V = this.v;
     await Promise.all([texturesReady(), photoReady(6000)]); // full-size and photographic textures before they are compiled for the path tracer
@@ -854,6 +857,8 @@ export class RenderStudio {
   stop() {
     if (!this.active) return;
     const V = this.v;
+    V.batcher?.suspend(false);
+    renderDetail(V, false);
     V.renderHook = null;
     this.batch = null;
     if (this.engine === 'profin') {

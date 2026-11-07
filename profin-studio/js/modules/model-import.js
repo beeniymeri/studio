@@ -19,6 +19,7 @@ import { REGISTRY, register } from '../core/registry.js';
 import { BOARDS, FINISHES, BASE_COLOURS, appearance, materialName } from '../core/materials.js';
 import { getLang } from '../ui/i18n.js';
 import { uid } from '../core/model.js';
+import { registerLOD } from '../view/batching.js';
 
 const HAS_DOM = typeof document !== 'undefined';
 const DEG = Math.PI / 180;
@@ -32,6 +33,9 @@ export const UNIT_MM = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 };
 export const UNIT_NAMES = { mm: 'Millimetres', cm: 'Centimetres', m: 'Metres', in: 'Inches', ft: 'Feet' };
 export const TRI_LIMIT = 300000; // warn and offer simplification above this
 export const TRI_TARGET = 120000;
+/** Level of detail (roadmap item 26): a model above LOD_MIN triangles is drawn in the viewport with about a quarter
+ * of them (same clustering as on import); renders swap the full mesh back in (js/view/batching.js renderDetail). */
+export const LOD_MIN = 30000;
 const MODEL_EXT = ['glb', 'gltf', 'fbx', 'dae', 'obj', 'stl'];
 export const ext = (name) => String(name || '').toLowerCase().split('.').pop();
 
@@ -245,6 +249,28 @@ function decoded(asset) {
   DECODED.set(asset.id, d);
   return d;
 }
+/** The light viewport copy of a heavy model's parts (null when the model is light enough). */
+const LITE = new Map();
+export function decodedLite(asset) {
+  if (!(asset.tris > LOD_MIN)) return null;
+  let d = LITE.get(asset.id);
+  if (d) return d;
+  const full = decoded(asset);
+  const parts = full.parts.map((g) => ({ pos: g.attributes.position.array, nor: g.attributes.normal.array, uv: g.attributes.uv?.array || null, idx: g.index ? g.index.array : Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i) }));
+  const lite = simplifyParts(parts, Math.max(LOD_MIN / 2, Math.round(asset.tris / 4)));
+  d = { parts: [], mGeo: new Map(), edges: new Map(), mats: full.mats, tris: 0 };
+  for (const p of lite) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(p.pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(p.nor, 3));
+    if (p.uv) g.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2));
+    g.setIndex(new THREE.BufferAttribute(p.idx, 1));
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    d.parts.push(g); d.tris += p.idx.length / 3;
+  }
+  LITE.set(asset.id, d);
+  return d;
+}
 /** Geometry with box-projected UVs in metres (PROFIN textures are at real scale); shares position/normal/index. */
 function metreGeo(d, i, s, up) {
   const key = `${i}|${s.join(',')}|${up}`;
@@ -326,7 +352,9 @@ function meshObject(V, p) {
   }
   const d = decoded(asset), src = asset.parts[p.part];
   if (!src) return holder;
-  const geo = p.orig ? d.parts[p.part] : metreGeo(d, p.part, p.s.map(Math.abs), p.up);
+  const full = p.orig ? d.parts[p.part] : metreGeo(d, p.part, p.s.map(Math.abs), p.up);
+  const dl = decodedLite(asset), lite = dl && (p.orig ? dl.parts[p.part] : metreGeo(dl, p.part, p.s.map(Math.abs), p.up));
+  const geo = lite || full;
   let mat = p.orig ? originalMaterial(V, asset, p.part) : V.material(p.mat);
   if (src.ds && !p.orig) mat = V.doubleSided(mat);
   const mesh = new THREE.Mesh(geo, mat);
@@ -336,9 +364,10 @@ function meshObject(V, p) {
   mesh.castShadow = V.style.shadows && !p.glass && !(src.opacity < 0.6);
   mesh.receiveShadow = true;
   mesh.userData.prim = p;
+  if (lite) registerLOD(lite, full); // renders draw the full mesh (js/view/batching.js renderDetail)
   holder.add(mesh);
   if (V.style.edges && !p.glass) {
-    const eg = edgesOf(d, p.part);
+    const eg = edgesOf(dl || d, p.part);
     if (eg) {
       const l = new THREE.LineSegments(eg, V.edgeMat());
       l.position.copy(mesh.position); l.rotation.copy(mesh.rotation); l.scale.copy(mesh.scale);
