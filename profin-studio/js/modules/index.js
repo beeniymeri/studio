@@ -63,6 +63,7 @@ const MODULES = [
   './scan-phone.js',
   './panorama.js',
   './ar.js',
+  './portal.js',
 ];
 
 const failed = [], status = [];

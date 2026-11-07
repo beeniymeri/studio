@@ -28,6 +28,11 @@
 //   POST /api/shares {company, project?, name, meta} → { token }   a public read-only link (designer)
 //   PUT  /api/shares/:token/files/:name      model.glb, pano.jpg, model.usdz (designer)
 //   PUT  /api/shares/:token {meta?, name?}   update what the link shows (designer)
+//   POST /api/portals {company, project, meta} → { token }   client portal (designer); PUT …/:token, PUT …/files/:name,
+//        GET …/:token/admin (with the signature and the timeline), DELETE …/:token
+//   GET  /api/portals/:token (public) · /files/:name · POST /choose {option, choice} · /approve {name, signature, accept}
+//        · /deposit → Stripe Checkout url (STRIPE_SECRET_KEY) or, with PAYMENTS_DEV=1, marked paid without money
+//   POST /api/stripe/webhook (STRIPE_WEBHOOK_SECRET) marks a deposit paid · GET /api/projects/:id/timeline
 //   GET  /api/shares/:token · /files/:name   public; DELETE /api/shares/:token revokes it
 
 import http from 'http';
@@ -83,6 +88,22 @@ export async function createServer(opts = {}) {
   async function companies(user) {
     return q.all('SELECT c.id, c.name, m.role FROM members m JOIN companies c ON c.id = m.company_id WHERE m.user_id = ? ORDER BY c.created_at', user.id);
   }
+  async function portal(token) {
+    const p = await q.get('SELECT * FROM portals WHERE token = ? AND revoked = 0', token);
+    if (!p) throw fail(404, 'This page was closed or never existed');
+    return p;
+  }
+  async function logEvent(company, projectId, portalToken, kind, text, by) {
+    await q.run('INSERT INTO events (id, company_id, project_id, portal, at, kind, text, by_whom) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id('E'), company, projectId, portalToken, now(), kind, String(text).slice(0, 400), by);
+  }
+  /** Offer total with the client's choices (price differences on top of the quote total): computed here, never taken from the page. */
+  const totalOf = (meta, choices) => {
+    let t = Number(meta.quote?.total) || 0;
+    for (const o of meta.options || []) { const c = o.choices.find((x) => x.id === (choices[o.id] ?? o.default)); if (c) t += Number(c.delta) || 0; }
+    return Math.round(t * 100) / 100;
+  };
+  const depositOf = (meta, choices) => Math.round(totalOf(meta, choices) * (Number(meta.depositPct ?? 30) / 100) * 100) / 100;
+  const payMode = () => (process.env.STRIPE_SECRET_KEY ? 'stripe' : process.env.PAYMENTS_DEV === '1' || opts.paymentsDev ? 'dev' : 'none');
   async function project(pid) {
     const p = await q.get('SELECT * FROM projects WHERE id = ? AND deleted = 0', pid);
     if (!p) throw fail(404, 'Not found');
@@ -206,6 +227,123 @@ export async function createServer(opts = {}) {
       const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    // ---- client portals (js/modules/portal.js → profin-studio/portal.html) and the project timeline
+    ['POST', /^\/api\/portals$/, async (req) => {
+      const u = await userOf(req), { company, project = null, meta = {} } = await json(req);
+      await need(u, company, 'designer');
+      const token = crypto.randomBytes(18).toString('base64url');
+      await q.run('INSERT INTO portals (token, company_id, project_id, meta, choices, created_by, created_at, revoked) VALUES (?, ?, ?, ?, ?, ?, ?, 0)', token, company, project, JSON.stringify(meta).slice(0, 4e6), '{}', u.email, now());
+      await logEvent(company, project, token, 'portal', `Client portal opened for ${meta.client || 'the client'}`, u.email);
+      return { token };
+    }],
+    ['PUT', /^\/api\/portals\/([^/]+)$/, async (req, [, token]) => {
+      const u = await userOf(req), p = await portal(token);
+      await need(u, p.company_id, 'designer');
+      const { meta } = await json(req);
+      if (p.approval) throw fail(409, 'The client has approved: make a new portal for changes');
+      await q.run('UPDATE portals SET meta = ? WHERE token = ?', JSON.stringify(meta).slice(0, 4e6), token);
+      await logEvent(p.company_id, p.project_id, token, 'portal', 'Portal updated', u.email);
+      return { ok: true };
+    }],
+    ['PUT', /^\/api\/portals\/([^/]+)\/files\/([A-Za-z0-9_.-]+)$/, async (req, [, token, name]) => {
+      const u = await userOf(req), p = await portal(token);
+      await need(u, p.company_id, 'designer');
+      await files.put(p.company_id, `portal-${token}-${name}`, await readBody(req, 50 * 1024 * 1024));
+      return { ok: true };
+    }],
+    ['GET', /^\/api\/portals\/([^/]+)\/admin$/, async (req, [, token]) => {
+      const u = await userOf(req), p = await portal(token);
+      await need(u, p.company_id, 'viewer');
+      return { meta: JSON.parse(p.meta), choices: JSON.parse(p.choices), approval: p.approval ? JSON.parse(p.approval) : null, payment: p.payment ? JSON.parse(p.payment) : null, events: await q.all('SELECT at, kind, text, by_whom FROM events WHERE portal = ? ORDER BY at', token) };
+    }],
+    ['GET', /^\/api\/projects\/([^/]+)\/timeline$/, async (req, [, pid]) => {
+      const u = await userOf(req), pr = await project(pid);
+      await need(u, pr.company_id, 'viewer');
+      return q.all('SELECT at, kind, text, by_whom, portal FROM events WHERE project_id = ? ORDER BY at', pid);
+    }],
+    ['DELETE', /^\/api\/portals\/([^/]+)$/, async (req, [, token]) => {
+      const u = await userOf(req), p = await portal(token);
+      await need(u, p.company_id, 'designer');
+      await q.run('UPDATE portals SET revoked = 1 WHERE token = ?', token);
+      await logEvent(p.company_id, p.project_id, token, 'portal', 'Portal closed', u.email);
+      return { ok: true };
+    }],
+    // public: what the client sees and does
+    ['GET', /^\/api\/portals\/([^/]+)$/, async (req, [, token]) => {
+      const p = await portal(token), meta = JSON.parse(p.meta), choices = JSON.parse(p.choices);
+      const last = await q.get('SELECT at FROM events WHERE portal = ? AND kind = ? ORDER BY at DESC LIMIT 1', token, 'viewed');
+      if (!last || now() - last.at > 3600e3) await logEvent(p.company_id, p.project_id, token, 'viewed', 'The client opened the portal', 'client');
+      const ap = p.approval ? JSON.parse(p.approval) : null, pay = p.payment ? JSON.parse(p.payment) : null;
+      return { meta, choices, total: totalOf(meta, choices), deposit: depositOf(meta, choices), approval: ap && { name: ap.name, at: ap.at, total: ap.total, choices: ap.choices }, payment: pay && { status: pay.status, amount: pay.amount, dev: !!pay.dev }, payments: payMode() };
+    }],
+    ['GET', /^\/api\/portals\/([^/]+)\/files\/([A-Za-z0-9_.-]+)$/, async (req, [, token, name]) => {
+      const p = await portal(token), buf = await files.get(p.company_id, `portal-${token}-${name}`);
+      if (!buf) throw fail(404, 'Not found');
+      return Object.assign(buf, { mime: /\.svg$/.test(name) ? 'image/svg+xml' : /\.png$/.test(name) ? 'image/png' : /\.jpe?g$/.test(name) ? 'image/jpeg' : 'application/octet-stream' });
+    }],
+    ['POST', /^\/api\/portals\/([^/]+)\/choose$/, async (req, [, token]) => {
+      const p = await portal(token), { option, choice } = await json(req), meta = JSON.parse(p.meta);
+      if (p.approval) throw fail(409, 'Already approved');
+      const o = (meta.options || []).find((x) => x.id === option), c = o?.choices.find((x) => x.id === choice);
+      if (!c) throw fail(400, 'No such choice');
+      const choices = { ...JSON.parse(p.choices), [option]: choice };
+      await q.run('UPDATE portals SET choices = ? WHERE token = ?', JSON.stringify(choices), token);
+      await logEvent(p.company_id, p.project_id, token, 'choice', `The client chose ${o.title}: ${c.label}`, 'client');
+      return { choices, total: totalOf(meta, choices), deposit: depositOf(meta, choices) };
+    }],
+    ['POST', /^\/api\/portals\/([^/]+)\/approve$/, async (req, [, token]) => {
+      const p = await portal(token), { name, signature, accept } = await json(req), meta = JSON.parse(p.meta), choices = JSON.parse(p.choices);
+      if (p.approval) throw fail(409, 'Already approved');
+      if (!accept) throw fail(400, 'Tick that you accept the offer');
+      if (String(name || '').trim().length < 2) throw fail(400, 'Type your full name');
+      if (!/^data:image\/png;base64,[A-Za-z0-9+/=]{200,}$/.test(String(signature || '')) || signature.length > 600000) throw fail(400, 'Sign in the box');
+      const total = totalOf(meta, choices);
+      const ap = { name: String(name).trim().slice(0, 120), signature, at: now(), choices, total, ip: req.socket.remoteAddress || '' };
+      await q.run('UPDATE portals SET approval = ? WHERE token = ?', JSON.stringify(ap), token);
+      await logEvent(p.company_id, p.project_id, token, 'approved', `Approved by ${ap.name}: ${meta.quote?.currency || ''} ${total.toFixed(2)}`, 'client');
+      return { approval: { name: ap.name, at: ap.at, total } };
+    }],
+    ['POST', /^\/api\/portals\/([^/]+)\/deposit$/, async (req, [, token]) => {
+      const p = await portal(token), meta = JSON.parse(p.meta), choices = JSON.parse(p.choices);
+      if (!p.approval) throw fail(409, 'Approve the offer first');
+      const pay0 = p.payment ? JSON.parse(p.payment) : null;
+      if (pay0?.status === 'paid') return { paid: true };
+      const amount = depositOf(meta, choices), mode = payMode();
+      if (mode === 'none') throw fail(501, 'Online payment is not set up: the designer will send the payment details');
+      if (mode === 'dev') { // development: nothing is charged, the deposit is marked paid
+        await q.run('UPDATE portals SET payment = ? WHERE token = ?', JSON.stringify({ status: 'paid', amount, dev: true, at: now() }), token);
+        await logEvent(p.company_id, p.project_id, token, 'paid', `Deposit ${amount.toFixed(2)} marked paid (development mode, no money moved)`, 'client');
+        return { paid: true, dev: true };
+      }
+      // Stripe Checkout: the client pays on Stripe's page; the webhook marks it paid
+      const back = String(meta.portalUrl || req.headers.referer || '').split('#')[0] + `#t=${token}&api=${encodeURIComponent(meta.api || '')}`;
+      const form = new URLSearchParams({ mode: 'payment', client_reference_id: token, 'metadata[portal]': token, success_url: `${back}&paid=1`, cancel_url: back,
+        'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': (meta.quote?.currencyCode || 'eur').toLowerCase(), 'line_items[0][price_data][unit_amount]': String(Math.round(amount * 100)),
+        'line_items[0][price_data][product_data][name]': `Deposit · ${meta.name || 'Kitchen'}` });
+      const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
+      const ses = await r.json();
+      if (!r.ok) throw fail(502, `Payment provider: ${ses.error?.message || r.status}`);
+      await q.run('UPDATE portals SET payment = ? WHERE token = ?', JSON.stringify({ status: 'pending', amount, session: ses.id, at: now() }), token);
+      await logEvent(p.company_id, p.project_id, token, 'deposit', `Deposit ${amount.toFixed(2)} requested (card payment opened)`, 'client');
+      return { url: ses.url };
+    }],
+    ['POST', /^\/api\/stripe\/webhook$/, async (req) => {
+      const raw = (await readBody(req)).toString('utf8'), sig = String(req.headers['stripe-signature'] || ''), secret = opts.stripeWebhookSecret || process.env.STRIPE_WEBHOOK_SECRET;
+      if (!secret) throw fail(501, 'Webhook not configured');
+      const parts = Object.fromEntries(sig.split(',').map((kv) => kv.split('=')));
+      const want = crypto.createHmac('sha256', secret).update(`${parts.t}.${raw}`).digest('hex');
+      if (!parts.v1 || parts.v1.length !== want.length || !crypto.timingSafeEqual(Buffer.from(parts.v1), Buffer.from(want)) || Math.abs(now() / 1000 - Number(parts.t)) > 300) throw fail(400, 'Bad signature');
+      const ev = JSON.parse(raw);
+      if (ev.type === 'checkout.session.completed') {
+        const token = ev.data?.object?.client_reference_id, p = token && (await q.get('SELECT * FROM portals WHERE token = ?', token));
+        if (p) {
+          const pay = { ...(p.payment ? JSON.parse(p.payment) : {}), status: 'paid', paidAt: now(), session: ev.data.object.id };
+          await q.run('UPDATE portals SET payment = ? WHERE token = ?', JSON.stringify(pay), token);
+          await logEvent(p.company_id, p.project_id, token, 'paid', `Deposit ${Number(pay.amount || 0).toFixed(2)} paid by card`, 'client');
+        }
+      }
+      return { received: true };
     }],
     // ---- public share links (js/modules/panorama.js → profin-studio/viewer.html)
     ['POST', /^\/api\/shares$/, async (req) => {

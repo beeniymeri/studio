@@ -126,3 +126,45 @@ test('shares: public read-only link with files, revocable', async () => {
   assert.equal((await call('GET', `/api/shares/${sh.data.token}`)).status, 404);
   await server.closeAll();
 });
+
+test('client portal: choices, approval with a signature, deposit, Stripe webhook, timeline', async () => {
+  const server = await createServer({ dataDir: ':memory:', devLinks: true, paymentsDev: true, stripeWebhookSecret: 'whsec_test' });
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const call = async (method, path, body, token, headers = {}) => { const r = await fetch(base + path, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body: typeof body === 'string' ? body : body ? JSON.stringify(body) : undefined }); return { status: r.status, data: await r.json().catch(() => null) }; };
+  const a = await call('POST', '/api/auth/request', { email: 'ana@example.com' });
+  const s = (await call('POST', '/api/auth/verify', { token: a.data.devToken })).data, c = s.companies[0].id;
+  const pr = await call('POST', '/api/projects', { company: c, name: 'Kitchen', data: { a: 1 } }, s.session);
+  const meta = { name: 'Kitchen', client: 'Mira', quote: { total: 10000, currency: '€' }, depositPct: 30,
+    options: [{ id: 'finish', title: 'Finish', default: 'oak', choices: [{ id: 'oak', label: 'Oak', delta: 0 }, { id: 'navy', label: 'Navy & brass', delta: 800 }] }] };
+  const p = await call('POST', '/api/portals', { company: c, project: pr.data.id, meta }, s.session);
+  const t = p.data.token;
+  const pub = await call('GET', `/api/portals/${t}`);
+  assert.equal(pub.data.total, 10000);
+  assert.equal(pub.data.deposit, 3000);
+  const ch = await call('POST', `/api/portals/${t}/choose`, { option: 'finish', choice: 'navy' });
+  assert.equal(ch.data.total, 10800);
+  assert.equal((await call('POST', `/api/portals/${t}/choose`, { option: 'finish', choice: 'gold' })).status, 400);
+  assert.equal((await call('POST', `/api/portals/${t}/deposit`)).status, 409); // approve first
+  assert.equal((await call('POST', `/api/portals/${t}/approve`, { name: 'Mira K', accept: true })).status, 400); // no signature
+  const sig = 'data:image/png;base64,' + 'A'.repeat(400);
+  const ap = await call('POST', `/api/portals/${t}/approve`, { name: 'Mira K', signature: sig, accept: true });
+  assert.equal(ap.data.approval.total, 10800);
+  assert.equal((await call('POST', `/api/portals/${t}/approve`, { name: 'Mira K', signature: sig, accept: true })).status, 409);
+  assert.equal((await call('POST', `/api/portals/${t}/choose`, { option: 'finish', choice: 'oak' })).status, 409); // locked after approval
+  const dep = await call('POST', `/api/portals/${t}/deposit`);
+  assert.equal(dep.data.paid, true);
+  assert.equal((await call('GET', `/api/portals/${t}`)).data.payment.status, 'paid');
+  // a signed Stripe webhook marks a payment; a forged one is refused
+  const body = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_test_1', client_reference_id: t } } }), ts = Math.floor(Date.now() / 1000);
+  const v1 = (await import('crypto')).createHmac('sha256', 'whsec_test').update(`${ts}.${body}`).digest('hex');
+  assert.equal((await call('POST', '/api/stripe/webhook', body, null, { 'Content-Type': 'application/json', 'Stripe-Signature': `t=${ts},v1=${'0'.repeat(64)}` })).status, 400);
+  assert.equal((await call('POST', '/api/stripe/webhook', body, null, { 'Content-Type': 'application/json', 'Stripe-Signature': `t=${ts},v1=${v1}` })).status, 200);
+  const tl = await call('GET', `/api/projects/${pr.data.id}/timeline`, null, s.session);
+  const kinds = tl.data.map((e) => e.kind);
+  for (const k of ['portal', 'viewed', 'choice', 'approved', 'paid']) assert.ok(kinds.includes(k), `timeline has ${k}`);
+  const admin = await call('GET', `/api/portals/${t}/admin`, null, s.session);
+  assert.equal(admin.data.approval.signature, sig);
+  assert.equal((await call('GET', `/api/portals/${t}/admin`)).status, 401);
+  await server.closeAll();
+});

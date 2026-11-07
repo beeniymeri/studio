@@ -28,6 +28,9 @@ Needs Node 22.5 or newer (`node:sqlite`); no packages for development.
 | `APP_URL` | The studio's address, used in sign-in links (default `http://localhost:5178/`) |
 | `DEV_LINKS=1` | Return sign-in links instead of e-mailing them. **Development only.** |
 | `MAIL_WEBHOOK` | URL that gets `{ to, subject, text, link }` as JSON for each sign-in e-mail (connect your mail provider here) |
+| `STRIPE_SECRET_KEY` | Client-portal deposits through Stripe Checkout (use a test key `sk_test_…` first) |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret of the Stripe webhook pointing at `/api/stripe/webhook`; marks deposits paid |
+| `PAYMENTS_DEV=1` | Deposits are marked paid without any payment. **Development only.** |
 | `ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API (default `*`; sessions are bearer tokens, not cookies) |
 
 ## How it works
@@ -36,6 +39,7 @@ Needs Node 22.5 or newer (`node:sqlite`); no packages for development.
 - **Roles** per company: `owner` (adds members), `designer` (creates and saves projects), `viewer` (reads). Outsiders get 404, so project ids reveal nothing.
 - **Projects** keep every saved version (`project_versions`). A save names the version it builds on (`baseVersion`); if someone saved in between, the answer is `409` with the newer version, and the studio lets the user load theirs, keep theirs as a copy, or overwrite.
 - **Phone scans**: `POST /api/scans` opens a 15-minute slot; the phone page (`profin-studio/scan.html`) sends one photo to `PUT /api/scans/:id?key=…` without an account; the studio polls `GET /api/scans/:id`.
+- **Client portals**: a public page per project (`/api/portals`); the client's choices, approval (name, signature PNG, time, total computed by the server) and deposit are stored with the portal, and every step goes to the project timeline (`events`, `GET /api/projects/:id/timeline`).
 - **Assets** are stored once per company (`PUT /api/assets/:id`) and fetched when a project is opened; the project JSON only refers to them.
 - **Offline first** (in the studio): the browser's autosave stays the working copy; the cloud copy is updated 2.5 s after the last change, and changes made offline go out when the connection is back.
 

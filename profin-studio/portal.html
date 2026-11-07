@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Your kitchen · PROFIN Studio</title>
+  <meta name="robots" content="noindex" />
+  <style>
+    :root { --bg: #f4f5f7; --card: #fff; --text: #15181c; --muted: #6a7380; --line: #e2e5ea; --accent: #2563eb; --ok: #0c8f62; --ok-soft: #e1f5ec; --warn: #a35a00; --warn-soft: #fff3e0; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0b0d10; --card: #15181d; --text: #e9ecf0; --muted: #8b949f; --line: #262c34; --accent: #4f8dff; --ok: #3ecf8e; --ok-soft: #14301f; --warn: #f0a33a; --warn-soft: #372a15; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    main { max-width: 980px; margin: 0 auto; padding: 16px; }
+    header { padding: 18px 0 8px; } header h1 { margin: 0; font-size: 26px; } header p { margin: 4px 0 0; color: var(--muted); }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 14px 0; }
+    section h2 { margin: 0 0 10px; font-size: 18px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .gallery figure { margin: 0; } .gallery img, .plan img { width: 100%; border-radius: 10px; display: block; background: #fff; }
+    figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .opt { margin: 12px 0 4px; } .opt h3 { margin: 0 0 8px; font-size: 15px; }
+    .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .choice { display: block; border: 2px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; background: transparent; color: inherit; text-align: left; font: inherit; }
+    .choice.on { border-color: var(--accent); }
+    .choice img { width: 100%; border-radius: 8px; display: block; aspect-ratio: 16 / 9; object-fit: cover; background: #fff; }
+    .choice b { display: block; margin-top: 6px; } .choice span { color: var(--muted); font-size: 13px; }
+    .choice:disabled { cursor: default; opacity: 0.75; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    td, th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; } td.n, th.n { text-align: right; white-space: nowrap; }
+    tr.total td { font-weight: 700; border-bottom: 0; font-size: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input[type=text] { flex: 1 1 220px; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; }
+    canvas.sig { width: 100%; height: 160px; border: 1px dashed var(--muted); border-radius: 10px; background: #fff; touch-action: none; display: block; margin: 8px 0; }
+    button.primary { border: 0; background: var(--accent); color: #fff; font: 600 15px system-ui; padding: 11px 18px; border-radius: 10px; cursor: pointer; }
+    button.ghost { border: 1px solid var(--line); background: transparent; color: inherit; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+    .banner { padding: 12px 14px; border-radius: 10px; margin: 8px 0; } .banner.ok { background: var(--ok-soft); color: var(--ok); } .banner.warn { background: var(--warn-soft); color: var(--warn); }
+    .muted { color: var(--muted); font-size: 13px; }
+    #msg { padding: 60px 16px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="msg">Loading…</div>
+    <div id="page" hidden>
+      <header><h1 id="name"></h1><p id="sub"></p></header>
+      <section id="s-views" hidden><h2>Your kitchen</h2><div class="gallery" id="views"></div></section>
+      <section id="s-plan" hidden><h2>Plan</h2><div class="plan" id="plan"></div></section>
+      <section id="s-options" hidden><h2>Choose</h2><p class="muted">Pick what you prefer: the price below follows your choices.</p><div id="options"></div></section>
+      <section><h2>Offer</h2><table id="quote"></table><p class="muted" id="terms"></p></section>
+      <section id="s-approve"><h2>Approve</h2><div id="approve"></div></section>
+    </div>
+  </main>
+  <script>
+    // The client's page for a project (js/modules/portal.js makes it; cloud/server.mjs /api/portals serves it).
+    //   #t=<token>&api=<cloud url>
+    const H = new URLSearchParams(location.hash.slice(1)), T = H.get('t'), API = H.get('api');
+    const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const url = (p) => `${API}/api/portals/${encodeURIComponent(T)}${p}`;
+    let S = null; // the portal state from the server
+    window.portal = { get state() { return S; } }; // for tests
+    const money = (v) => `${S.meta.quote?.currency || '€'} ${Number(v || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const call = async (method, path, body) => {
+      const r = await fetch(url(path), { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `error ${r.status}`);
+      return j;
+    };
+
+    function render() {
+      const M = S.meta, locked = !!S.approval;
+      $('#name').textContent = M.name || 'Your kitchen';
+      $('#sub').textContent = [M.company, M.client && `for ${M.client}`].filter(Boolean).join(' · ');
+      document.title = `${M.name || 'Your kitchen'} · ${M.company || 'PROFIN Studio'}`;
+      const views = M.views || [];
+      $('#s-views').hidden = !views.length;
+      $('#views').innerHTML = views.map((v) => `<figure><img src="${url(`/files/${encodeURIComponent(v.file)}`)}" alt="${esc(v.title)}" loading="lazy"/><figcaption>${esc(v.title)}</figcaption></figure>`).join('');
+      $('#s-plan').hidden = !M.plan;
+      if (M.plan) $('#plan').innerHTML = `<img src="${url(`/files/${encodeURIComponent(M.plan)}`)}" alt="Plan"/>`;
+      const opts = M.options || [];
+      $('#s-options').hidden = !opts.length;
+      $('#options').innerHTML = opts.map((o) => {
+        const cur = S.choices[o.id] ?? o.default;
+        return `<div class="opt"><h3>${esc(o.title)}</h3><div class="choices">${o.choices.map((c) => `<button class="choice ${c.id === cur ? 'on' : ''}" data-o="${esc(o.id)}" data-c="${esc(c.id)}" ${locked ? 'disabled' : ''}>${c.image ? `<img src="${url(`/files/${encodeURIComponent(c.image)}`)}" alt=""/>` : ''}<b>${esc(c.label)}</b><span>${Number(c.delta) ? `${c.delta > 0 ? '+' : '−'} ${money(Math.abs(c.delta)).replace(/^\S+ /, `${M.quote?.currency || '€'} `)}` : 'included'}</span></button>`).join('')}</div></div>`;
+      }).join('');
+      const Q = M.quote || {}, lines = Q.lines || [];
+      const extras = opts.map((o) => o.choices.find((c) => c.id === (S.choices[o.id] ?? o.default))).filter((c) => c && Number(c.delta));
+      $('#quote').innerHTML = `<thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Amount</th></tr></thead><tbody>
+        ${lines.map((l) => `<tr><td>${esc(l.name)}</td><td class="n">${esc(l.qty)} ${esc(l.unit || '')}</td><td class="n">${money(l.total)}</td></tr>`).join('')}
+        ${Q.vat ? `<tr><td colspan="2">VAT</td><td class="n">${money(Q.vat)}</td></tr>` : ''}
+        ${extras.map((c) => `<tr><td colspan="2">Your choice: ${esc(c.label)}</td><td class="n">${c.delta > 0 ? '+' : '−'} ${money(Math.abs(c.delta))}</td></tr>`).join('')}
+        <tr class="total"><td colspan="2">Total</td><td class="n" id="total">${money(S.total)}</td></tr></tbody>`;
+      $('#terms').textContent = M.terms || '';
+      // approval and deposit
+      const A = $('#approve');
+      if (S.approval) {
+        const paid = S.payment?.status === 'paid';
+        A.innerHTML = `<div class="banner ok">✓ Approved by ${esc(S.approval.name)} on ${new Date(S.approval.at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })} — ${money(S.approval.total)}</div>
+          ${paid ? `<div class="banner ok">✓ Deposit ${money(S.payment.amount)} paid${S.payment.dev ? ' (development mode: no money moved)' : ''}. Thank you — production can start.</div>`
+            : `<p>Deposit to start production: <b>${money(S.deposit)}</b> (${M.depositPct ?? 30} %).</p><div class="row"><button class="primary" id="pay">Pay the deposit</button></div><p class="muted" id="pay-msg"></p>`}`;
+        $('#pay')?.addEventListener('click', pay);
+      } else {
+        A.innerHTML = `<p>When you are happy with your choices, sign to approve the offer of <b id="atotal">${money(S.total)}</b>.</p>
+          <div class="row"><input type="text" id="who" placeholder="Your full name" autocomplete="name"/></div>
+          <canvas class="sig" id="sig" aria-label="Sign here"></canvas>
+          <div class="row"><button class="ghost" id="clear">Clear the signature</button><label><input type="checkbox" id="accept"/> I accept the offer and its terms</label></div>
+          <div class="row" style="margin-top:10px"><button class="primary" id="go">Approve</button><span class="muted" id="ap-msg"></span></div>`;
+        pad($('#sig'));
+        $('#clear').onclick = () => pad($('#sig'));
+        $('#go').onclick = approve;
+      }
+    }
+    // signature pad: pointer strokes on a canvas
+    let inked = false;
+    function pad(c) {
+      const r = c.getBoundingClientRect(), k = devicePixelRatio || 1;
+      c.width = Math.round(r.width * k); c.height = Math.round(r.height * k);
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.strokeStyle = '#111'; g.lineWidth = 2.2 * k; g.lineCap = 'round'; g.lineJoin = 'round';
+      inked = false;
+      let down = false;
+      const at = (e) => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * k, (e.clientY - b.top) * k]; };
+      c.onpointerdown = (e) => { down = true; c.setPointerCapture(e.pointerId); g.beginPath(); g.moveTo(...at(e)); };
+      c.onpointermove = (e) => { if (!down) return; g.lineTo(...at(e)); g.stroke(); inked = true; };
+      c.onpointerup = () => { down = false; };
+    }
+    async function approve() {
+      const msg = $('#ap-msg');
+      if (!inked) { msg.textContent = 'Sign in the box first.'; return; }
+      try {
+        msg.textContent = 'Saving…';
+        await call('POST', '/approve', { name: $('#who').value, accept: $('#accept').checked, signature: $('#sig').toDataURL('image/png') });
+        await load();
+      } catch (e) { msg.textContent = e.message; }
+    }
+    async function pay() {
+      const m = $('#pay-msg');
+      try {
+        m.textContent = 'Opening the payment…';
+        const r = await call('POST', '/deposit');
+        if (r.url) { location.href = r.url; return; }
+        await load();
+      } catch (e) { m.textContent = e.message; }
+    }
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest('.choice');
+      if (!b || b.disabled) return;
+      try { const r = await call('POST', '/choose', { option: b.dataset.o, choice: b.dataset.c }); S.choices = r.choices; S.total = r.total; S.deposit = r.deposit; render(); } catch (err) { alert(err.message); }
+    });
+    async function load() {
+      if (!T || !API) { $('#msg').textContent = 'This link is incomplete.'; return; }
+      try {
+        S = await call('GET', '');
+        $('#msg').hidden = true; $('#page').hidden = false;
+        render();
+        if (H.get('paid') === '1' && S.payment?.status !== 'paid') setTimeout(load, 2500); // back from the card payment: the confirmation follows
+      } catch (e) { $('#msg').textContent = e.message; }
+    }
+    load();
+  </script>
+</body>
+</html>

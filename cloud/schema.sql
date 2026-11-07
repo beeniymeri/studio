@@ -91,3 +91,30 @@ CREATE TABLE IF NOT EXISTS shares (
   created_at BIGINT NOT NULL,
   revoked INTEGER NOT NULL DEFAULT 0
 );
+
+-- client portals: a public page per project (renders, plan, quote, option sets) where the client chooses, approves
+-- with a signature and pays the deposit
+CREATE TABLE IF NOT EXISTS portals (
+  token TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  project_id TEXT,
+  meta TEXT NOT NULL,
+  choices TEXT NOT NULL DEFAULT '{}',
+  approval TEXT,
+  payment TEXT,
+  created_by TEXT NOT NULL,
+  created_at BIGINT NOT NULL,
+  revoked INTEGER NOT NULL DEFAULT 0
+);
+
+-- the project timeline: what happened, when, by whom (designer or client)
+CREATE TABLE IF NOT EXISTS events (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL,
+  project_id TEXT,
+  portal TEXT,
+  at BIGINT NOT NULL,
+  kind TEXT NOT NULL,
+  text TEXT NOT NULL,
+  by_whom TEXT NOT NULL
+);
