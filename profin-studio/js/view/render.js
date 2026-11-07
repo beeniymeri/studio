@@ -20,6 +20,7 @@ export const QUALITY = {
   good: { label: 'Good', samples: 200, bounces: 5, scale: 0.75 },
   high: { label: 'High', samples: 600, bounces: 7, scale: 1 },
   ultra: { label: 'Final', samples: 1500, bounces: 10, scale: 1 },
+  live: { label: 'Live', samples: 256, bounces: 3, scale: 0.25, hidden: true }, // Live light (roadmap item 9)
 };
 
 // Lighting presets. `sky` = the viewer's sky preset (classic engine); PROFIN Render builds a physical sun and sky
@@ -304,7 +305,7 @@ export class RenderStudio {
       const cs = this.canvas.style;
       if (o.w) { w = o.w; h = o.h; cs.objectFit = 'contain'; cs.background = '#111'; }
       else {
-        const k = S.scale * (QUALITY[S.quality] || QUALITY.good).scale;
+        const k = S.scale * (S.live ? this.liveScale || 0.25 : (QUALITY[S.quality] || QUALITY.good).scale);
         w = Math.max(64, V.container.clientWidth * k); h = Math.max(64, V.container.clientHeight * k);
         cs.objectFit = ''; cs.background = '';
       }
@@ -854,9 +855,53 @@ export class RenderStudio {
     try { this.stop(); await this.start(); } catch (e) { console.error('fallback to the classic engine failed', e); }
   }
 
+  // ---------------------------------------------------------------- Live light (roadmap item 9)
+  /**
+   * Live light: PROFIN Render as an interactive preview — 1/4 resolution, few bounces, about one sample per frame
+   * (budgetMs 12), a denoised image every 8th sample, the camera free. When a pass takes over 40 ms the resolution
+   * drops to 1/6 (back to 1/4 under 12 ms). Changes to the project rebuild the render scene.
+   */
+  async setLive(on) {
+    if (on) {
+      if (this.settings.live && this.active) return;
+      if (!(await this.checkProfin())) throw new Error('Live light needs PROFIN Render (WebGPU), which this browser does not offer.');
+      const keep = { quality: this.settings.quality, output: this.settings.output, engine: this.settings.engine };
+      if (this.active) this.stop();
+      this.liveBefore = keep;
+      this.liveScale = 0.25;
+      await this.start({ engine: 'profin', quality: 'live', output: 'viewport', live: true });
+      if (this.engine !== 'profin' || !this.pr) { this.stop(); throw new Error('Live light needs PROFIN Render (WebGPU).'); }
+      this.pr.setSettings({ live: true, denoiseEvery: 8, budgetMs: 12 });
+      this.liveWatch = (t, d) => { if (t === 'progress' && this.settings.live) this.liveBudget(d); };
+      this.on(this.liveWatch);
+      let timer = 0;
+      this.liveModelOff = this.v.model.on((type) => {
+        if (type === 'selection' || !this.settings.live) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (this.settings.live && this.active && !this.rebuilding) { this.rebuilding = true; this.compileProfin(true).catch((e) => console.error(e)).finally(() => { this.rebuilding = false; }); } }, 350);
+      });
+      this.emit('live', { on: true, scale: this.liveScale });
+    } else if (this.settings.live) this.stop();
+  }
+  /** The frame budget: time per sample from the progress reports (not the per-row estimate, which small images skew). */
+  liveBudget(d) {
+    const p = this._liveRate, t = d.seconds;
+    this._liveRate = { s: d.samples, t };
+    if (!p || d.samples <= p.s || t <= p.t || d.samples < 4) return; // camera moved (restart) or nothing new yet
+    const ms = ((t - p.t) * 1000) / (d.samples - p.s);
+    const next = ms > 40 ? 1 / 6 : ms < 12 ? 0.25 : this.liveScale;
+    if (next !== this.liveScale) { this.liveScale = next; this._liveRate = null; this.applyOutput(); this.emit('live', { on: true, scale: next, ms }); }
+  }
+
   stop() {
     if (!this.active) return;
     const V = this.v;
+    if (this.settings.live) { // leaving Live light: the settings it replaced come back
+      this.liveModelOff?.(); this.liveModelOff = null;
+      if (this.liveWatch) this.listeners.delete(this.liveWatch);
+      Object.assign(this.settings, this.liveBefore || {}, { live: false });
+      queueMicrotask(() => this.emit('live', { on: false }));
+    }
     V.batcher?.suspend(false);
     renderDetail(V, false);
     V.renderHook = null;

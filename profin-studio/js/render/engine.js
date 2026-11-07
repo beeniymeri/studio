@@ -15,6 +15,7 @@ export const PROFIN_QUALITY = {
   good: { samples: 256, bounces: 5, scale: 0.75, texture: 1024 },
   high: { samples: 1024, bounces: 8, scale: 1, texture: 1024 },
   ultra: { samples: 4096, bounces: 12, scale: 1, texture: 2048 },
+  live: { samples: 256, bounces: 3, scale: 0.25, texture: 512 }, // Live light: the interactive preview (roadmap item 9)
 };
 import { whiteBalanceMatrix } from './look.js';
 import { validateBVH } from './bvh.js';
@@ -28,6 +29,7 @@ export const ADAPTIVE = {
   good: { error: 0.3, min: 16 },
   high: { error: 0.18, min: 32 },
   ultra: { error: 0.1, min: 64 },
+  live: { error: 0.2, min: 32 }, // at least 32 samples, so the settled preview is clean
 };
 // No single GPU submission may run longer than this (a long one freezes the desktop and can make Windows reset the GPU)
 const MAX_SUBMIT_MS = 120;
@@ -666,8 +668,12 @@ export class ProfinRenderer {
       this._raf = 0;
       if (!this.running) return;
       const t = now();
-      // present after each preview or completed pass, at most ~8 times a second while sampling
-      if (this.dirty && (!this._lastPresent || t - this._lastPresent > (this.samples < 2 ? 30 : this.samples < 16 ? 150 : 400) || this.done)) this.present();
+      // present after each preview or completed pass, at most ~8 times a second while sampling;
+      // Live light (settings.live): every preview strip, then every denoiseEvery-th sample (8), each one denoised
+      const every = this.settings.live ? this.settings.denoiseEvery || 8 : 0;
+      const due = every ? this.samples < 2 || this.done || (this.samples % every === 0 && this.samples !== this._presentedAt)
+        : !this._lastPresent || t - this._lastPresent > (this.samples < 2 ? 30 : this.samples < 16 ? 150 : 400) || this.done;
+      if (this.dirty && due) { this._presentedAt = this.samples; this.present(); }
       this._raf = requestAnimationFrame(loop);
     };
     this._raf = requestAnimationFrame(loop);

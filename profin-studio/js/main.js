@@ -542,7 +542,7 @@ class App {
     };
     for (const v of ['iso', 'top', 'front', 'right', 'back', 'left']) C[`view-${v}`] = () => { V.lastView = v; V.setView(v); syncViewButtons(this); };
     for (const [k, fn] of Object.entries(REGISTRY.commands)) C[k] ||= () => fn(this);
-    if (this.studio.active && !['render-exit', 'render-save', 'render-focus', 'render-batch', 'add-scene', 'save', 'reports', 'drawings', 'screenshot', 'toggle-left', 'toggle-right', 'shortcuts', 'palette', 'project-title', 'project-info'].includes(name) && !name.startsWith('view-') && name !== 'zoom-ext') {
+    if (this.studio.active && !['render-exit', 'live-light', 'render-save', 'render-focus', 'render-batch', 'add-scene', 'save', 'reports', 'drawings', 'screenshot', 'toggle-left', 'toggle-right', 'shortcuts', 'palette', 'project-title', 'project-info'].includes(name) && !name.startsWith('view-') && name !== 'zoom-ext') {
       return this.toast('Exit the render first to edit the model.');
     }
     (C[name] || (() => console.warn('unknown command', name)))();

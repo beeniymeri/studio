@@ -491,7 +491,7 @@ export class UI {
 
   renderPanel() {
     const st = this.app.studio.settings;
-    const seg = (key, list) => `<div class="seg">${Object.entries(list).map(([k, v]) => `<button class="btn ${st[key] === k ? 'on' : ''}" data-rset="${key}" data-val="${k}">${esc(v.label)}</button>`).join('')}</div>`;
+    const seg = (key, list) => `<div class="seg">${Object.entries(list).filter(([, v]) => !v.hidden).map(([k, v]) => `<button class="btn ${st[key] === k ? 'on' : ''}" data-rset="${key}" data-val="${k}">${esc(v.label)}</button>`).join('')}</div>`;
     const range = (key, label, min, max, step, live, v = st[key]) => `<label class="f span"><span>${label}: <b id="rv-${key}">${v}</b></span><input type="range" data-rrange="${key}" ${live ? 'data-live="1"' : ''} min="${min}" max="${max}" step="${step}" value="${v}"/></label>`;
     const S = this.app.studio, noGpu = S.profinSupported === false;
     const engines = `<div class="seg">${Object.entries(ENGINES).map(([k, v]) => `<button class="btn ${(S.engine || st.engine) === k ? 'on' : ''}" data-rset="engine" data-val="${k}" ${k === 'profin' && noGpu ? 'disabled title="PROFIN Render needs WebGPU (a recent Chrome or Edge)."' : ''}>${esc(v.label)}</button>`).join('')}</div>`;

@@ -29,7 +29,7 @@ export default async function (t) {
   });
   t.check(perf.on.calls * 3 <= perf.off.calls, `identical units drawn together: ${perf.off.calls} → ${perf.on.calls} draw calls (${perf.on.batches} groups, ${perf.on.batchedUnits} of ${perf.on.units} units)`);
   t.check(perf.on.triangles <= perf.off.triangles * 1.25 && perf.on.triangles >= perf.off.triangles * 0.98, `the same picture: ${perf.off.triangles.toLocaleString('en-GB')} vs ${perf.on.triangles.toLocaleString('en-GB')} triangles (groups are culled as a whole)`);
-  console.log(`  (frame time, software GL: ${perf.off.avg.toFixed(1)} ms without, ${perf.on.avg.toFixed(1)} ms with instancing; 95 %: ${perf.on.p95.toFixed(1)} ms)`);
+  console.log(`  (frame time, ${process.env.GPU ? 'GPU' : 'software GL'}: ${perf.off.avg.toFixed(1)} ms without, ${perf.on.avg.toFixed(1)} ms with instancing; 95 %: ${perf.on.p95.toFixed(1)} ms)`);
   if (process.env.GPU) t.check(perf.on.p95 < 16, `within the 16 ms budget on this GPU (${perf.on.p95.toFixed(1)} ms)`);
 
   // picking, selection, exports still see every unit

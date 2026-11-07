@@ -69,6 +69,7 @@ const MODULES = [
   './collab.js',
   './plugins.js',
   './performance.js',
+  './live-light.js',
 ];
 
 const failed = [], status = [];

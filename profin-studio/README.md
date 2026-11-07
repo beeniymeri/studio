@@ -260,6 +260,22 @@ How to write one: [`docs/PLUGINS.md`](docs/PLUGINS.md). The sample plugin is [`p
 - **The cabinet engine in a worker.** A project of 100 units or more is built in a worker while it opens (`js/core/engine-worker.js`), and the results fill the engine's cache. A sample of each kind and cabinet type is rebuilt on the main thread and compared first. Any difference switches the worker off for the session, and everything is built as before.
 - **The budget.** Tools ▸ View ▸ **Performance…** measures the viewport: frame time over 60 frames (average and 95 %), draw calls and triangles, against the budget of a frame under 16 ms with 200 units on an integrated GPU. It also switches the grouping on or off. Measured on an RTX 4070 (Windows, ANGLE/D3D11) with 233 units in view: 10.7 ms at the 95th percentile with the grouping, 21.9 ms without. An integrated GPU has not been measured yet. Groups are culled as a whole, so they trade some off-screen triangles for far fewer draw calls. The walkthrough checks the draw calls everywhere, but the 16 ms only with a real GPU (`GPU=1`), because the headless browser draws in software.
 
+## Live light
+
+The **sun button** in the view controls (or Shift L, or Tools ▸ View ▸ Live light) turns the viewport into a live path-traced preview. PROFIN Render runs at a quarter of the viewport resolution with 3 bounces and about one sample per frame. It shows a denoised image every 8th sample, and the camera stays free.
+
+- When a sample takes more than 40 ms, the resolution drops to a sixth; it goes back under 12 ms.
+- The status pill shows the sample count and the resolution.
+- A change to the project rebuilds the render scene.
+- The sun button, the pill or Esc turns it off, and the render settings it replaced come back.
+
+It needs WebGPU; without it, the button says so. Measured headless on an RTX 4070 (`GPU=1 node run.mjs live`): 359 fps while orbiting (no vsync), and the image settles at 32 samples 0.16 s after the camera stops. A laptop GPU has not been measured yet.
+
+Running the walkthrough with `GPU=1` on a machine with a GPU also checks the render regression and the 16 ms frame budget:
+
+- Render: the Good-quality render matches its stored baseline in `baselines/win32-gpu`.
+- Budget: 255 units take 12.4 ms per frame (95 %) with the instanced drawing.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.
