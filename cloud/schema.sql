@@ -79,3 +79,15 @@ CREATE TABLE IF NOT EXISTS scans (
   mime TEXT,
   bytes INTEGER
 );
+
+-- public, read-only links (3D model, panorama, hotspots) a designer shares with a client; revocable
+CREATE TABLE IF NOT EXISTS shares (
+  token TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id),
+  project_id TEXT,
+  name TEXT NOT NULL,
+  meta TEXT NOT NULL,
+  created_by TEXT NOT NULL,
+  created_at BIGINT NOT NULL,
+  revoked INTEGER NOT NULL DEFAULT 0
+);

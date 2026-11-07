@@ -108,3 +108,21 @@ test('phone scans: a slot takes one photo with its key, the desktop picks it up'
   assert.equal((await call('GET', `/api/scans/${slot.data.id}`, null, eve.session)).status, 404);
   await server.closeAll();
 });
+
+test('shares: public read-only link with files, revocable', async () => {
+  const { server, call, signIn } = await start();
+  const s = await signIn('ana@example.com'), c = s.companies[0].id, base = `http://127.0.0.1:${server.address().port}`;
+  const sh = await call('POST', '/api/shares', { company: c, name: 'Kitchen', meta: { hotspots: [{ p: [0, 1, 0], title: 'Base 600' }], files: ['model.glb'] } }, s.session);
+  assert.equal(sh.status, 200);
+  assert.equal((await call('PUT', `/api/shares/${sh.data.token}/files/model.glb`, null, s.session, Buffer.from('glTF-bytes'))).status, 200);
+  const pub = await call('GET', `/api/shares/${sh.data.token}`); // no session
+  assert.equal(pub.data.meta.hotspots[0].title, 'Base 600');
+  const f = await fetch(`${base}/api/shares/${sh.data.token}/files/model.glb`);
+  assert.equal(f.headers.get('content-type'), 'model/gltf-binary');
+  assert.equal(Buffer.from(await f.arrayBuffer()).toString(), 'glTF-bytes');
+  const eve = await signIn('eve@example.com');
+  assert.equal((await call('DELETE', `/api/shares/${sh.data.token}`, null, eve.session)).status, 404);
+  assert.equal((await call('DELETE', `/api/shares/${sh.data.token}`, null, s.session)).status, 200);
+  assert.equal((await call('GET', `/api/shares/${sh.data.token}`)).status, 404);
+  await server.closeAll();
+});

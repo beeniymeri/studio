@@ -61,6 +61,7 @@ const MODULES = [
   './runs.js',
   './appliance-rules.js',
   './scan-phone.js',
+  './panorama.js',
 ];
 
 const failed = [], status = [];

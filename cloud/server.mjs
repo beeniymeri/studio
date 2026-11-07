@@ -25,6 +25,9 @@
 //   POST /api/scans {company}                → { id, key, expires }   a 15-minute slot for one photo from a phone
 //   PUT  /api/scans/:id?key=…                (the phone, no account) image bytes
 //   GET  /api/scans/:id                      → { waiting } or the image bytes
+//   POST /api/shares {company, project?, name, meta} → { token }   a public read-only link (designer)
+//   PUT  /api/shares/:token/files/:name      model.glb, pano.jpg, model.usdz (designer)
+//   GET  /api/shares/:token · /files/:name   public; DELETE /api/shares/:token revokes it
 
 import http from 'http';
 import crypto from 'crypto';
@@ -202,6 +205,40 @@ export async function createServer(opts = {}) {
       const r = await q.get('SELECT version, data FROM project_versions WHERE project_id = ? AND version = ?', pid, Number(v));
       if (!r) throw fail(404, 'Not found');
       return { version: r.version, data: JSON.parse(r.data) };
+    }],
+    // ---- public share links (js/modules/panorama.js → profin-studio/viewer.html)
+    ['POST', /^\/api\/shares$/, async (req) => {
+      const u = await userOf(req), { company, project = null, name, meta = {} } = await json(req);
+      await need(u, company, 'designer');
+      const token = crypto.randomBytes(18).toString('base64url');
+      await q.run('INSERT INTO shares (token, company_id, project_id, name, meta, created_by, created_at, revoked) VALUES (?, ?, ?, ?, ?, ?, ?, 0)', token, company, project, String(name || 'Kitchen').slice(0, 200), JSON.stringify(meta).slice(0, 2e6), u.email, now());
+      return { token };
+    }],
+    ['PUT', /^\/api\/shares\/([^/]+)\/files\/([A-Za-z0-9_.-]+)$/, async (req, [, token, name]) => {
+      const u = await userOf(req), sh = await q.get('SELECT * FROM shares WHERE token = ? AND revoked = 0', token);
+      if (!sh) throw fail(404, 'Not found');
+      await need(u, sh.company_id, 'designer');
+      const buf = await readBody(req, 200 * 1024 * 1024);
+      await files.put(sh.company_id, `share-${token}-${name}`, buf);
+      return { ok: true, bytes: buf.length };
+    }],
+    ['GET', /^\/api\/shares\/([^/]+)$/, async (req, [, token]) => { // public
+      const sh = await q.get('SELECT name, meta, created_at FROM shares WHERE token = ? AND revoked = 0', token);
+      if (!sh) throw fail(404, 'This link was removed or never existed');
+      return { name: sh.name, meta: JSON.parse(sh.meta), created_at: sh.created_at };
+    }],
+    ['GET', /^\/api\/shares\/([^/]+)\/files\/([A-Za-z0-9_.-]+)$/, async (req, [, token, name]) => { // public
+      const sh = await q.get('SELECT company_id FROM shares WHERE token = ? AND revoked = 0', token);
+      const buf = sh && (await files.get(sh.company_id, `share-${token}-${name}`));
+      if (!buf) throw fail(404, 'Not found');
+      return Object.assign(buf, { mime: /\.glb$/.test(name) ? 'model/gltf-binary' : /\.jpe?g$/.test(name) ? 'image/jpeg' : /\.usdz$/.test(name) ? 'model/vnd.usdz+zip' : 'application/octet-stream' });
+    }],
+    ['DELETE', /^\/api\/shares\/([^/]+)$/, async (req, [, token]) => {
+      const u = await userOf(req), sh = await q.get('SELECT company_id FROM shares WHERE token = ?', token);
+      if (!sh) throw fail(404, 'Not found');
+      await need(u, sh.company_id, 'designer');
+      await q.run('UPDATE shares SET revoked = 1 WHERE token = ?', token);
+      return { ok: true };
     }],
     // ---- phone scans (a sample photographed with a phone, picked up by the desktop)
     ['POST', /^\/api\/scans$/, async (req) => {

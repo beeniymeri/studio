@@ -138,6 +138,11 @@ cd profin-studio/tools/walkthrough && npm install && npm test
 - **Stored maps**: saving keeps the normal and roughness maps with the material (`model.materials[].maps`, as PNG assets saved with the project and in the cloud), so the viewport and PROFIN Render use exactly what the dialog made; older materials still derive them on the fly.
 - **Scan with the phone** (Tools ▸ Materials ▸ Scan a sample with your phone…, needs a cloud sign-in): the computer opens a 15-minute slot in the cloud and shows a QR code for `scan.html`; the phone takes the photo (camera, shrunk to 3000 px) and sends it with the slot's key; the computer picks it up and opens the swatch dialog in perspective mode. The QR code comes from `qrcode-generator` on jsDelivr; offline the link is shown instead. A studio on `localhost` can't be opened by a phone: use the hosted studio or the computer's network address.
 
+## 360° panoramas and 3D links
+
+- **360° panorama** (Tools ▸ Presentation): six 90° views from where the camera stands, stitched into a 2:1 equirectangular JPG (`cubeFaces`, `equirectFromFaces` in `js/modules/panorama.js`). From the 3D view it takes a second; with the render studio open, each face is path-traced at the quality set there (output "1024×1024 (panorama face)"), so a Final-quality panorama takes six renders. **Look around** opens it in `viewer.html`; the JPG also works in any 360° viewer.
+- **Share a 3D link…** (needs a cloud sign-in): the model goes to the cloud as GLB (textures baked in, the room included) with the last panorama, as a public read-only link to `viewer.html#share=…`. The client turns and zooms the kitchen, can **Walk** through it at eye height (W A S D, drag to look), switches to the **360°** view, and taps the numbered dots for each unit's finish (and its price incl. VAT if you ticked *Show prices*). The link can be revoked; a revoked link says so. Server side: `/api/shares` in `cloud/server.mjs`.
+
 ## Versions, history, tour, offline
 
 - **Version history** (File menu): a version is saved in the browser (IndexedDB) a few minutes after the first change since the last one, and whenever you save one yourself; the newest 40 are kept. Restore any of them; the current state is kept as "Before restore". `js/ui/history.js`.

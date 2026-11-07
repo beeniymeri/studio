@@ -57,6 +57,7 @@ export const OUTPUT = {
   uhd: { label: '3840×2160 (4K)', w: 3840, h: 2160 },
   square: { label: '2000×2000', w: 2000, h: 2000 },
   portrait: { label: '1440×1800', w: 1440, h: 1800 },
+  cube: { label: '1024×1024 (panorama face)', w: 1024, h: 1024 }, // js/modules/panorama.js
 };
 
 /** Name of the third engine. "V-Ray" is a Chaos trademark: rename this before the engine ships to customers. */

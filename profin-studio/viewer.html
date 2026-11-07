@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kitchen viewer · PROFIN Studio</title>
+  <meta name="robots" content="noindex" />
+  <style>
+    :root { color-scheme: dark; --bg: #0b0d10; --glass: rgba(19, 22, 28, 0.78); --line: rgba(255, 255, 255, 0.1); --text: #e9ecf0; --muted: #9aa3ad; --accent: #4f8dff; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; overflow: hidden; }
+    #stage { position: fixed; inset: 0; touch-action: none; }
+    #stage canvas { display: block; width: 100%; height: 100%; }
+    .bar { position: fixed; z-index: 3; left: 12px; right: 12px; top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .bar h1 { font-size: 15px; margin: 0 8px 0 2px; flex: 1 1 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar button, .bar a { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); color: var(--text); font: 600 12.5px system-ui; padding: 7px 11px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+    .bar button.on { background: var(--accent); border-color: var(--accent); }
+    .hint { position: fixed; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 6px 12px; border-radius: 999px; background: var(--glass); color: var(--muted); font-size: 12px; text-align: center; }
+    .hot { position: fixed; z-index: 2; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto; }
+    .hot button { border: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 13px system-ui; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); cursor: pointer; }
+    .hot .card { display: none; position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); min-width: 170px; max-width: 240px; padding: 8px 10px; border-radius: 10px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .hot.open .card { display: block; }
+    .hot .card b { display: block; font-size: 13px; } .hot .card span { color: var(--muted); font-size: 12px; }
+    #msg { position: fixed; inset: 0; display: grid; place-items: center; z-index: 4; color: var(--muted); padding: 24px; text-align: center; }
+  </style>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/" } }</script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="bar"><h1 id="title">Kitchen</h1><span id="tabs"></span><span id="extra"></span></div>
+  <div class="hint" id="hint"></div>
+  <div id="msg">Loading…</div>
+  <script type="module">
+    // A shared kitchen or a 360° panorama from PROFIN Studio (js/modules/panorama.js).
+    //   #pano=<url>                     look around a panorama
+    //   #share=<token>&api=<cloud url>  a shared link: the 3D model (orbit, walk, hotspots) and its panorama
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const H = new URLSearchParams(location.hash.slice(1));
+    const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const stage = $('#stage'), msg = (t) => { $('#msg').textContent = t || ''; $('#msg').style.display = t ? 'grid' : 'none'; };
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    stage.appendChild(renderer.domElement);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.05, 500);
+    const size = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    addEventListener('resize', size); size();
+    const state = { mode: null, model: null, pano: null, hot: [], walk: null, keys: new Set() };
+    window.viewer = state; // for tests
+
+    // ---------------------------------------------------------------- panorama: drag to look, wheel / pinch to zoom
+    let yaw = 0, pitch = 0, drag = null;
+    function showPano(tex) {
+      state.mode = 'pano';
+      scene.background = tex; scene.environment = null;
+      if (state.model) state.model.visible = false;
+      controls.enabled = false;
+      camera.position.set(0, 0, 0); camera.fov = 75; camera.updateProjectionMatrix();
+      $('#hint').textContent = 'Drag to look around · wheel or pinch to zoom';
+      hotLayer(false);
+    }
+    stage.addEventListener('pointerdown', (e) => { if (state.mode === 'pano' || state.walk) { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; stage.setPointerCapture(e.pointerId); } });
+    stage.addEventListener('pointermove', (e) => { if (!drag) return; const k = (camera.fov / innerHeight) * Math.PI / 180; yaw = drag.yaw + (e.clientX - drag.x) * k; pitch = Math.max(-1.45, Math.min(1.45, drag.pitch + (e.clientY - drag.y) * k)); });
+    stage.addEventListener('pointerup', () => { drag = null; });
+    stage.addEventListener('wheel', (e) => { if (state.mode !== 'pano') return; camera.fov = Math.max(30, Math.min(100, camera.fov + e.deltaY * 0.03)); camera.updateProjectionMatrix(); }, { passive: true });
+    const look = () => { const d = new THREE.Vector3(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), -Math.cos(pitch) * Math.cos(yaw)); camera.lookAt(camera.position.clone().add(d)); };
+
+    // ---------------------------------------------------------------- 3D model: orbit, walk, hotspots
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8070, 0.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(4, 8, 6); scene.add(sun);
+    const pmrem = new THREE.PMREMGenerator(renderer), env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    function showModel() {
+      state.mode = 'model';
+      scene.background = new THREE.Color('#1b1f25'); scene.environment = env;
+      state.model.visible = true;
+      controls.enabled = !state.walk;
+      if (!state.framed) {
+        const b = new THREE.Box3().setFromObject(state.model), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length();
+        controls.target.copy(c); camera.position.copy(c).add(new THREE.Vector3(s * 0.55, s * 0.45, s * 0.65)); camera.fov = 45; camera.updateProjectionMatrix();
+        state.framed = true;
+      }
+      $('#hint').textContent = state.walk ? 'W A S D to walk · drag to look' : 'Drag to turn · right-drag to move · wheel to zoom · tap a dot for the finish';
+      hotLayer(true);
+    }
+    function hotLayer(on) { for (const h of state.hot) h.el.style.display = on ? '' : 'none'; }
+    function addHotspots(list) {
+      for (const [i, h] of (list || []).entries()) {
+        const el = document.createElement('div');
+        el.className = 'hot';
+        el.innerHTML = `<button aria-label="${esc(h.title)}">${i + 1}</button><div class="card"><b>${esc(h.title)}</b><span>${esc(h.sub || '')}</span></div>`;
+        el.querySelector('button').onclick = () => { const was = el.classList.contains('open'); state.hot.forEach((x) => x.el.classList.remove('open')); el.classList.toggle('open', !was); };
+        document.body.appendChild(el);
+        state.hot.push({ el, p: new THREE.Vector3(...h.p), h });
+      }
+    }
+    function toggleWalk() {
+      if (state.walk) { state.walk = null; controls.enabled = true; showModel(); return; }
+      const b = new THREE.Box3().setFromObject(state.model), c = b.getCenter(new THREE.Vector3());
+      state.walk = true; controls.enabled = false;
+      camera.position.set(c.x, b.min.y + 1.6, c.z); camera.fov = 65; camera.updateProjectionMatrix();
+      yaw = 0; pitch = -0.1;
+      showModel();
+    }
+    addEventListener('keydown', (e) => state.keys.add(e.key.toLowerCase()));
+    addEventListener('keyup', (e) => state.keys.delete(e.key.toLowerCase()));
+
+    // ---------------------------------------------------------------- loop
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (state.mode === 'pano' || state.walk) {
+        if (state.walk) {
+          const f = new THREE.Vector3(Math.sin(yaw), 0, -Math.cos(yaw)), r = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw)), k = state.keys, v = 1.4 * dt;
+          if (k.has('w') || k.has('arrowup')) camera.position.addScaledVector(f, v);
+          if (k.has('s') || k.has('arrowdown')) camera.position.addScaledVector(f, -v);
+          if (k.has('d') || k.has('arrowright')) camera.position.addScaledVector(r, v);
+          if (k.has('a') || k.has('arrowleft')) camera.position.addScaledVector(r, -v);
+        }
+        look();
+      } else controls.update();
+      renderer.render(scene, camera);
+      if (state.mode === 'model') for (const h of state.hot) {
+        const p = h.p.clone().project(camera), vis = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
+        h.el.style.display = vis ? '' : 'none';
+        if (vis) h.el.style.transform = `translate(${(p.x * 0.5 + 0.5) * innerWidth}px, ${(-p.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, -100%)`;
+      }
+    });
+
+    // ---------------------------------------------------------------- start
+    const loadTexture = (url) => new Promise((res, rej) => new THREE.TextureLoader().load(url, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; res(t); }, undefined, rej));
+    async function start() {
+      try {
+        if (H.get('pano')) {
+          $('#title').textContent = '360° panorama';
+          state.pano = await loadTexture(H.get('pano'));
+          showPano(state.pano); msg('');
+          return;
+        }
+        const token = H.get('share'), api = H.get('api');
+        if (!token || !api) { msg('This link is incomplete.'); return; }
+        const r = await fetch(`${api}/api/shares/${encodeURIComponent(token)}`);
+        if (!r.ok) { msg('This link was removed or has expired.'); return; }
+        const share = await r.json(), files = share.meta?.files || ['model.glb'], file = (n) => `${api}/api/shares/${encodeURIComponent(token)}/files/${n}`;
+        state.share = share;
+        $('#title').textContent = share.name;
+        document.title = `${share.name} · PROFIN Studio`;
+        const gltf = await new GLTFLoader().loadAsync(file('model.glb'));
+        state.model = gltf.scene;
+        scene.add(state.model);
+        addHotspots(share.meta?.hotspots);
+        const tabs = [['model', '3D'], ...(files.includes('pano.jpg') ? [['pano', '360°']] : [])];
+        $('#tabs').innerHTML = tabs.map(([k, l]) => `<button data-tab="${k}">${l}</button>`).join('');
+        $('#extra').innerHTML = '<button data-act="walk">Walk</button>';
+        const sync = () => document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.mode));
+        $('#tabs').onclick = async (e) => {
+          const t = e.target.closest('[data-tab]')?.dataset.tab;
+          if (t === 'model') showModel();
+          if (t === 'pano') { state.pano ||= await loadTexture(file('pano.jpg')); showPano(state.pano); }
+          sync();
+        };
+        $('#extra').onclick = (e) => { if (e.target.closest('[data-act="walk"]')) { if (state.mode !== 'model') showModel(); toggleWalk(); e.target.classList.toggle('on', !!state.walk); } };
+        showModel(); sync(); msg('');
+        state.ready = true;
+      } catch (e) { console.error(e); msg(`Could not open this view: ${e.message}`); }
+    }
+    start();
+  </script>
+</body>
+</html>
