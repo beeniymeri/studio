@@ -28,6 +28,8 @@ export const REGISTRY = {
   onStart: [],
   /** Optional project title for drawings/offers: (model) => string. */
   projectTitle: null,
+  /** After a placement is committed (its own op): (instanceId, { wall }) => void; may amend that op. */
+  afterPlace: [],
 };
 
 export const register = {

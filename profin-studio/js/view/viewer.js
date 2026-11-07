@@ -9,6 +9,7 @@ import { proceduralTexture, proceduralNormal, NORMAL_STRENGTH, skyTexture, onTex
 import { requestPhoto, onPhotoApplied } from '../render/photo-materials.js';
 import { buildRoom, wallFrame, projectOnWall, rid } from '../core/room.js';
 import { Inference, boxCorners } from './inference.js';
+import { REGISTRY } from '../core/registry.js';
 
 const DEG = Math.PI / 180;
 const tmpV = new THREE.Vector3();
@@ -1023,6 +1024,7 @@ export class Viewer {
     const cx = (bb.min[0] + bb.max[0]) / 2, cy = (bb.min[1] + bb.max[1]) / 2;
     const local = (lx, ly, r) => { const c = Math.cos(r * DEG), s = Math.sin(r * DEG); return [lx * c - ly * s, lx * s + ly * c]; };
     let rot = P.rot, pos, glued = null;
+    P.gluedWall = null;
     P.ghost.visible = true;
     P.valid = true;
     const wallPrim = hit?.object.userData.prim?.wallId && hit.object.userData.prim.role !== 'Floor' ? hit.object.userData.prim : null;
@@ -1048,6 +1050,7 @@ export class Viewer {
         const sock = P.def.kind === 'accessory' && P.def.spec.family === 'socket';
         pos = [p.x - ox, p.y - oy, P.place === 'wall' ? (sock ? Math.round(p.z / 10) * 10 : P.mountZ ?? 1450) : 0];
         glued = true;
+        P.gluedWall = wallPrim.wallId; // remembered on the instance (inst.glued): it belongs to that wall's run
       } else if (n && n.z > 0.7 && P.place === 'surface') {
         const [ox, oy] = local(cx, cy, rot);
         pos = [p.x - ox, p.y - oy, p.z];
@@ -1135,8 +1138,9 @@ export class Viewer {
     const { def, pos, rot, onPlace } = P;
     const id = this.model.op('Place ' + def.name, () => {
       if (!this.model.definitions.has(def.id)) this.model.definitions.set(def.id, def);
-      return this.model.addInstance(def.id, pos.map((v) => Math.round(v * 10) / 10), rot).id;
+      return this.model.addInstance(def.id, pos.map((v) => Math.round(v * 10) / 10), rot, P.gluedWall ? { glued: P.gluedWall } : {}).id;
     });
+    for (const fn of REGISTRY.afterPlace || []) { try { fn(id, { wall: P.gluedWall }); } catch (e) { console.error('afterPlace:', e); } } // e.g. js/modules/runs.js
     onPlace?.(id);
     if (keepGoing) return;
     this.cancelPlacement();
