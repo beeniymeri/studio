@@ -12,6 +12,7 @@ import { sunPosition, dayOfYear } from '../render/sky.js';
 import { vrayEnvironment, hdriIntensity, physicalLight, meterExposure } from '../render/vray-sky.js';
 import { VrayDenoiser, aiDenoiseSupported } from '../render/vray-denoise.js';
 import { renderDetail } from './batching.js';
+import { REGISTRY } from '../core/registry.js';
 import { defaultMix, defaultLook, mixToEngine, lookToSettings, applyLookPreset } from '../render/look.js';
 
 export const QUALITY = {
@@ -515,12 +516,20 @@ export class RenderStudio {
       const step = S.ceilingType === 'spots' ? 1200 : 1500;
       const nx = Math.max(1, Math.round((b.max[0] - b.min[0]) / step)), ny = Math.max(1, Math.round((b.max[1] - b.min[1]) / step));
       const beam = BEAMS[S.beam] ? S.beam : 'medium';
+      // modules with their own recessed lights (bulkheads, js/modules/bulkheads.js): { spots(room) → [[x, y, z]], covers(room, x, y) }
+      const extra = REGISTRY.ceilingLights || [], room = V.model.room;
+      const pts = [];
       for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
         const x = b.min[0] + ((i + 0.5) * (b.max[0] - b.min[0])) / nx, y = b.min[1] + ((j + 0.5) * (b.max[1] - b.min[1])) / ny;
-        const wp = V.root.localToWorld(new THREE.Vector3(x, y, H));
-        if (S.ceilingType === 'spots') {
+        if (!extra.some((e) => e.covers?.(room, x, y))) pts.push([x, y, H, S.ceilingType === 'spots' ? 'grid' : 'panel']);
+      }
+      for (const e of extra) for (const p of e.spots?.(room) || []) pts.push([p[0], p[1], p[2] - 5, 'own']);
+      for (const [x, y, z, kind] of pts) {
+        const wp = V.root.localToWorld(new THREE.Vector3(x, y, z));
+        if (kind !== 'panel') {
           // recessed downlight: soft-edged cone, small emitter radius → scalloped light on the walls
           const s = this.lib && this.engine !== 'profin' ? new this.lib.PhysicalSpotLight('#ffe7c4', 100 * interior) : new THREE.SpotLight('#ffe7c4', 100 * interior);
+          if (kind === 'own') s.userData.recessed = true;
           s.position.copy(wp);
           s.angle = Math.PI / 4.2;
           s.penumbra = 0.7;
@@ -532,7 +541,7 @@ export class RenderStudio {
           // PROFIN Render: lumens + IES beam; a wall-washer throws its light towards the nearest wall
           const dx = [x - b.min[0], b.max[0] - x], dy = [y - b.min[1], b.max[1] - y];
           const near = Math.min(...dx) < Math.min(...dy) ? new THREE.Vector3(dx[0] < dx[1] ? -1 : 1, 0, 0) : new THREE.Vector3(0, dy[0] < dy[1] ? -1 : 1, 0);
-          const uAxis = V.root.localToWorld(near.add(new THREE.Vector3(x, y, H))).sub(wp).normalize();
+          const uAxis = V.root.localToWorld(near.add(new THREE.Vector3(x, y, z))).sub(wp).normalize();
           s.userData.photometric = { ...LAMPS.downlight, dim: interior, ies: beam, uAxis };
           this.lights.add(s, s.target);
         } else addRect(wp, 300, 300, 9 * interior, '#fff1dc', new THREE.Vector3(1, 0, 0), LIGHT_GROUP.ceiling, { ...LAMPS.panel, dim: interior });

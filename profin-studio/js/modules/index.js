@@ -83,6 +83,7 @@ const MODULES = [
   './families.js',
   './scene-vis.js',
   './unit-builder.js',
+  './bulkheads.js',
 ];
 
 const failed = [], status = [];

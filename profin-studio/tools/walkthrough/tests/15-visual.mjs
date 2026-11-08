@@ -55,7 +55,8 @@ export default async function (t) {
       }
       V.setView(S.view);
       let last = '';
-      for (let k = 0; k < 40; k++) { await new Promise((r) => setTimeout(r, 150)); const now = V.camera.position.toArray().map(Math.round).join(); if (now === last && !V.fly) break; last = now; }
+      // until the camera has arrived (the first frames compile shaders: slow in a software renderer)
+      for (let k = 0; k < 200; k++) { await new Promise((r) => setTimeout(r, 150)); const now = V.camera.position.toArray().map(Math.round).join(); if (now === last && !V.fly) break; last = now; }
       await new Promise((r) => setTimeout(r, 1500)); // full-size textures from the worker
       app.model.clearSelection();
       return V.thumbnail(960, 600);
