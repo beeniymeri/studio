@@ -1,11 +1,13 @@
 // Start screen, kitchen wizard and new-room dialogs.
 
-import { LAYOUTS } from '../core/wizard.js';
+import { LAYOUTS, generateKitchen } from '../core/wizard.js';
+import { FEATURES, OPPOSITE, feature, hobSide, proposalLayouts, planThumb } from '../core/awkward.js';
 import { STYLES } from '../core/materials.js';
 import { BRAND } from '../config.js';
 import { layoutIcon, swatchCSS } from './thumbs.js';
 import { REGISTRY } from '../core/registry.js';
 
+const tx = (s) => s; // dialog text is English here; js/ui/i18n.js translates the DOM (Albanian strings in register.sq)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const ic = (id) => `<span class="ic-svg"><svg viewBox="0 0 24 24"><use href="#${id}"/></svg></span>`;
@@ -48,20 +50,48 @@ export function showWizard(app) {
       <label class="f"><span>Tall units</span><select data-o="talls"><option value="1" ${o.talls ? 'selected' : ''}>Fridge + oven tower</option><option value="0" ${o.talls ? '' : 'selected'}>None</option></select></label>
       ${REGISTRY.commands['props-real'] ? `<label class="f"><span>Plants &amp; bowls</span><select data-o="realProps"><option value="1" ${o.realProps ? 'selected' : ''}>Real 3D models (internet)</option><option value="0" ${o.realProps ? '' : 'selected'}>Simple shapes</option></select></label>` : ''}
       ${REGISTRY.commands.staging ? `<label class="f"><span>Add styling</span><select data-o="staging">${[[0, 'None'], [2, 'Lived-in'], [1, 'Minimal'], [3, 'Showroom']].map(([v, l]) => `<option value="${v}" ${(o.staging || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}</div>
-    ${step(3, 'Style', 'Fronts · worktop · carcass · floor')}
+    ${step(3, 'Room feature', 'A chimney breast, column, bay window or sloped ceiling on one wall')}
+    <div class="wiz-fields wiz-feature">
+      <label class="f"><span>Room feature</span><select data-f="kind"><option value="">None</option>${Object.entries(FEATURES).map(([k, l]) => `<option value="${k}" ${o.feature?.kind === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+      <label class="f"><span>On the wall</span><select data-f="side">${[['back', 'Back'], ['right', 'Right'], ['left', 'Left'], ['front', 'Front']].map(([k, l]) => `<option value="${k}" ${(o.feature?.side || 'back') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="f"><span>From the corner (mm)</span><input type="number" data-f="at" value="${o.feature?.at ?? 1200}" step="50" min="0"/></label>
+      <label class="f"><span>Width (mm)</span><input type="number" data-f="w" value="${o.feature?.w ?? 1200}" step="50" min="200"/></label>
+      <label class="f"><span>Depth (mm)</span><input type="number" data-f="d" value="${o.feature?.d ?? 400}" step="50" min="100"/></label>
+      <label class="f"><span>Lowest headroom (mm)</span><input type="number" data-f="low" value="${o.feature?.headroom?.[0] ?? 1400}" step="50" min="800"/></label></div>
+    <div class="wiz-proposals" hidden></div>
+    ${step(4, 'Style', 'Fronts · worktop · carcass · floor')}
     <div class="wiz-styles">${STYLES.map((s) => `<button class="style-card ${o.style === s.id ? 'on' : ''}" data-style="${s.id}"><div class="sw">${[s.front, s.worktop, s.body, s.floor].map((k) => `<span style="background:${swatchCSS(k)}"></span>`).join('')}</div><b>${esc(s.name)}</b></button>`).join('')}</div>
     <div class="wiz-foot"><button class="btn" data-close>Cancel</button><button class="btn primary" data-generate>Create kitchen</button></div>`, { narrow: true });
   body.onclick = (e) => {
     const l = e.target.closest('[data-layout]'), s = e.target.closest('[data-style]');
     if (l) { o.layout = l.dataset.layout; body.querySelectorAll('[data-layout]').forEach((b) => b.classList.toggle('on', b === l)); }
     if (s) { o.style = s.dataset.style; body.querySelectorAll('[data-style]').forEach((b) => b.classList.toggle('on', b === s)); }
+    const pick = e.target.closest('[data-proposal]');
+    if (pick) { o.layout = pick.dataset.proposal; app.lastWizard = o; app.closeModal(); app.generate(o); return; }
     if (e.target.closest('[data-generate]')) {
       body.querySelectorAll('[data-o]').forEach((i) => { o[i.dataset.o] = Number(i.value); });
       o.wallUnits = o.wallH > 0;
       o.wallH = o.wallH || 720;
       o.talls = !!o.talls;
       o.width = Math.max(1800, o.width); o.depth = Math.max(1800, o.depth);
+      const f = Object.fromEntries([...body.querySelectorAll('[data-f]')].map((i) => [i.dataset.f, i.value]));
+      o.feature = f.kind ? { kind: f.kind, side: f.side, at: Number(f.at), w: Number(f.w), d: Number(f.d), headroom: [Number(f.low), o.height] } : null;
       app.lastWizard = o;
+      // a room feature: three proposals to choose from first (js/core/awkward.js)
+      const box = body.querySelector('.wiz-proposals');
+      if (o.feature && box) {
+        const F = feature(o), cards = proposalLayouts(o, LAYOUTS).map((k, i) => {
+          let res = null;
+          try { res = generateKitchen({ ...o, layout: k, realProps: 0 }); } catch (err) { console.warn('Proposal failed:', err); }
+          const hs = hobSide(F, LAYOUTS[k].sides);
+          const note = F.kind === 'bay' ? 'sink in the bay' : F.kind === 'sloped' ? 'no wall units under the slope' : hs === OPPOSITE[F.side] ? 'hob opposite the breast' : 'hob on another wall';
+          return res ? `<button class="layout-card proposal" data-proposal="${k}">${planThumb(res, 150)}<div><b>${esc(LAYOUTS[k].label)}</b>${i === 0 ? ` · <span class="ok">${esc(tx('Recommended'))}</span>` : ''}</div><div class="hint">${esc(tx(note))}</div></button>` : '';
+        });
+        box.innerHTML = `<p class="hint">${esc(tx('Pick one of three proposals'))}</p><div class="layouts">${cards.join('')}</div>`;
+        box.hidden = false;
+        box.scrollIntoView({ block: 'nearest' });
+        return;
+      }
       app.closeModal();
       app.generate(o);
     }

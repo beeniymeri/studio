@@ -5,6 +5,7 @@ import { CATALOG, fromCatalog, accessoryDef, panelDef } from './catalog.js';
 import { rectangleWalls, rid, wallFrame } from './room.js';
 import { STYLES, board } from './materials.js';
 import { stampFamilies } from './families.js';
+import { feature, blocks, wallBlocks, freeSegments, hobSide, spliceFeature } from './awkward.js';
 
 export const LAYOUTS = {
   I: { label: 'Straight', sides: ['back'] },
@@ -128,6 +129,32 @@ export function generateKitchen(o) {
   const sideLen = { back: W, front: W, left: Dp, right: Dp };
   const CORNER = 1000, DEPTH = 604;
   const runs = {};
+  // awkward rooms (item 35, js/core/awkward.js): a chimney breast, column, bay or slope on one wall
+  const FT = feature({ ...o, height: H }), hobPref = hobSide(FT, layout.sides), needWall = wallZ + wallH + 50;
+  const lowSlope = (side) => FT?.kind === 'sloped' && FT.side === side && Math.min(...FT.headroom) < 2250; // no tall units there
+  const generic = (side) => !!FT && FT.side === side && (blocks(FT, side).length > 0 || FT.kind === 'bay');
+  /** Floor units of a run around the feature: one worktop per free stretch; the sink / hob go where asked. */
+  const fillAround = (side, s0, s1, run, { sinkS = null, sinkW = 600, hob = false, first = [], last = [] } = {}) => {
+    const segs = freeSegments(s0, s1, blocks(FT, side)).filter(([a, b]) => b - a >= 150);
+    let hobS = null;
+    segs.forEach(([a, b], i) => {
+      const seg = i === 0 ? [...first] : [];
+      let s = a;
+      if (sinkS != null && sinkS >= a && sinkS + sinkW <= b) {
+        placeRun(side, s, sinkS, altBase(sinkS - s, 0), 0, seg); put(side, sinkS, cab(`S${sinkW}`), 0, seg); s = sinkS + sinkW;
+      } else if (hob && hobS == null && b - a >= 800) {
+        hobS = a + Math.round((b - a - 800) / 2 / 50) * 50;
+        placeRun(side, s, hobS, altBase(hobS - s, 1), 0, seg); put(side, hobS, cab('HB800-3'), 0, seg); s = hobS + 800;
+      }
+      placeRun(side, s, b, altBase(b - s, i), 0, seg);
+      if (i === segs.length - 1) for (const f of last) f(seg);
+      for (const r of seg) if (!run.includes(r)) run.push(r);
+      if (seg.some((r) => r.side)) worktops.push({ ...worktopFor(seg.map((r) => ({ pos: r.pos, rot: r.rot, spec: r.def.spec })), { mat: wtMat }), over: seg.filter((r) => r.side) });
+    });
+    return hobS;
+  };
+  /** Wall units along [a, b] around blocks. */
+  const wallRun = (side, a, b, bl) => { for (const [x, y] of freeSegments(a, b, bl)) if (y - x >= 300) placeRun(side, x, y, wallCodes(y - x), wallZ); };
 
   // ---- back run (always present)
   {
@@ -136,13 +163,43 @@ export function generateKitchen(o) {
     const s1 = W;
     if (has('left')) { const d = cab('CB1000-L'); put('back', 0, d, 0, run); }
     // tall units at the start (or at the end of the right run for U)
-    if (!has('left') && o.talls) {
+    if (!has('left') && o.talls && !lowSlope('back') && !blocks(FT, 'back').some(([a]) => a < s0 + 1200)) {
       for (const code of ['TF600', 'TOM600']) { const d = cab(code); put('back', s0, d, 0, null); s0 += 600; }
     }
     const rightCorner = has('right') ? CORNER : 0;
+    if (generic('back')) {
+      // around a chimney / column, or a sink centred in a bay; the hob goes opposite (another run) when there is one
+      const segs = freeSegments(s0, s1 - rightCorner, blocks(FT, 'back')).filter(([a, b]) => b - a >= 150);
+      let sinkW = 600, sinkS = null;
+      if (FT.kind === 'bay') { sinkW = FT.w >= 1400 ? 800 : 600; sinkS = Math.round((FT.at + FT.w / 2 - sinkW / 2) / 10) * 10; }
+      else {
+        const big = segs.reduce((m, sg) => (sg[1] - sg[0] > m[1] - m[0] ? sg : m), segs[0] || [0, 0]);
+        if (big[1] - big[0] >= 600) { sinkW = big[1] - big[0] >= 2000 ? 800 : 600; sinkS = big[0] + Math.round((big[1] - big[0] - sinkW) / 2 / 50) * 50; }
+      }
+      const first = run.splice(0); // the left corner unit belongs to the first stretch's worktop
+      const lastFns = has('right') ? [(seg) => put('back', s1 - CORNER, cab('CB1000-R'), 0, seg)] : [];
+      const hobS = fillAround('back', s0, s1 - rightCorner, run, { sinkS, sinkW, hob: hobPref === 'back' || (!hobPref && layout.sides.length === 1), first, last: lastFns });
+      const winW = 1000;
+      if (sinkS != null) {
+        if (FT.kind !== 'bay') room.openings.push({ id: rid('O'), wall: backW.id, type: 'window', at: sinkS + sinkW / 2 - winW / 2, w: winW, h: 1050, sill: 1250 });
+        items.push({ def: accessoryDef(sinkW === 800 ? 'sink80' : 'sink60', style.worktop === 'W-GRANITE' ? 3 : 1), pos: [sinkS, -552, top], rot: 0 });
+        items.push({ def: accessoryDef('tap', ['M-BRASS', 'M-BRONZE'].includes(style.finish) ? 4 : style.finish === 'M-BLACK' ? 1 : 0), pos: [sinkS + sinkW / 2, -45, top], rot: 0 });
+      }
+      if (hobS != null) {
+        items.push({ def: accessoryDef('hob', 1), pos: [hobS + 10, -562, top], rot: 0 });
+        items.push({ def: accessoryDef('hood', style.finish === 'M-BLACK' ? 5 : 2), pos: [hobS, -500, 1600], rot: 0 });
+      }
+      if (o.wallUnits) {
+        const bl = [...wallBlocks(FT, 'back', W, needWall)];
+        if (sinkS != null && FT.kind !== 'bay') bl.push([sinkS + sinkW / 2 - winW / 2 - 150, sinkS + sinkW / 2 + winW / 2 + 150]);
+        if (hobS != null) bl.push([hobS, hobS + 800]);
+        wallRun('back', has('left') ? 0 : s0 > 0 ? s0 : 0, W, bl);
+      }
+      items.push({ def: accessoryDef('products', 0), pos: [(segs[0]?.[0] ?? s0) + 80, -430, top], rot: 0 });
+    } else {
     const usable = s1 - rightCorner - s0;
     const sinkW = usable >= 2600 ? 800 : 600;
-    const hobOnBack = usable >= sinkW + 800 + 1200;
+    const hobOnBack = (!hobPref || hobPref === 'back') && usable >= sinkW + 800 + 1200;
     const sinkS = s0 + Math.round((usable * (hobOnBack ? 0.38 : 0.5) - sinkW / 2) / 50) * 50;
     const hobS = hobOnBack ? Math.min(s1 - rightCorner - 800 - 300, sinkS + sinkW + 600) : null;
     // segments: [s0, sinkS) dishwasher+fill · sink · [.., hobS) fill · hob · [.., end) fill
@@ -174,14 +231,12 @@ export function generateKitchen(o) {
     // wall units: skip the window zone and the hood zone
     if (o.wallUnits) {
       const ws0 = has('left') ? 0 : o.talls ? 1200 : 0;
-      const blocks = [[sinkS + sinkW / 2 - winW / 2 - 150, sinkS + sinkW / 2 + winW / 2 + 150]];
-      if (hobX != null) blocks.push([hobX, hobX + 800]);
-      blocks.sort((a, b) => a[0] - b[0]);
-      let cur = ws0;
-      for (const [a, b] of blocks) { if (a - cur >= 300) placeRun('back', cur, a, wallCodes(a - cur), wallZ); cur = Math.max(cur, b); }
-      if (W - cur >= 300) placeRun('back', cur, W, wallCodes(W - cur), wallZ);
+      const bl = [[sinkS + sinkW / 2 - winW / 2 - 150, sinkS + sinkW / 2 + winW / 2 + 150], ...wallBlocks(FT, 'back', W, needWall)];
+      if (hobX != null) bl.push([hobX, hobX + 800]);
+      wallRun('back', ws0, W, bl);
     }
     items.push({ def: accessoryDef('products', 0), pos: [s0 + 80, -430, top], rot: 0 });
+    }
   }
 
   // ---- side runs
@@ -191,10 +246,32 @@ export function generateKitchen(o) {
     const L = sideLen[side];
     let s = side === 'front' ? 0 : DEPTH;           // start after the back run's depth (corner)
     let end = L - (side === 'front' ? 0 : 900);       // keep a passage at the room front
-    if (side === 'right' && has('left') && o.talls) { end -= 1200; }
-    const hobHere = !runs.back.some((r) => r.def.code === 'HB800-3') && side !== 'left';
+    const talls = side === 'right' && has('left') && o.talls && !lowSlope('right');
+    if (talls) { end -= 1200; }
+    const hobBack = runs.back.some((r) => r.def.code === 'HB800-3');
+    const hobHere = hobPref ? side === hobPref && !hobBack : !hobBack && side !== 'left';
+    if (generic(side)) {
+      // around a chimney / column on this wall (the hob is never on the breast's wall when another run can take it)
+      const hs = fillAround(side, s, end, run, { hob: hobHere });
+      if (hs != null) {
+        const rec = run.find((r) => r.def.code === 'HB800-3'), a = (rec.rot * Math.PI) / 180;
+        const local = (lx, ly) => [rec.pos[0] + lx * Math.cos(a) - ly * Math.sin(a), rec.pos[1] + lx * Math.sin(a) + ly * Math.cos(a)];
+        const hob = local(10, 2), hood = local(-50, 64);
+        items.push({ def: accessoryDef('hob', 1), pos: [hob[0], hob[1], top], rot: rec.rot });
+        items.push({ def: accessoryDef('hood', 1), pos: [hood[0], hood[1], 1600], rot: rec.rot });
+      }
+      if (talls) { let ts = end; for (const code of ['TOM600', 'TF600']) { put('right', ts, cab(code), 0, null); ts += 600; } }
+      if (o.wallUnits && side !== 'front') {
+        const bl = [...wallBlocks(FT, side, L, needWall)];
+        if (hs != null) bl.push([hs, hs + 800]);
+        wallRun(side, 324, end, bl);
+      }
+      continue;
+    }
     if (hobHere && end - s >= 800) {
-      const hs = s + Math.round((end - s - 800) / 2 / 50) * 50;
+      // opposite a chimney / column: the hob faces the breast (back and front count from opposite corners)
+      const opp = FT && hobPref === side && blocks(FT, FT.side).length ? (['back', 'front'].includes(side) ? sideLen[side] - (FT.at + FT.w / 2) : FT.at + FT.w / 2) : null;
+      const hs = opp != null ? Math.min(end - 800, Math.max(s, Math.round((opp - 400) / 50) * 50)) : s + Math.round((end - s - 800) / 2 / 50) * 50;
       placeRun(side, s, hs, altBase(hs - s, 1), 0, run);
       const rec = put(side, hs, cab('HB800-3'), 0, run);
       // hob and hood positions in the hob unit's own frame
@@ -206,17 +283,15 @@ export function generateKitchen(o) {
       s = hs + 800;
     }
     placeRun(side, s, end, altBase(end - s, 0), 0, run);
-    if (side === 'right' && has('left') && o.talls) { let ts = end; for (const code of ['TOM600', 'TF600']) { put('right', ts, cab(code), 0, null); ts += 600; } }
+    if (talls) { let ts = end; for (const code of ['TOM600', 'TF600']) { put('right', ts, cab(code), 0, null); ts += 600; } }
     if (run.length) worktops.push({ ...worktopFor(run.map((r) => ({ pos: r.pos, rot: r.rot, spec: r.def.spec })), { mat: wtMat }), over: run.filter((r) => r.side) });
     if (o.wallUnits && side !== 'front') {
       // wall units start after the back wall units' depth and skip the hood zone
       const hob = run.find((r) => r.def.code === 'HB800-3');
       const sHob = hob ? (side === 'right' ? -hob.pos[1] : -hob.pos[1] - 800) : null;
-      const startS = 324, stop = end;
-      if (sHob != null) {
-        if (sHob - startS >= 300) placeRun(side, startS, sHob, wallCodes(sHob - startS), wallZ);
-        if (stop - (sHob + 800) >= 300) placeRun(side, sHob + 800, stop, wallCodes(stop - sHob - 800), wallZ);
-      } else if (stop - startS >= 300) placeRun(side, startS, stop, wallCodes(stop - startS), wallZ);
+      const bl = [...wallBlocks(FT, side, L, needWall)];
+      if (sHob != null) bl.push([sHob, sHob + 800]);
+      wallRun(side, 324, end, bl);
     }
   }
 
@@ -258,7 +333,8 @@ export function generateKitchen(o) {
   // ---- real-life finish: rounded worktop edges, sockets above the worktop, skirting along the free walls
   for (const wt of worktops) wt.spec.edge ||= 'pencil';
   if (o.sockets !== false) items.push(...sockets(runs, frames, room, top, has));
-  if (o.skirting !== false) room.skirting = { on: true, profile: 'flat', h: 80, t: 16, mat: 'F-WHITE', doorGaps: true, skip: skirtSkips(walls, items) };
+  if (FT) room.walls = spliceFeature(room, FT, sideLen); // the breast / bay in the walls, openings moved onto their segment
+  if (o.skirting !== false) room.skirting = { on: true, profile: 'flat', h: 80, t: 16, mat: 'F-WHITE', doorGaps: true, skip: skirtSkips(room.walls, items) };
   if (o.wallUnits) room.wallBand = { bottom: wallZ, top: wallZ + wallH }; // wall units stay in this band (js/core/constraints.js)
   stampFamilies(items.map((it) => it.def)); // units of one type share a family: edit one, apply to its siblings (item 31)
   return { room, items, worktops };

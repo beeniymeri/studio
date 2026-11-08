@@ -524,6 +524,9 @@ details.sec > summary > span.count { margin-left: auto; font: 10.5px var(--mono)
 .wiz-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .wiz-styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .wiz-styles .style-card.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.wiz-proposals { margin-top: 10px; } .wiz-proposals .proposal { padding: 6px; } .plan-thumb { display: block; margin: 0 auto 4px; }
+.plan-thumb .pt-wall { stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; } .plan-thumb .pt-chimney, .plan-thumb .pt-column { stroke: var(--warn); stroke-width: 3; } .plan-thumb .pt-bay { stroke: var(--accent); stroke-width: 3; }
+.plan-thumb .pt-unit { fill: var(--line); stroke: var(--text-2); stroke-width: 0.6; } .plan-thumb .pt-hob { fill: #d9534f; } .plan-thumb .pt-sink { fill: #4a90d9; }
 .wiz-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; position: sticky; bottom: 0; background: var(--panel); padding: 12px 0 2px; border-top: 1px solid var(--line); }
 .wiz-foot .btn { height: 34px; padding: 0 16px; }
 
