@@ -407,6 +407,28 @@ Tools ▸ **Privacy & diagnostics…**
 
 **Crash recovery (always on, stays in this browser).** An uncaught error or unhandled promise keeps the error and a snapshot of the project as it was. The snapshot goes in IndexedDB, so it never crowds out the autosave. On the next start the studio offers **Recover last session**, which puts the kept project back as one undo step, or you can keep what autosave has. Code: `js/modules/telemetry.js`.
 
+## Security and your data
+
+**What the cloud does with your data** (the server side is in `cloud/server.mjs`):
+
+- **Encryption at rest.** With `DATA_KEY` set, every saved project version and every stored file (pictures, scans, renders) is encrypted with AES-256-GCM. Each one is bound to its own id, so encrypted data cannot be moved to another project. Data cannot be read with a different key; the server refuses it rather than returning garbage.
+- **Signed download links.** Render images download through links that are signed and expire after an hour. No session token goes into a URL.
+- **Roles are enforced on the server.** A viewer can read but cannot save, send, order, publish, comment or ask the assistant.
+
+**Tools ▸ Your data (export / delete)…**
+
+- **Download my data** gives one JSON file: your account, your companies and roles, what you wrote (versions, comments, timeline entries, reviews, certificates) and the projects of the companies you own, readable.
+- **Delete my account** asks you to type your e-mail.
+  - It removes the account and its sign-ins, and your name is taken off what you wrote.
+  - A company with only you in it is deleted with its projects and files.
+  - If you own a company with other members, make one of them owner first.
+
+**Tools ▸ Audit log…** (owners) lists the offers sent, the client's choices and approval, deposits, production orders and marketplace purchases.
+
+- Each entry carries the hash of the one before it, so the log can only grow. The dialog checks the chain and says where it was broken if an entry was changed or removed.
+- A signature is kept as its SHA-256 fingerprint, not the picture.
+- Code: `js/modules/compliance.js`.
+
 ## Help, videos and certification
 
 **Help inside the studio.**

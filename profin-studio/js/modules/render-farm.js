@@ -32,7 +32,8 @@ export async function sendRender(app, { quality = 'good', output = 'hd', element
 }
 
 async function download(app, job, file) {
-  const r = await fetch(`${app.cloud.base}/api/renders/${job.id}/files/${encodeURIComponent(file)}`, { headers: { Authorization: `Bearer ${app.cloud.token}` } });
+  const link = job.links?.[file]; // a signed link (expires in an hour) — or the session
+  const r = link ? await fetch(`${app.cloud.base}${link}`) : await fetch(`${app.cloud.base}/api/renders/${job.id}/files/${encodeURIComponent(file)}`, { headers: { Authorization: `Bearer ${app.cloud.token}` } });
   if (!r.ok) throw new Error(`Download failed (${r.status})`);
   app.download(`${job.name.replace(/[^\w-]+/g, '-')}-${file}`, await r.blob());
 }

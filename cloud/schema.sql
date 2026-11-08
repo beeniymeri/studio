@@ -251,3 +251,18 @@ CREATE TABLE IF NOT EXISTS certificates (
   total INTEGER NOT NULL,
   at BIGINT NOT NULL
 );
+
+-- audit log for quotes, approvals and payments (roadmap item 30): append-only, each entry hashed with the one before
+-- it per company, so a changed or removed entry breaks the chain
+CREATE TABLE IF NOT EXISTS audit (
+  company_id TEXT NOT NULL,
+  n INTEGER NOT NULL,
+  at BIGINT NOT NULL,
+  project_id TEXT,
+  action TEXT NOT NULL,
+  detail TEXT NOT NULL,
+  by_whom TEXT NOT NULL,
+  prev TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  PRIMARY KEY (company_id, n)
+);

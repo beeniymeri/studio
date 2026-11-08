@@ -60,5 +60,8 @@ function fileStore(dir) {
   return {
     put: async (company, id, buf) => { fs.mkdirSync(path.dirname(at(company, id)), { recursive: true }); fs.writeFileSync(at(company, id), buf); },
     get: async (company, id) => { try { return fs.readFileSync(at(company, id)); } catch { return null; } },
+    del: async (company, id) => { try { fs.unlinkSync(at(company, id)); return true; } catch { return false; } },
+    /** Every file of a company (account deletion). */
+    delAll: async (company) => { try { fs.rmSync(path.join(root, safe(company)), { recursive: true, force: true }); return true; } catch { return false; } },
   };
 }

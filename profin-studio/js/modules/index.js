@@ -79,6 +79,7 @@ const MODULES = [
   './telemetry.js',
   './help.js',
   './academy.js',
+  './compliance.js',
 ];
 
 const failed = [], status = [];
