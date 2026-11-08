@@ -4,6 +4,7 @@
 import { CATALOG, fromCatalog, accessoryDef, panelDef } from './catalog.js';
 import { rectangleWalls, rid, wallFrame } from './room.js';
 import { STYLES, board } from './materials.js';
+import { stampFamilies } from './families.js';
 
 export const LAYOUTS = {
   I: { label: 'Straight', sides: ['back'] },
@@ -259,6 +260,7 @@ export function generateKitchen(o) {
   if (o.sockets !== false) items.push(...sockets(runs, frames, room, top, has));
   if (o.skirting !== false) room.skirting = { on: true, profile: 'flat', h: 80, t: 16, mat: 'F-WHITE', doorGaps: true, skip: skirtSkips(walls, items) };
   if (o.wallUnits) room.wallBand = { bottom: wallZ, top: wallZ + wallH }; // wall units stay in this band (js/core/constraints.js)
+  stampFamilies(items.map((it) => it.def)); // units of one type share a family: edit one, apply to its siblings (item 31)
   return { room, items, worktops };
 }
 

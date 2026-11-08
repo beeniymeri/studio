@@ -104,18 +104,25 @@ function bindTooltips() {
 
 // ---------------------------------------------------------------- toasts
 const TOAST_ICON = { info: 'i-info', ok: 'i-check', warn: 'i-warn' };
-export function toast(msg, kind = 'info') {
+export function toast(msg, kind = 'info', opts = {}) {
   const box = $('#toasts');
   if (!box) return;
   const t = document.createElement('div');
   t.className = `toast ${kind}`;
   t.innerHTML = `${icon(TOAST_ICON[kind] || 'i-info')}<span></span>`;
   t.querySelector('span').textContent = msg;
+  if (opts.action) { // one button in the toast (e.g. "Apply to 4 siblings"); clicking it runs the action and closes the toast
+    const b = document.createElement('button');
+    b.className = 'btn sm toast-act';
+    b.textContent = opts.action.label;
+    b.addEventListener('click', (e) => { e.stopPropagation(); go(); opts.action.run(); });
+    t.appendChild(b);
+  }
   box.appendChild(t);
   while (box.children.length > 4) box.firstElementChild.remove();
   requestAnimationFrame(() => t.classList.add('show'));
   const go = () => { t.classList.remove('show'); setTimeout(() => t.remove(), 220); };
-  const ms = Math.min(7000, 2600 + msg.length * 28);
+  const ms = Math.min(opts.action ? 9000 : 7000, (opts.action ? 5000 : 2600) + msg.length * 28);
   let h = setTimeout(go, ms);
   t.addEventListener('pointerenter', () => clearTimeout(h));
   t.addEventListener('pointerleave', () => { h = setTimeout(go, 1200); });

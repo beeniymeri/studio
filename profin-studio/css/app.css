@@ -294,6 +294,7 @@ code { font: 11.5px var(--mono); background: var(--panel-2); padding: 1px 4px; b
 #toasts { position: absolute; left: 50%; bottom: calc(var(--hud-bottom) + 8px); transform: translateX(-50%); display: flex; flex-direction: column-reverse; gap: 6px; z-index: 8; pointer-events: none; max-width: min(460px, calc(100% - 24px)); }
 .toast { display: flex; align-items: flex-start; gap: 9px; padding: 9px 13px; background: var(--glass-2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--text); border: 1px solid var(--glass-line); border-radius: 10px; box-shadow: var(--shadow); opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: auto; font-size: 12.5px; line-height: 1.4; }
 .toast.show { opacity: 1; transform: none; }
+.toast .toast-act { margin-left: 6px; flex: none; align-self: center; }
 .toast svg { width: 16px; height: 16px; flex: none; margin-top: 1px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .toast.warn svg { stroke: var(--warn); }
 .toast.ok svg { stroke: var(--ok); }

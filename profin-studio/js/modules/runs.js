@@ -16,6 +16,7 @@ import { wallFrame } from '../core/room.js';
 import { boxCorners } from '../view/inference.js';
 import { HANDLES } from '../data/hardware.js';
 import { boardsIn } from '../core/materials.js';
+import { stampFamilies } from '../core/families.js';
 
 let CAT = null; // js/core/catalog.js, loaded at start (modules must not import it statically)
 let APP = null;
@@ -236,6 +237,7 @@ function openGap(app, run, g, anchor) {
 }
 function insert(app, opt) {
   const M = app.model, list = opt.make();
+  stampFamilies(list.map((x) => x.def), [...M.definitions.values()]); // new units join the family of their type (item 31)
   const ids = M.op(`Fill gap: ${opt.label}`, () => list.map(({ def, pos, rot }) => {
     const d = app.defFor(def);
     if (!M.definitions.has(d.id)) M.definitions.set(d.id, d);

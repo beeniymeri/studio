@@ -103,7 +103,7 @@ class App {
     const len = /^[XYZ]$/.test(ax) ? d.delta.getComponent('XYZ'.indexOf(ax)) : d.delta.length();
     this.status(`Move ${ax}${d.locked ? ' (locked)' : ''}: ${Math.round(len)} mm — type a distance, Enter`, Math.abs(Math.round(len)));
   }
-  toast(msg, kind) { shellToast(msg, kind || (/first|select (one|two|some|base)|nothing|could not|no neighbour|exit the render|in use|fixed/i.test(msg) ? 'warn' : /saved|created|applied|added|finished|done|undone|redone|copied|removed|opened/i.test(msg) ? 'ok' : 'info')); }
+  toast(msg, kind, opts) { shellToast(msg, kind || (/first|select (one|two|some|base)|nothing|could not|no neighbour|exit the render|in use|fixed/i.test(msg) ? 'warn' : /saved|created|applied|added|finished|done|undone|redone|copied|removed|opened/i.test(msg) ? 'ok' : 'info'), opts); }
   modal(title, html, { narrow = false, actions = '' } = {}) {
     $('#modal-title').textContent = title;
     $('#modal-actions').innerHTML = actions;
