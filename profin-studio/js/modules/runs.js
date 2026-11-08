@@ -150,10 +150,14 @@ export function gapOptions(app, run, g) {
   if (W <= 150 && CAT) opts.push({ label: `Filler ${W}`, sub: `${W} × ${H} mm, in the front plane`, make: () => [filler(nd, at, g.a, W, H, bb, ni)] });
   if (W >= 150 && nd.kind === 'cabinet' && CAT) {
     const same = (c) => c.type === nd.spec.type && c.category === nd.category;
-    const list = CAT.CATALOG.filter((c) => Math.abs(c.w - W) <= 1 && c.spec && (c.type === nd.spec.type || c.category === nd.category));
-    list.sort((a, b) => Number(same(b)) - Number(same(a)));
-    for (const c of list.slice(0, 3)) {
-      opts.push({ label: c.name, sub: `${c.code} · in the style of the run`, make: () => { const def = CAT.fromCatalog(c); styleLike(def.spec, nd.spec); return [{ def, pos: at(g.a, def.spec.d), rot: ni.rot }]; } });
+    // custom units (js/modules/unit-builder.js) stretch to the gap when it is inside their width range and depths
+    const stretch = (c) => Math.abs(c.w - W) > 1 && c.rules && W >= c.rules.minW && W <= c.rules.maxW && (!c.rules.depths?.length || c.rules.depths.includes(Math.round(nd.spec.d)));
+    const exact = CAT.CATALOG.filter((c) => c.spec && Math.abs(c.w - W) <= 1 && (c.type === nd.spec.type || c.category === nd.category));
+    exact.sort((a, b) => Number(same(b)) - Number(same(a)));
+    const custom = CAT.CATALOG.filter((c) => c.spec && stretch(c) && Math.abs(c.h - nd.spec.h) <= 50).slice(0, 2);
+    const list = [...exact.slice(0, 3), ...custom];
+    for (const c of list) {
+      opts.push({ label: c.name, sub: `${c.code}${stretch(c) ? ` · ${W} mm` : ''} · in the style of the run`, make: () => { const def = CAT.fromCatalog(c); if (stretch(c)) def.spec.w = W; styleLike(def.spec, nd.spec); return [{ def, pos: at(g.a, def.spec.d), rot: ni.rot }]; } });
     }
     if (!list.length) {
       // two standard widths that fill it

@@ -98,6 +98,8 @@ const memo = new Map();
 /** Hardware category of a code (null = priced elsewhere, e.g. appliances). */
 export const hwKey = (code) => (code.startsWith('HG-') && code !== 'HG-PLATE' ? 'hinge' : code.startsWith('RN-') ? 'runner' : code.startsWith('LF-') ? 'lift' : code.startsWith('PH-') ? 'handle' : code.startsWith('LG-') || code === 'KB-CLIP' ? 'leg' : code.startsWith('LED') ? 'led' : code.startsWith('GP-') ? 'profile' : code.startsWith('AP-') || /^[A-Z0-9]+-\d+$/.test(code) ? null : 'other');
 const unitType = (def) => {
+  const pc = def.spec?.rules?.priceClass; // a custom unit's price class (js/modules/unit-builder.js)
+  if (pc && UNIT_TYPES.includes(pc)) return pc;
   const t = def.spec?.type || '';
   if (/corner/i.test(t) || t === 'cornerL' || t === 'blind') return 'corner';
   if (['tall', 'wardrobe', 'wardrobeX', 'fridge', 'larder'].includes(t) || (def.spec?.h || 0) >= 1400) return 'tall';
