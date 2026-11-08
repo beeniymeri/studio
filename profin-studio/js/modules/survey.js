@@ -75,9 +75,9 @@ function servicePrims(room) {
     const w = room.walls.find((x) => x.id === s.wall);
     if (!w) continue;
     const f = wallFrame(w), base = { tag: 'Services', role: 'Service', label: ITEM_TYPES[s.type]?.label || s.type, pos: [w.a[0], w.a[1], 0], rotZ: f.angle, service: s.type };
-    if (s.type === 'socket') prims.push({ ...base, t: 'box', code: `${s.id}-S`, mat: 'R-PAINT-WHITE', min: [s.at, -12, s.z], size: [s.w, 12, s.h] });
+    if (s.type === 'socket' || s.type === 'switch') prims.push({ ...base, t: 'box', code: `${s.id}-S`, mat: 'R-PAINT-WHITE', min: [s.at, -12, s.z], size: [s.w, 12, s.h] });
     else if (s.type === 'radiator') prims.push({ ...base, t: 'box', code: `${s.id}-R`, mat: 'R-PAINT-WHITE', min: [s.at, -110, s.z], size: [s.w, 100, s.h] });
-    else prims.push({ ...base, t: 'box', code: `${s.id}-P`, mat: s.type === 'water' ? 'M-STEEL' : 'R-PAINT-WHITE', min: [s.at, -60, s.z], size: [s.w, 60, s.h] });
+    else prims.push({ ...base, t: 'box', code: `${s.id}-P`, mat: s.type === 'water' ? 'M-STEEL' : s.type === 'gas' ? 'M-BRASS' : 'R-PAINT-WHITE', min: [s.at, -60, s.z], size: [s.w, 60, s.h] });
   }
   return prims;
 }

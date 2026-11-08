@@ -468,6 +468,7 @@ export function buildDrawings(model, project = 'Kitchen project') {
   for (const u of units) if (isWardrobe(u.def)) list.push(...wardrobeSheets(u, { project }));
   for (const u of distinct(units)) if (isRadius(u.def)) list.push(...radiusSheets(u, { project }));
   list.push(...explodedSheets(distinct(units)));
+  for (const f of REGISTRY.drawingSheets || []) { try { list.push(...(f(model, items) || [])); } catch (e) { console.warn('Drawing sheet failed:', e); } } // e.g. the installer sheet (js/modules/services.js)
   return finish(list, project);
 }
 
