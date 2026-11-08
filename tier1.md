@@ -372,25 +372,214 @@ export and deletion for GDPR, an audit log for quotes and approvals.
 
 ## Second tier (depth inside each area)
 
-These follow the same pattern: module, hook, op, test. Short notes on the non-obvious ones.
+Same rules as above: a module, a registry hook, every change inside `model.op`, Albanian strings, a README line and
+a walkthrough check. Sizes: S = days, M = one to two weeks, L = three to six weeks.
 
-- **31 Parametric groups**: store a `siblings` list on definitions created by the wizard or the run solver; the inspector
-  offers "Apply to siblings".
-- **32 Layer sets per scene**: scenes store `tags` snapshot; applying a scene restores visibility.
-- **34 Custom unit builder**: a dialog over `defaultSpec` with a live 3D preview (`cabinetThumb` for the icon); saved
-  entries go to `register.catalog` and My library.
-- **35 Awkward-room solvers**: wall segments with a `kind` (chimney, bay); the wizard fills around them.
-- **37 Electrical and plumbing**: a `services` array on the room; a drawing layer; rules feed item 7.
-- **38 Standards profiles**: a `standards` object (gaps, heights, drawer boxes) selected per project; `defaultSpec` reads it.
-- **41 Day and night per scene**: scenes store the render recipe.
-- **43 Video walkthroughs**: interpolate between scene cameras (Catmull-Rom), render frames with the preview engine,
-  encode with WebCodecs to MP4.
-- **47 CRM lite**: entities in the cloud service; the project list becomes a pipeline board.
-- **54 Grain matching**: a group of fronts shares one texture origin; nesting places them adjacent on the sheet with the
-  same grain direction.
-- **55 Offcut library**: nesting output stores remnants per material; the next job's nesting tries them first.
-- **59 Offline-first sync**: op log with vector clocks; replay on reconnect.
-- **66 Macro recorder**: record `app.cmd` calls and inspector edits; replay on a new selection.
+### Design workflow, deeper
+
+**31. Parametric groups: edit one, apply to siblings (M).** Where: `js/core/wizard.js` (creates units), `js/modules/runs.js`
+(item 3), inspector. Steps: (1) when the wizard or the run solver creates several units of one type, stamp them with a
+shared `spec.family` id; (2) in `UI.onChange` (panels.js) after an `editDef`, if the definition has a family, show a
+toast with "Apply to 4 siblings" that re-applies the same path and value to the sibling definitions inside one op;
+(3) an inspector section "Siblings" listing them with a checkbox "always apply"; (4) breaking out: "Detach from family".
+Done when: changing a drawer front height on one unit and clicking the toast changes all five in one undo step.
+
+**32. Layer and visibility sets per scene (S).** Where: `model.tags` (already drives visibility), `model.scenes`,
+`js/ui/panels.js` (`renderScenes`). Steps: (1) `add-scene` stores a copy of `model.tags` and the hidden-instance set in
+the scene; (2) applying a scene restores them (op "Apply scene"); (3) a toggle per scene "remembers visibility";
+(4) the Outliner tags list gets "Save as set" and a dropdown of sets. Done when: a "Plumbing" scene hides the furniture
+and shows the services layer on every visit.
+
+**33. Mirror a run or the whole kitchen (S).** Where: `js/modules/mirror-scale.js` (per-unit mirror exists). Steps:
+(1) extend `mirrorSelection` to compute the mirror axis from the selection bounds (or the room centre for Select all);
+(2) mirror positions and rotations of instances, then apply the per-definition handing flip for cabinets (`hingeSide`,
+blind side, corner side); (3) worktops and runs re-solve through item 6. Done when: an L kitchen mirrored left to right
+keeps every door opening away from the corner.
+
+**34. Custom unit builder (L).** Where: new `js/modules/unit-builder.js`, `js/core/cabinet.js` (`defaultSpec`, zones),
+`js/ui/thumbs.js`. Steps: (1) a dialog with a live 3D preview (a second small `Viewer` on a canvas, or the existing
+`modelThumb` approach rendered on change); (2) controls for carcass construction, shelves, dividers, front zones (reuse the
+inspector's `cabinetSections` HTML through `UI.sec`), handle, legs; (3) "Save to catalogue" writes a template to
+`register.catalog` and to My library with a generated code and `cabinetThumb`; (4) "Rules" tab: min/max width, allowed
+depths, price class, used by the run solver and pricing. Done when: a 450 mm pull-out larder built here appears in Add
+and in the quote with its parts.
+
+**35. Awkward-room solvers (M).** Where: `js/core/room.js` (walls), `js/core/wizard.js`. Steps: (1) wall segments get a
+`kind` (wall, chimney, bay, column, sloped) and sloped walls a `headroom` profile; (2) the wizard's layout generator treats
+chimney and column segments as obstacles (skip units, place fillers), bays as a window run with shortened depth, slopes
+with the under-stairs units from `js/modules/stairs.js`; (3) three proposals shown as thumbnails before generating.
+Done when: a room with a chimney breast generates without overlap and with a hob opposite the breast.
+
+**36. Ceilings, bulkheads and cornices (M).** Where: `js/core/room.js`, `js/view/viewer.js` (`buildRoom`), `js/modules/profiles.js`.
+Steps: (1) room gains `bulkheads: [{ wall, depth, height }]` and the ceiling becomes editable (height per zone);
+(2) `buildRoom` builds bulkhead boxes and cuts the ceiling; (3) cornice profiles follow bulkheads; (4) recessed lights
+snap into bulkheads and the renderer's light compiler reads their positions. Done when: a bulkhead over the wall units
+renders with downlights inside it.
+
+**37. Electrical and plumbing layer (M).** Where: new `js/modules/services.js`, drawings, item 7 rules. Steps:
+(1) `room.services = [{ kind: 'socket'|'switch'|'water'|'waste'|'gas'|'radiator', wall, at, z, w, h }]` with a placement
+tool like openings; (2) drawn in 3D as small plates and in the plan and elevations as symbols with heights; (3) an
+"Installer" drawing sheet; (4) rules: appliances needing water or power find a point within 1 m. Done when: a dishwasher
+without a water point within reach shows a check and the installer sheet lists every point with a height.
+
+**38. Standards profiles per country (M).** Where: `js/core/cabinet.js` (`defaultSpec`, `gapRule`, `BOX_HEIGHTS`), `js/data/`.
+Steps: (1) a `standards` object (system 32 drilling, gaps, plinth, worktop height, wall-unit band, drawer heights) with
+built-in profiles DE/UK/IT/TR and custom; (2) `defaultSpec` reads the active profile from `model.meta.standard`;
+(3) switching the profile re-derives units that still carry defaults (a "re-apply standard" command for the rest);
+(4) the wizard offers the profile. Done when: switching UK to DIN changes plinth and wall-unit band on a fresh kitchen.
+
+**39. Imperial units end to end (M).** Where: `js/modules/model-import.js` has `UNIT_MM`; the Measurements box, inspector
+numbers, drawings, reports. Steps: (1) a project unit setting with mm, cm, in; (2) a `fmt(mm)` / `parse(text)` pair
+that reads fractions (`3 1/2"`, `2' 6"`) and formats to the chosen unit, used by `bindVCB`, `num()` fields in
+panels.js and the dimension strings in drawings; (3) the catalogue shows nominal inch sizes when imperial. Done when:
+typing `24"` as a width gives 609.6 mm internally and the plan prints in feet and inches.
+
+**40. Tablet and pen (M).** Where: `js/view/viewer.js` (`bindPointer`, OrbitControls), `css/app.css`. Steps: (1) palm
+rejection: ignore touch points wider than 20 px while a pen is active; (2) a touch toolbar variant with 44 px targets
+(the coarse-pointer media query exists); (3) two-finger orbit and pan, pinch zoom through OrbitControls' touch settings;
+(4) long-press opens the context menu. Done when: a kitchen can be placed and edited on an iPad without a keyboard.
+
+### Rendering and presentation, deeper
+
+**41. Day and night per scene (S).** Where: `model.scenes`, `js/view/render.js` (`settings`), `js/modules/light-recipes.js`.
+Steps: (1) `add-scene` stores the render recipe and lighting settings; (2) applying a scene restores them when the render
+studio is open; (3) a "Daylight" slider in the render panel animates the sun hour and re-aims. Done when: Scene 1 renders
+noon and Scene 2 renders evening with lamps on, with no manual change between them.
+
+**42. Material comparison sheets with real props (S after 8).** Where: `js/modules/presentation.js` ("Show me options").
+Steps: (1) the option renderer waits for `photoReady` and `texturesReady`; (2) finish combinations come from the pricebook
+with their price difference printed under each image; (3) export as one A3 sheet or separate PNGs. Done when: four
+finishes render from one view with prices.
+
+**43. Video walkthroughs (M).** Where: `js/view/viewer.js` (`cameraState`, `flyTo`), item 9's preview mode. Steps:
+(1) a camera path through the saved scenes with Catmull-Rom interpolation and per-leg duration; (2) render frames with
+the preview path tracer at 1280×720, 24 fps, two to four samples with the denoiser; (3) encode with WebCodecs
+(`VideoEncoder`, H.264) into an MP4 through a small muxer; fall back to a WebM via `MediaRecorder` on a canvas;
+(4) progress in the render bar. Done when: a 20 s clip through three scenes downloads as MP4 on Chrome.
+
+**44. Section perspective renders (S).** Where: `js/modules/sections.js` (section planes), `js/view/render.js`
+(cut-away). Steps: (1) the render compiler respects the active section plane (clip triangles in `compile-geometry.js`
+or discard in the integrator by a plane uniform); (2) the cut faces get a neutral material; (3) a "Section" recipe sets
+an exterior camera. Done when: a kitchen cut at 1.2 m renders with the interior lit by its windows.
+
+**45. White-label brochure builder (M).** Where: `js/modules/presentation.js` (A3 sheet exists), `js/modules/project.js`
+(company, logo). Steps: (1) a page model: cover, renders, plan, elevations, specification table, quote, terms; (2) a
+dialog to reorder and toggle pages, with the company's logo, colours and fonts; (3) one PDF through the print pipeline
+with page breaks; (4) saved as a project asset for the portal (item 21). Done when: a six-page branded brochure prints
+from one button.
+
+**46. Render presets per client type (S).** Where: `js/modules/light-recipes.js`, `js/view/render.js` (`OUTPUT`).
+Steps: output presets (Showroom 16:9 4K, Catalogue A4 300 dpi, Social square, Story 9:16) with matching lens, DOF and
+look; a chip row in the render panel. Done when: "Story" produces a 1080×1920 image with the right framing.
+
+### Business, deeper
+
+**47. CRM lite (L, needs 19).** Where: cloud service (projects and companies), `js/modules/project.js` (`STATUSES`).
+Steps: (1) entities: lead (name, contact, source), appointment, task, note, linked to projects; (2) a pipeline board
+dialog (columns by status) and a today list; (3) reminders by email from the service; (4) import leads from CSV.
+Done when: a lead becomes a project with one click and its offer status shows on the board.
+
+**48. Multi-currency and tax regimes (S).** Where: `js/modules/project.js` (currency, VAT), `js/ui/reports.js`.
+Steps: (1) company currency plus per-project currency with a stored rate; (2) tax rules per country (VAT, reduced rates
+per line kind, reverse charge); (3) rounding rules (line, total, 0.05 steps); (4) formatted with `Intl.NumberFormat`.
+Done when: a quote in CHF with 8.1 % VAT rounds to 0.05 and prints correctly.
+
+**49. Discount and margin policies (S).** Where: `js/modules/project.js` (offer discounts), pricebook (item 14).
+Steps: policy per dealer: max line discount, max global discount, minimum margin; an offer above the limit shows a
+warning and, with cloud accounts, requests approval from a manager. Done when: a 25 % discount on a 20 % policy blocks
+sending until approved.
+
+**50. Order confirmation and invoice (M).** Where: `js/modules/offer-tools.js`, `js/modules/offer-register.js`.
+Steps: (1) from an accepted offer, generate an order confirmation and the invoices (advance, final) with sequential
+numbers (`nextNumber`); (2) e-signature in the portal (item 21) or a signed PDF upload; (3) payment status per invoice;
+(4) PDF layouts share the brochure builder's branding. Done when: an accepted offer yields a numbered confirmation and an
+advance invoice without retyping.
+
+**51. Delivery and installation scheduling (M, needs 19).** Where: cloud service. Steps: capacity calendar per
+factory and per installation team; a project gets production start, delivery and installation dates from the accepted
+order; conflicts shown on the board; the portal shows the dates. Done when: accepting an order proposes the first free
+slot.
+
+**52. Stock awareness (M).** Where: `js/modules/nesting.js` (sheets), pricebook. Steps: a stock list per material
+(sheets on hand, hardware counts); nesting reports which sheets come from stock and what must be ordered; lead time
+estimate = max of supplier lead times for missing items. Done when: the quote shows "ready in 10 working days" and the
+purchasing report lists only the shortfall.
+
+**53. Remake workflow (S).** Where: `js/production/*`, order status (item 16). Steps: mark a part damaged from the
+shop-floor screen or the installer; a remake job with only those parts, same machining and labels, linked to the order;
+cost booked to a reason code. Done when: a scratched door becomes a one-part CNC job in two clicks.
+
+### Production, deeper
+
+**54. Grain matching (M).** Where: `js/modules/nesting.js`, `js/core/cabinet.js` (part grain), the viewer's material
+mapping. Steps: (1) a "match group" on fronts (per run or per unit) with one texture origin so grain continues across
+doors; (2) nesting places the group's parts adjacent, same orientation, in order; (3) the cut list marks the group and
+the sequence; (4) worktop runs continue the pattern across joints. Done when: three drawer fronts show one continuous
+grain in the render and sit side by side on the sheet.
+
+**55. Offcut library (S).** Where: `js/modules/nesting.js`, `js/modules/nest-manual.js`. Steps: nesting output stores
+usable remnants per material (size, sheet id); the next job's nesting tries remnants before full sheets; a dialog to
+edit the library; labels for remnants. Done when: a job that fits a stored remnant uses it and the library shrinks.
+
+**56. Edge banding and drilling optimisation per machine (M).** Where: `js/production/machining.js`, `process.js`.
+Steps: per-machine settings for edge feed, tool changes and clamping; order operations to minimise rotations and tool
+changes; estimate time per part and per job; show it in the production report and use it in pricing (labour).
+Done when: the estimated time for a 40-part job is within 15 % of the machine's real time on two tests.
+
+**57. Hardware packing lists with QR codes (S).** Where: `js/production/labels.js`, `printables.js`. Steps: a packing
+list per unit (hinges, runners, screws) with a QR that opens the unit's assembly page (item 17); bag labels; a project
+summary for the warehouse. Done when: scanning a bag shows which unit it belongs to and its assembly steps.
+
+**58. Quality checklist with photos (M, needs 19).** Where: shop-floor screen (item 16), cloud storage. Steps: a
+checklist per station (cut, edged, drilled, assembled, packed) with pass/fail and an optional photo; stored with the
+order; the installer's app shows the photos; a report of failures by reason. Done when: a failed check at "edged" blocks
+the next station until resolved.
+
+### Platform, deeper
+
+**59. Offline-first sync (L, needs 19).** Where: `js/core/model.js` (ops), cloud service. Steps: (1) every op gets an id,
+author and a Lamport clock; (2) the client keeps an outbox in IndexedDB and replays on reconnect; (3) the server orders
+ops per project and rebroadcasts; (4) conflicts (two edits of the same instance within a window) are shown as a diff
+dialog with "keep mine / keep theirs". Done when: two tabs edit offline and reconcile without losing either change.
+
+**60. Single sign-on and roles (M, needs 19).** Where: cloud service. Steps: OAuth (Google, Microsoft) and SAML for
+dealer networks; roles designer, sales, production, admin with permissions checked server-side (who can send offers,
+change prices, see margins); role-based menus in the client. Done when: a production user opens a project and sees the
+cut list but not the margin.
+
+**61. Webhooks and ERP exports (M).** Where: cloud service, `js/modules/offer-tools.js` (CSV exists). Steps: webhooks on
+offer sent, order accepted, production done; exports in CSV and JSON with a stable schema; connectors for two common
+ERPs via their APIs. Done when: an accepted order appears in the ERP within a minute.
+
+**62. Supplier catalogue API (M, needs 19).** Where: cloud service, `js/data/board-library.js` format. Steps: a
+documented JSON schema for decors and hardware (code, name, size, price, images, 3D); a signed upload endpoint for
+suppliers; the client checks for catalogue updates at start-up. Done when: a supplier publishes a price change and every
+dealer sees it the next morning.
+
+**63. Dealer analytics (S, needs 28).** Where: telemetry endpoint. Steps: per-company funnel (designs → offers → orders),
+average time per stage, most used units and finishes; a dashboard page. Done when: a manager sees the conversion rate
+by designer.
+
+### Quality and growth, deeper
+
+**64. Design review mode (M, needs 20).** Where: comments (item 20), renders. Steps: markup on renders (arrows, text) and
+pins on objects; a checklist of open points; "resolved" with who and when; the portal shows the client's comments.
+Done when: a client's note on a render becomes a task on the designer's list.
+
+**65. Survey templates and import (S, with 18).** Where: `js/modules/plan-import.js` (images, DXF). Steps: a printable
+A4 survey sheet (grid, legend); a photo of the filled sheet is calibrated like a floor plan and the wall lengths are typed
+from it; later, OCR of the numbers. Done when: a photographed survey becomes a room in two minutes.
+
+**66. Macro recorder (S).** Where: `js/main.js` (`cmd`), `js/ui/panels.js` (`onChange`). Steps: record `cmd` names and
+inspector edits (path, value) into a macro; replay on the current selection; save macros to the library and bind to the
+palette. Done when: "set all handles to brass 160 and plinth 120" replays on another kitchen.
+
+**67. Onboarding by role (S).** Where: `js/ui/tour.js`. Steps: three tours (designer, sales, workshop) chosen at sign-in or
+in View; each with its own steps and sample project. Done when: a salesperson's first run ends on the quote.
+
+**68. Community gallery and referrals (M, needs 19 and 22).** Where: cloud service. Steps: publish a render and the
+project's style as a gallery card with attribution; "Use this style" installs it; referral links with a credit.
+Done when: a published kitchen can be opened as a template by another company.
 
 ## Sequencing summary
 
