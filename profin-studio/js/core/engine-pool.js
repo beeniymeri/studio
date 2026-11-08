@@ -29,11 +29,13 @@ function storageSnapshot() {
 }
 
 /** Build the project's definitions in the worker and prime the cache. Resolves to the number used (0 = nothing). */
-export async function prebuild(model, { timeout = 4000 } = {}) {
+export async function prebuild(model, { timeout } = {}) {
   if (broken || typeof Worker === 'undefined') return 0;
   const { buildDef, primeCache } = await import('./catalog.js');
   const defs = buildable(model);
   if (defs.length < 8) return 0;
+  // a cold worker first loads the engine and every module (most of its time); a warm one answers in milliseconds
+  timeout ??= worker ? 4000 : 12000;
   worker ||= new Worker(new URL('./engine-worker.js', import.meta.url), { type: 'module' });
   const id = ++seq, t0 = performance.now();
   const res = await new Promise((resolve) => {

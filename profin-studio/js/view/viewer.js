@@ -521,6 +521,7 @@ export class Viewer {
     const tags = this.model.tags;
     (scope || this.content).traverse((c) => { if (c.userData.tag) c.visible = tags[c.userData.tag] !== false; });
     this.roomGroup.visible = tags.Room !== false;
+    if (!scope) this.roomGroup.traverse((c) => { if (c.userData.tag && c.userData.tag !== 'Room') c.visible = tags[c.userData.tag] !== false; }); // layers drawn with the room (Services)
   }
 
   buildRoom() {

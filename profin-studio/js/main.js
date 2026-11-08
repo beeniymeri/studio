@@ -506,7 +506,7 @@ class App {
       'wall-flip': () => { const w = M.selectedRoomItem()?.item; if (w) M.op('Flip wall', () => M.updateRoom(() => { [w.a, w.b] = [w.b, w.a]; })); },
       'wall-delete': () => { const w = M.selectedRoomItem()?.item; if (w) M.op('Delete wall', () => M.removeWall(w.id)); },
       'opening-delete': () => { const o = M.selectedRoomItem()?.item; if (o) M.op('Delete opening', () => M.removeOpening(o.id)); },
-      'add-scene': () => { let thumb = ''; try { thumb = V.thumbnail(); } catch { /* no thumbnail */ } M.op('Save scene', () => M.scenes.push({ name: `Scene ${M.scenes.length + 1}`, ...V.cameraState(), thumb })); this.ui.showTab('scenes'); this.toast('View saved as a scene.'); },
+      'add-scene': () => { let thumb = ''; try { thumb = V.thumbnail(); } catch { /* no thumbnail */ } M.op('Save scene', () => { const sc = { name: `Scene ${M.scenes.length + 1}`, ...V.cameraState(), thumb }; for (const f of REGISTRY.scenes.save) f(this, sc); M.scenes.push(sc); }); this.ui.showTab('scenes'); this.toast('View saved as a scene.'); },
       tour: () => startTour(this),
       render: () => this.startRender(),
       'render-exit': () => { this.studio.stop(); this.status('Ready.'); },

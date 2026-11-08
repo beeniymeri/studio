@@ -77,7 +77,7 @@ export default async function (t) {
       const A = await app.cloud.api('GET', `/api/portals/${token}/admin`);
       const tl = await app.cloud.api('GET', `/api/projects/${app.cloudSync.project.id}/timeline`);
       app.cmd('client-portal');
-      await new Promise((r) => setTimeout(r, 400));
+      for (let k = 0; k < 50 && !/Timeline/.test(document.querySelector('#modal-body')?.textContent || ''); k++) await new Promise((r) => setTimeout(r, 100)); // the dialog loads from the cloud first
       return { kinds: tl.map((e) => e.kind), sig: /^data:image\/png;base64,/.test(A.approval?.signature || ''), dlg: document.querySelector('#modal-body')?.textContent || '' };
     }, made.token);
     t.check(['portal', 'viewed', 'choice', 'approved', 'paid'].every((k) => back.kinds.includes(k)), `the project timeline has every step (${back.kinds.join(', ')})`);

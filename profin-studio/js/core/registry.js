@@ -32,6 +32,11 @@ export const REGISTRY = {
   afterPlace: [],
   /** Rules run after every op, inside it: (model, { defs, insts, room, all }) => note | note[] | void (js/core/constraints.js). */
   constraints: [],
+  /** Scene hooks: save(app, scene) when a view is saved as a scene (inside its op); apply(app, scene) when one is opened;
+   *  row(scene, i) → extra buttons (data-act) on its row; acts[act](app, scene, i) handles them. */
+  scenes: { save: [], apply: [], row: [], acts: {} },
+  /** Extra HTML under the Outliner's tag (layer) list: [(app) => html]. */
+  tagsPanel: [],
 };
 
 export const register = {

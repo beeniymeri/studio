@@ -236,19 +236,23 @@ export class UI {
     el.onclick = (e) => { const r = e.target.closest('[data-def]'); if (r) this.model.select(this.model.instancesOf(r.dataset.def).map((i) => i.id)); };
   }
   renderTags() {
-    $('#tags').innerHTML = TAGS.map((t) => `<label class="check" style="padding:3px 0"><input type="checkbox" data-tag="${t}" ${this.model.tags[t] !== false ? 'checked' : ''}/> ${t}</label>`).join('');
+    const all = [...TAGS, ...Object.keys(this.model.tags).filter((t) => !TAGS.includes(t))]; // the core layers, then the modules' (Dimensions, Services, Staging…)
+    $('#tags').innerHTML = all.map((t) => `<label class="check" style="padding:3px 0"><input type="checkbox" data-tag="${esc(t)}" ${this.model.tags[t] !== false ? 'checked' : ''}/> ${esc(t)}</label>`).join('')
+      + REGISTRY.tagsPanel.map((f) => { try { return f(this.app); } catch (e) { console.warn(e); return ''; } }).join('');
     $('#tags').onchange = (e) => { const t = e.target.dataset.tag; if (t) this.model.op('Tag ' + t, () => { this.model.tags[t] = e.target.checked; }); };
   }
   renderScenes() {
     const el = $('#scenes');
     el.innerHTML = this.model.scenes.map((s, i) => `<div class="item scene-item" data-scene="${i}"><div class="thumb scene-thumb">${s.thumb ? `<img src="${s.thumb}" alt=""/>` : '<svg viewBox="0 0 24 24"><use href="#i-scenes"/></svg>'}</div><div><div class="t1">${esc(s.name)}</div><div class="t2">${s.ortho ? 'Parallel' : 'Perspective'} view</div></div>
-      <div class="row-actions"><button class="icon-btn" data-act="render" title="Render this view">✨</button><button class="icon-btn" data-act="rename" title="Rename">✎</button><button class="icon-btn" data-act="del" title="Delete">✕</button></div></div>`).join('') || '<div class="empty">No scenes yet.</div>';
+      <div class="row-actions">${REGISTRY.scenes.row.map((f) => { try { return f(s, i); } catch { return ''; } }).join('')}<button class="icon-btn" data-act="render" title="Render this view">✨</button><button class="icon-btn" data-act="rename" title="Rename">✎</button><button class="icon-btn" data-act="del" title="Delete">✕</button></div></div>`).join('') || '<div class="empty">No scenes yet.</div>';
     el.onclick = (e) => {
       const row = e.target.closest('[data-scene]');
       if (!row) return;
       const i = Number(row.dataset.scene), act = e.target.closest('[data-act]')?.dataset.act, s = this.model.scenes[i];
       if (act === 'del') return this.model.op('Delete scene', () => this.model.scenes.splice(i, 1));
       if (act === 'rename') { const n = prompt('Scene name', s.name); if (n) this.model.op('Rename scene', () => { s.name = n; }); return; }
+      if (act && REGISTRY.scenes.acts[act]) return REGISTRY.scenes.acts[act](this.app, s, i);
+      for (const f of REGISTRY.scenes.apply) { try { f(this.app, s); } catch (err) { console.warn(err); } }
       this.viewer.applyCameraState(s);
       if (act === 'render') setTimeout(() => this.app.cmd('render'), 450);
     };

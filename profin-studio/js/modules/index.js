@@ -81,6 +81,7 @@ const MODULES = [
   './academy.js',
   './compliance.js',
   './families.js',
+  './scene-vis.js',
 ];
 
 const failed = [], status = [];
