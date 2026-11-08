@@ -6,6 +6,7 @@ import { OPENING_TYPES } from './room.js';
 import { HANDLES } from '../data/hardware.js';
 import { BOARDS } from './materials.js';
 import { REGISTRY } from './registry.js';
+import { STANDARDS, standard, activeStandard, applyStandard } from './standards.js';
 import '../modules/index.js'; // feature modules register catalog items, unit types and kinds
 
 const D = (n, h = null, extra = {}) => ({ kind: 'door', n, h, ...extra });
@@ -82,7 +83,12 @@ export const BOARDS_CATALOG = [
 
 // ---------------------------------------------------------------- definitions
 
-export const fromCatalog = (it) => ({ kind: 'cabinet', code: it.code, name: it.code, label: it.name, category: it.category, spec: JSON.parse(JSON.stringify(it.spec)) });
+export const fromCatalog = (it) => {
+  const spec = JSON.parse(JSON.stringify(it.spec));
+  // the catalogue is built with the generic profile: a room with another standard gets its heights and gaps (item 38)
+  if (activeStandard() !== 'GEN' && !spec.std) { applyStandard(spec, STANDARDS.GEN, standard()); spec.std = activeStandard(); }
+  return { kind: 'cabinet', code: it.code, name: it.code, label: it.name, category: it.category, spec };
+};
 export const accessoryDef = (family, variant) => ({ kind: 'accessory', code: `${family.toUpperCase()}-${variant + 1}`, name: `${FAMILIES[family].label} ${variant + 1}`, label: accessoryName({ family, variant }), spec: { family, variant } });
 export const panelDef = (b) => ({ kind: 'panel', code: b.code, name: b.code, label: b.name, spec: { ...b.spec } });
 export const openingDef = (type) => ({ kind: 'opening', code: type.toUpperCase(), name: OPENING_TYPES[type].label, label: OPENING_TYPES[type].label, spec: { type, ...OPENING_TYPES[type] } });

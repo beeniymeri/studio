@@ -6,6 +6,7 @@ import { rectangleWalls, rid, wallFrame } from './room.js';
 import { STYLES, board } from './materials.js';
 import { stampFamilies } from './families.js';
 import { feature, blocks, wallBlocks, freeSegments, hobSide, spliceFeature } from './awkward.js';
+import { STANDARDS, standard, activeStandard, setActiveStandard } from './standards.js';
 
 export const LAYOUTS = {
   I: { label: 'Straight', sides: ['back'] },
@@ -65,7 +66,13 @@ export function worktopFor(cabs, { mat = 'W-QUARTZ', over = 20, back = 0 } = {})
   return { spec: { w: Math.round(mx[0] - mn[0]), d: Math.round(mx[1] - mn[1] + over + back), t, mat, splash: 0 }, pos: [lx * cr - ly * sr, lx * sr + ly * cr, top].map((v) => Math.round(v * 10) / 10), rot };
 }
 
+/** A complete kitchen for the wizard's choices; `o.standard` picks the standards profile (js/core/standards.js). */
 export function generateKitchen(o) {
+  const prev = activeStandard(), code = STANDARDS[o.standard] ? o.standard : prev;
+  setActiveStandard(code); // units are made with that profile's heights and gaps
+  try { const r = kitchenFor(o, standard(code)); r.room.standard = code; return r; } finally { setActiveStandard(prev); }
+}
+function kitchenFor(o, STD) {
   const W = +o.width || 3600, Dp = +o.depth || 3000, H = +o.height || 2600;
   const style = STYLES.find((s) => s.id === o.style) || STYLES[0];
   const layout = LAYOUTS[o.layout] || LAYOUTS.I;
@@ -75,8 +82,8 @@ export function generateKitchen(o) {
   const items = [], worktops = [];
   const wtMat = style.worktop;
   const wtT = board(wtMat)?.t || 30;
-  const top = 820 + wtT;
-  const wallZ = 1450, wallH = o.wallH || 720;
+  const baseTop = STD.plinth + STD.baseH, top = baseTop + wtT; // 820 + worktop with the generic profile
+  const wallZ = STD.wallBottom, wallH = o.wallH || 720;
   const has = (side) => layout.sides.includes(side);
 
   const cab = (code, over = {}) => {
@@ -111,8 +118,8 @@ export function generateKitchen(o) {
     for (const c of codes) {
       if (typeof c === 'number') {
         // filler strip in the front plane; base fillers count for the worktop extent
-        const rec = put(side, s, filler(c, z ? wallH : 820), z, null);
-        if (!z && run) run.push({ pos: [...frames[side].at(s, 564, c), 0], rot: rec.rot, def: { spec: { w: c, h: 720, d: 560, plinth: 100, ft: 18, bt: 4 } } });
+        const rec = put(side, s, filler(c, z ? wallH : baseTop), z, null);
+        if (!z && run) run.push({ pos: [...frames[side].at(s, 564, c), 0], rot: rec.rot, def: { spec: { w: c, h: STD.baseH, d: 560, plinth: STD.plinth, ft: 18, bt: 4 } } });
         s += c;
         continue;
       }

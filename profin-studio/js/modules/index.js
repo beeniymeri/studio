@@ -85,6 +85,7 @@ const MODULES = [
   './unit-builder.js',
   './bulkheads.js',
   './services.js',
+  './standards-ui.js',
 ];
 
 const failed = [], status = [];

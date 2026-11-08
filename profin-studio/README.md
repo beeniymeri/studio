@@ -121,6 +121,21 @@ Navigation and selection: left drag orbits, right drag pans, the wheel zooms to 
 - **Drawings:** the floor plan and the elevations show each point as a symbol with its height. The drawing set ends with an **Installer** sheet listing every point: kind, wall, centre from the wall's start, height and size.
 - **Checks:** once the room has any service point, a sink or dishwasher without a water point within 1 m, or an appliance that needs power (dishwasher, oven, hob, fridge, hood, microwave) without a socket within 1 m, is flagged.
 
+**Standards per country** (Scene ▸ **Standard**, Kitchen wizard ▸ Standard; `js/core/standards.js`, `js/modules/standards-ui.js`).
+
+| Profile | Carcass | Plinth | Wall units from | Gaps |
+|---|---|---|---|---|
+| Generic | 720 | 100 | 1450 | 2 / 3 |
+| Germany (DIN) | 780 | 100 | 1450 | 2 / 3 |
+| United Kingdom | 720 | 150 | 1400 | 3 / 3 |
+| Italy | 720 | 120 | 1450 | 2 / 2.5 |
+| Turkey | 720 | 100 | 1500 | 2 / 3 |
+
+- **Custom** starts from the current profile and keeps its own values with the room.
+- New units and catalogue units follow the room's profile (`room.standard`, saved with the project), and the wizard builds the kitchen with it.
+- **Switching** re-derives every unit that still has the old profile's values, in one undo step: carcass height, plinth, gaps, wall units on the old band, the band itself, and the sink, hob and taps on the worktops. Worktops follow their units. Values changed by hand stay; **Re-apply standard** gives them the profile's values (to the selection, or to all units).
+- Each profile also records System 32 drilling and the drawer-box kind for reference; the CNC output does not read them yet.
+
 **Plan beside 3D** (View ▸ Plan beside 3D, or `Shift P`): the floor plan opens on the left, live and editable, and the 3D view moves aside (drag the divider to resize; it stays open next time). It is the printed floor plan (walls, openings, footprints, door swings, width chains) drawn by the same code (`planSVG` in `js/ui/drawings.js`). Click a unit to select it (Shift adds; click again on the same spot to reach the unit underneath, e.g. the base unit under a wall unit); drag it to move it, with the same magnetic snap as in 3D. Drag a wall to move it sideways (the walls joined to it stretch), or drag a round handle to stretch a wall from its end (it stays square within 3° and snaps to other wall ends). Units standing against a wall move and turn with it; openings keep their place. Double-click a wall to add a window. The wheel zooms, dragging empty paper pans, `F` over the plan fits it. The red wedge shows where the 3D camera stands and looks; with Walk on, a click in the plan puts the walker there. Selection and hover follow between both views, and every edit is one undo step. **Elevations**: the tabs on the plan's bar (Plan · A · B · C · D, walls with units only) or a click on a wall's letter show that wall's elevation, drawn by the same code as the printed one (`elevationSVG`). Drag the blue line to lift or lower every wall unit on that wall together; drag the orange line to set the splashback (upstand) of the worktops on it; drag a unit's grip to change its width, and the units to its right move along so the run stays tight (a shared definition is made unique first). Each is one undo step. Code: `js/view/plan.js`.
 
 Shortcuts: `Space` select · `M` move · `Q` rotate · `B` paint · `D` board · `P` push/pull · `L` walls · `T` measure · `R` render, or rotate while placing · `O` open doors · `W` worktop · `G` group · `F` zoom to selection · `V` walk · arrows nudge · `1–6` views · `Shift Z` zoom to fit · `Shift P` plan beside 3D · `[` / `]` library and inspector panels · `Ctrl K` search · `?` shortcut sheet · `Esc` cancel.

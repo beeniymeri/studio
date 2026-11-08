@@ -16,6 +16,7 @@ import { FRONT_STYLES, frontStyle, frontParams, cncModel } from '../data/fronts.
 import { frontPolygon, cornerText, shaped, notchedSide, cncLayout, channelSection, verticalSection } from './contours.js';
 import { materialName } from './materials.js';
 import { REGISTRY } from './registry.js';
+import { standard, BASE_TYPES } from './standards.js';
 
 export const TYPES = {
   base: { label: 'Base unit', floor: true },
@@ -72,10 +73,11 @@ export { FRONT_STYLES };
 export function defaultSpec(type = 'base', over = {}) {
   const wall = type === 'wall';
   const tall = type === 'tall' || type === 'wardrobe';
+  const std = standard(); // the room's standards profile (js/core/standards.js): carcass height, plinth, gaps
   const spec = {
     type,
     w: 600,
-    h: wall ? 720 : tall ? 2100 : 720,
+    h: wall ? 720 : tall ? 2100 : BASE_TYPES.has(type) ? std.baseH : 720,
     d: wall ? 320 : type === 'wardrobe' ? 580 : 560,
     t: 18, ft: 18, bt: 4,
     bottomMode: wall || tall ? 'between' : 'under',
@@ -86,11 +88,11 @@ export function defaultSpec(type = 'base', over = {}) {
     grooveInset: 10, grooveDepth: 8,
     shelves: type === 'open' ? 2 : type === 'sink' ? 0 : 1,
     dividers: 0,
-    plinth: (TYPES[type]?.floor ?? REGISTRY.cabinetTypes[type]?.floor) ? 100 : 0,
+    plinth: (TYPES[type]?.floor ?? REGISTRY.cabinetTypes[type]?.floor) ? std.plinth : 0,
     kickboard: true,
     legStyle: 0,
     zones: type === 'open' ? [] : [{ kind: 'door', n: 1, h: null }],   // bottom → top
-    gaps: { side: 2, top: 2, bottom: 2, between: 3 },
+    gaps: { ...std.gaps },
     hingeSide: 'left',
     handleless: { on: false, profile: DEFAULT_PROFILE, finish: 'M-ALU' },
     frontStyle: 'slab',

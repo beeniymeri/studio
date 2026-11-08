@@ -2,6 +2,7 @@
 
 import { LAYOUTS, generateKitchen } from '../core/wizard.js';
 import { FEATURES, OPPOSITE, feature, hobSide, proposalLayouts, planThumb } from '../core/awkward.js';
+import { STANDARDS } from '../core/standards.js';
 import { STYLES } from '../core/materials.js';
 import { BRAND } from '../config.js';
 import { layoutIcon, swatchCSS } from './thumbs.js';
@@ -47,6 +48,7 @@ export function showWizard(app) {
     ${step(2, 'Room', 'Sizes in mm')}
     <div class="wiz-fields">${field('width', 'Back wall length (mm)', 'step="100" min="1800"')}${field('depth', 'Side wall length (mm)', 'step="100" min="1800"')}${field('height', 'Ceiling height (mm)', 'step="50"')}
       <label class="f"><span>Wall units</span><select data-o="wallH"><option value="0">None</option><option value="720" ${o.wallUnits && o.wallH === 720 ? 'selected' : ''}>720 mm high</option><option value="900" ${o.wallUnits && o.wallH === 900 ? 'selected' : ''}>900 mm high</option></select></label>
+      <label class="f"><span>Standard</span><select data-std-w>${Object.entries(STANDARDS).map(([k, s]) => `<option value="${k}" ${(o.standard || app.model.room.standard || 'GEN') === k ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>
       <label class="f"><span>Tall units</span><select data-o="talls"><option value="1" ${o.talls ? 'selected' : ''}>Fridge + oven tower</option><option value="0" ${o.talls ? '' : 'selected'}>None</option></select></label>
       ${REGISTRY.commands['props-real'] ? `<label class="f"><span>Plants &amp; bowls</span><select data-o="realProps"><option value="1" ${o.realProps ? 'selected' : ''}>Real 3D models (internet)</option><option value="0" ${o.realProps ? '' : 'selected'}>Simple shapes</option></select></label>` : ''}
       ${REGISTRY.commands.staging ? `<label class="f"><span>Add styling</span><select data-o="staging">${[[0, 'None'], [2, 'Lived-in'], [1, 'Minimal'], [3, 'Showroom']].map(([v, l]) => `<option value="${v}" ${(o.staging || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}</div>
@@ -74,6 +76,7 @@ export function showWizard(app) {
       o.wallH = o.wallH || 720;
       o.talls = !!o.talls;
       o.width = Math.max(1800, o.width); o.depth = Math.max(1800, o.depth);
+      o.standard = body.querySelector('[data-std-w]')?.value || 'GEN'; // heights, plinth, wall-unit band (js/core/standards.js)
       const f = Object.fromEntries([...body.querySelectorAll('[data-f]')].map((i) => [i.dataset.f, i.value]));
       o.feature = f.kind ? { kind: f.kind, side: f.side, at: Number(f.at), w: Number(f.w), d: Number(f.d), headroom: [Number(f.low), o.height] } : null;
       app.lastWizard = o;
