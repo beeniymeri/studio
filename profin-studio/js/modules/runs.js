@@ -262,7 +262,8 @@ function runSection(app, inst) {
       ${wts.length ? `<label class="f"><span>Worktop depth</span><input type="number" data-run="wtd" value="${Math.round(M.definitions.get(wts[0].defId).spec.d)}" min="300" step="10"/></label>` : ''}
       <label class="f span"><span>Handle</span><select data-run="handle">${opt(HANDLES.map((h) => [h.code, h.name]), s0.handle?.code)}</select></label>
       <label class="f span"><span>Front material</span><select data-run="front">${opt(boardsIn('Fronts', 'Carcass').map((b) => [b.code, b.name]), s0.mat?.front)}</select></label>
-    </div><p class="hint">Applies to all ${cabs.length} units of the run in one step.</p>`;
+    </div><p class="hint">Applies to all ${cabs.length} units of the run in one step.</p>
+    <div class="btn-row"><button class="btn sm" data-act="mirror-run" title="Mirror everything along this wall about the middle of the run">Mirror run</button></div>`;
 }
 function worktopsOver(app, run) {
   if (run.band !== 'floor') return [];

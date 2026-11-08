@@ -93,9 +93,11 @@ function mirrorPanelSpec(s, ax) {
 }
 function mirrorWorktopSpec(s, ax) {
   if (ax === 'z') return s.splash > 0 || s.back > 0 ? null : s;
-  const plain = !s.outline && !(s.cutouts || []).length && !(s.notches || []).length && !s.joints?.left && !s.joints?.right;
+  const uneven = Array.isArray(s.extend) && (s.extend[0] || 0) !== (s.extend[1] || 0); // extra length past the units at each end (js/core/constraints.js)
+  const plain = !s.outline && !(s.cutouts || []).length && !(s.notches || []).length && !s.joints?.left && !s.joints?.right && !uneven;
   if (plain) return s;
   const o = swapLR(s), w = s.w;
+  if (uneven) o.extend = [s.extend[1], s.extend[0]];
   if (Array.isArray(o.cutouts)) o.cutouts = o.cutouts.map((c) => ({ ...c, x: r1(w - c.x - (c.w || 0)) }));
   if (Array.isArray(o.notches)) o.notches = o.notches.map((q) => ({ ...q, x: r1(w - q.x - (q.w || 0)) }));
   if (Array.isArray(o.outline)) o.outline = o.outline.map((p) => [r1(w - p[0]), ...p.slice(1)]).reverse();
@@ -366,7 +368,9 @@ export async function mirrorSelection(app, { axis = 'x', where = 'center', copy 
   const M = app.model, sel = M.selected().filter((i) => !i.locked);
   if (!sel.length) { app.toast(t('Select what you want to mirror first.')); return null; }
   const box = app.viewer.selectionBounds(sel.map((i) => i.id));
-  const P = plane || selectionPlane(box, axis, where);
+  // everything selected (Select all): flip about the middle of the room, so units stay against its walls
+  const all = [...M.instances.values()].filter((i) => !i.locked && !i.hidden).every((i) => M.selection.has(i.id));
+  const P = plane || (where === 'center' && axis !== 'z' && all && M.room.walls?.length ? roomPlane(M.room, axis) : selectionPlane(box, axis, where));
   const ctx = ctxOf(app);
   let res = null;
   try {
@@ -381,6 +385,96 @@ export async function mirrorSelection(app, { axis = 'x', where = 'center', copy 
   M.select(res.ids);
   const flips = res.ids.length;
   app.toast(`${copy ? t('Mirrored copy') : t('Mirrored')} · ${flips} ${t(flips === 1 ? 'item' : 'items')}${res.warnings.length ? ` · ${res.warnings.slice(0, 2).join(' · ')}` : ''}`);
+  return res;
+}
+
+// ---------------------------------------------------------------- mirror a run, or the whole kitchen (roadmap item 33)
+/** The walls' bounding box. */
+export function roomBox(room) {
+  const xs = room.walls.flatMap((w) => [w.a[0], w.b[0]]), ys = room.walls.flatMap((w) => [w.a[1], w.b[1]]);
+  return { min: [Math.min(...xs), Math.min(...ys), 0], max: [Math.max(...xs), Math.max(...ys), room.height || 2600] };
+}
+/** Vertical plane through the middle of the room: axis 'x' = left ↔ right, 'y' = front ↔ back. */
+export const roomPlane = (room, axis = 'x') => selectionPlane(roomBox(room), axis, 'center');
+const near2 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 3;
+/** Where each wall lands when the room is reflected in P: wallId → { id, reversed } — null when the room is not symmetric. */
+export function wallMap(room, P) {
+  const out = {};
+  for (const w of room.walls) {
+    const a = reflect(P, [...w.a, 0]), b = reflect(P, [...w.b, 0]);
+    const m = room.walls.find((x) => (near2(x.a, b) && near2(x.b, a)) || (near2(x.a, a) && near2(x.b, b)));
+    if (!m) return null;
+    out[w.id] = { id: m.id, reversed: near2(m.a, b) };
+  }
+  return out;
+}
+/** Windows and doors reflected onto the matching walls (inside an op). */
+function mirrorOpenings(room, P, map) {
+  for (const o of room.openings || []) {
+    const w = room.walls.find((x) => x.id === o.wall), m = map[o.wall];
+    if (!w || !m) continue;
+    const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+    o.wall = m.id;
+    if (m.reversed) o.at = r1(L - o.at - o.w);
+    for (const k of ['hinge', 'hand', 'swing', 'side']) if (LR[o[k]]) o[k] = LR[o[k]];
+  }
+}
+/** Mirror instance ids in plane P as one step; `also(model)` runs inside the same op. */
+async function mirrorIds(app, ids, P, label, also) {
+  await catalog();
+  const M = app.model, ctx = ctxOf(app);
+  let res = null;
+  try {
+    M.op(label, () => {
+      res = mirrorInstances(ctx, ids, P, {});
+      if (res.failed) throw Object.assign(new Error('cannot'), { failed: res.failed });
+      also?.(M);
+    });
+  } catch (e) {
+    if (e.failed) { app.toast(`${e.failed}: ${t('cannot be mirrored.')}`); return null; }
+    throw e;
+  }
+  return res;
+}
+
+/** The whole kitchen left ↔ right (axis 'x') or front ↔ back ('y') about the middle of the room; a symmetric room
+ *  also gets its windows and doors mirrored (opts.openings, default on), so the plan is the mirrored flat's. */
+export async function mirrorKitchen(app, { axis = 'x', openings = true } = {}) {
+  const M = app.model;
+  if (!M.room.walls?.length) { app.toast(t('Draw or create a room first.')); return null; }
+  const ids = [...M.instances.values()].filter((i) => !i.locked).map((i) => i.id);
+  if (!ids.length) { app.toast(t('There is nothing to mirror.')); return null; }
+  const P = roomPlane(M.room, axis), map = wallMap(M.room, P);
+  const res = await mirrorIds(app, ids, P, t('Mirror kitchen'), (model) => { if (openings && map) model.updateRoom((r) => mirrorOpenings(r, P, map)); });
+  if (!res) return null;
+  M.select(res.ids);
+  app.toast(`${t('Kitchen mirrored')} · ${res.ids.length} ${t('items')}${map ? (openings && M.room.openings?.length ? ` · ${t('windows and doors too')}` : '') : ` · ${t('the room is not symmetric: check the units at the walls')}`}${res.warnings.length ? ` · ${res.warnings.slice(0, 2).join(' · ')}` : ''}`);
+  return { ...res, symmetric: !!map };
+}
+
+/** Everything along the wall of the selected unit's run (both heights, worktops, appliances, hood) mirrored about the
+ *  middle of the run, as one step. */
+export async function mirrorRun(app, id = app.model.selected()[0]?.id) {
+  const M = app.model, R = await import('./runs.js');
+  const run = id && R.runOf(app, id);
+  if (!run) { app.toast(t('Select a unit standing in a run along a wall first.')); return null; }
+  const w = run.wall, runs = R.runsOf(app).filter((r) => r.wall === w);
+  const s0 = Math.min(...runs.flatMap((r) => r.items.map((i) => i.s0))), s1 = Math.max(...runs.flatMap((r) => r.items.map((i) => i.s1)));
+  const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], L = Math.hypot(dx, dy) || 1, u = [dx / L, dy / L], n = [-u[1], u[0]];
+  const ids = [];
+  for (const inst of M.instances.values()) {
+    if (inst.locked || inst.hidden) continue;
+    const b = app.viewer.selectionBounds([inst.id]);
+    if (!b || !Number.isFinite(b.min[0])) continue;
+    const c = [(b.min[0] + b.max[0]) / 2 - w.a[0], (b.min[1] + b.max[1]) / 2 - w.a[1]];
+    const s = c[0] * u[0] + c[1] * u[1], off = c[0] * n[0] + c[1] * n[1];
+    if (off < 40 && off > -800 && s > s0 - 1 && s < s1 + 1) ids.push(inst.id);
+  }
+  const mid = (s0 + s1) / 2, P = { n: [u[0], u[1], 0], o: [w.a[0] + u[0] * mid, w.a[1] + u[1] * mid, 0] };
+  const res = await mirrorIds(app, ids, P, t('Mirror run'));
+  if (!res) return null;
+  M.select(res.ids);
+  app.toast(`${t('Run mirrored')} · ${res.ids.length} ${t('items')}${res.warnings.length ? ` · ${res.warnings.slice(0, 2).join(' · ')}` : ''}`);
   return res;
 }
 
@@ -579,6 +673,8 @@ function mirrorDialog(app) {
 }
 
 register.command('ms-mirror', (app) => mirrorDialog(app), { menu: 'tools', label: 'Mirror / flip…', group: 'Modelling', desc: 'Mirror the selection across a plane, in place or as a copy; cabinets swap their handing' });
+register.command('mirror-kitchen', (app) => mirrorKitchen(app, { axis: 'x' }), { menu: 'tools', label: 'Mirror the whole kitchen', group: 'Modelling', desc: 'Left ↔ right about the middle of the room: units swap their handing, worktops follow; a symmetric room gets its windows and doors mirrored too' });
+register.command('mirror-run', (app) => mirrorRun(app), { menu: 'tools', label: 'Mirror run', group: 'Modelling', desc: 'Mirror everything along the wall of the selected unit about the middle of its run' });
 register.command('ms-flip-x', (app) => mirrorSelection(app, { axis: 'x', where: 'center' }));
 register.command('ms-flip-y', (app) => mirrorSelection(app, { axis: 'y', where: 'center' }));
 register.command('ms-mirror-copy-x', (app) => mirrorSelection(app, { axis: 'x', where: 'max', copy: true }));
@@ -593,6 +689,12 @@ register.inspector({
 });
 
 register.sq({
+  'Mirror the whole kitchen': 'Pasqyro gjithë kuzhinën', 'Mirror run': 'Pasqyro rreshtin', 'Mirror kitchen': 'Pasqyro kuzhinën', 'Kitchen mirrored': 'Kuzhina u pasqyrua', 'Run mirrored': 'Rreshti u pasqyrua',
+  'windows and doors too': 'edhe dritaret dhe dyert', 'the room is not symmetric: check the units at the walls': 'dhoma nuk është simetrike: kontrollo elementet te muret',
+  'Draw or create a room first.': 'Vizato ose krijo fillimisht një dhomë.', 'There is nothing to mirror.': 'Nuk ka asgjë për të pasqyruar.',
+  'Select a unit standing in a run along a wall first.': 'Zgjidh fillimisht një element që qëndron në një rresht përgjatë murit.',
+  'Left ↔ right about the middle of the room: units swap their handing, worktops follow; a symmetric room gets its windows and doors mirrored too': 'Majtas ↔ djathtas rreth mesit të dhomës: elementet ndërrojnë anën, pllakat e punës ndjekin; në një dhomë simetrike pasqyrohen edhe dritaret dhe dyert',
+  'Mirror everything along the wall of the selected unit about the middle of its run': 'Pasqyro gjithçka përgjatë murit të elementit të zgjedhur rreth mesit të rreshtit',
   'Mirror / flip…': 'Pasqyro / kthe…', 'Mirror / flip': 'Pasqyro / kthe', 'Scale…': 'Shkallëzo…', Scale: 'Shkallëzo', 'Mirror & scale': 'Pasqyrim & shkallëzim',
   Flip: 'Kthe', 'Mirror copy': 'Kopje e pasqyruar', 'Mirror…': 'Pasqyro…', 'Scale board thickness too': 'Shkallëzo edhe trashësinë e pllakës',
   'Mirror the selection across a plane, in place or as a copy; cabinets swap their handing': 'Pasqyro zgjedhjen përmes një rrafshi, në vend ose si kopje; elementet ndërrojnë anën e hapjes',
